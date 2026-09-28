@@ -786,7 +786,7 @@ namespace MobiusEditor.Dialogs
             }
         }
 
-        private void LinkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void linkLabelAgreement_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             Process.Start("https://steamcommunity.com/workshop/workshoplegalagreement/");
         }

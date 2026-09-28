@@ -64,7 +64,10 @@ namespace MobiusEditor.Dialogs
             this.lblSizeBounds = new System.Windows.Forms.Label();
             this.chkOrigPalette = new System.Windows.Forms.CheckBox();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
+            this.btnSelectShowcase = new System.Windows.Forms.Button();
+            this.btnSelectEditor = new System.Windows.Forms.Button();
             this.chkHighlightFlags = new System.Windows.Forms.CheckBox();
+            this.label4 = new System.Windows.Forms.Label();
             this.tableLayoutPanel1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -75,7 +78,7 @@ namespace MobiusEditor.Dialogs
             this.layersListBox.Location = new System.Drawing.Point(3, 23);
             this.layersListBox.Name = "layersListBox";
             this.layersListBox.SelectionMode = System.Windows.Forms.SelectionMode.MultiSimple;
-            this.layersListBox.Size = new System.Drawing.Size(216, 200);
+            this.layersListBox.Size = new System.Drawing.Size(216, 194);
             this.layersListBox.TabIndex = 1;
             // 
             // indicatorsListBox
@@ -85,7 +88,7 @@ namespace MobiusEditor.Dialogs
             this.indicatorsListBox.Location = new System.Drawing.Point(240, 23);
             this.indicatorsListBox.Name = "indicatorsListBox";
             this.indicatorsListBox.SelectionMode = System.Windows.Forms.SelectionMode.MultiSimple;
-            this.indicatorsListBox.Size = new System.Drawing.Size(217, 200);
+            this.indicatorsListBox.Size = new System.Drawing.Size(217, 194);
             this.indicatorsListBox.TabIndex = 3;
             // 
             // txtScale
@@ -131,7 +134,7 @@ namespace MobiusEditor.Dialogs
             // 
             this.label1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(11, 380);
+            this.label1.Location = new System.Drawing.Point(11, 397);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(84, 13);
             this.label1.TabIndex = 14;
@@ -141,7 +144,7 @@ namespace MobiusEditor.Dialogs
             // 
             this.txtPath.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtPath.Location = new System.Drawing.Point(14, 401);
+            this.txtPath.Location = new System.Drawing.Point(14, 418);
             this.txtPath.Name = "txtPath";
             this.txtPath.ReadOnly = true;
             this.txtPath.Size = new System.Drawing.Size(418, 20);
@@ -150,7 +153,7 @@ namespace MobiusEditor.Dialogs
             // btnPickFile
             // 
             this.btnPickFile.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnPickFile.Location = new System.Drawing.Point(438, 398);
+            this.btnPickFile.Location = new System.Drawing.Point(438, 415);
             this.btnPickFile.Name = "btnPickFile";
             this.btnPickFile.Size = new System.Drawing.Size(31, 23);
             this.btnPickFile.TabIndex = 16;
@@ -176,7 +179,7 @@ namespace MobiusEditor.Dialogs
             this.tableLayoutPanel1.RowCount = 2;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(460, 226);
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(460, 220);
             this.tableLayoutPanel1.TabIndex = 13;
             // 
             // label2
@@ -204,7 +207,7 @@ namespace MobiusEditor.Dialogs
             // btnExport
             // 
             this.btnExport.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnExport.Location = new System.Drawing.Point(298, 429);
+            this.btnExport.Location = new System.Drawing.Point(298, 446);
             this.btnExport.Name = "btnExport";
             this.btnExport.Size = new System.Drawing.Size(84, 23);
             this.btnExport.TabIndex = 0;
@@ -216,7 +219,7 @@ namespace MobiusEditor.Dialogs
             // 
             this.btnCancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.btnCancel.Location = new System.Drawing.Point(388, 429);
+            this.btnCancel.Location = new System.Drawing.Point(388, 446);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(84, 23);
             this.btnCancel.TabIndex = 1;
@@ -285,6 +288,30 @@ namespace MobiusEditor.Dialogs
             this.toolTip1.SetToolTip(this.chkOrigPalette, resources.GetString("chkOrigPalette.ToolTip"));
             this.chkOrigPalette.UseVisualStyleBackColor = true;
             // 
+            // btnSelectShowcase
+            // 
+            this.btnSelectShowcase.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.btnSelectShowcase.Location = new System.Drawing.Point(126, 367);
+            this.btnSelectShowcase.Name = "btnSelectShowcase";
+            this.btnSelectShowcase.Size = new System.Drawing.Size(105, 23);
+            this.btnSelectShowcase.TabIndex = 17;
+            this.btnSelectShowcase.Text = "Showcase mode";
+            this.toolTip1.SetToolTip(this.btnSelectShowcase, "Only select non-scripting elements.");
+            this.btnSelectShowcase.UseVisualStyleBackColor = true;
+            this.btnSelectShowcase.Click += new System.EventHandler(this.BtnSelectShowcase_Click);
+            // 
+            // btnSelectEditor
+            // 
+            this.btnSelectEditor.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.btnSelectEditor.Location = new System.Drawing.Point(252, 367);
+            this.btnSelectEditor.Name = "btnSelectEditor";
+            this.btnSelectEditor.Size = new System.Drawing.Size(105, 23);
+            this.btnSelectEditor.TabIndex = 17;
+            this.btnSelectEditor.Text = "Match editor";
+            this.toolTip1.SetToolTip(this.btnSelectEditor, "Match current layers set visible in the editor.");
+            this.btnSelectEditor.UseVisualStyleBackColor = true;
+            this.btnSelectEditor.Click += new System.EventHandler(this.btnSelectEditor_Click);
+            // 
             // chkHighlightFlags
             // 
             this.chkHighlightFlags.AutoSize = true;
@@ -295,13 +322,25 @@ namespace MobiusEditor.Dialogs
             this.chkHighlightFlags.Text = "Highlight multiplayer start locations";
             this.chkHighlightFlags.UseVisualStyleBackColor = true;
             // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(12, 372);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(74, 13);
+            this.label4.TabIndex = 18;
+            this.label4.Text = "Quick selects:";
+            // 
             // ImageExportDialog
             // 
             this.AcceptButton = this.btnExport;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(484, 464);
+            this.ClientSize = new System.Drawing.Size(484, 481);
+            this.Controls.Add(this.label4);
+            this.Controls.Add(this.btnSelectEditor);
+            this.Controls.Add(this.btnSelectShowcase);
             this.Controls.Add(this.btnSetCellSize);
             this.Controls.Add(this.btnSetDimensions);
             this.Controls.Add(this.tableLayoutPanel1);
@@ -358,5 +397,8 @@ namespace MobiusEditor.Dialogs
         private System.Windows.Forms.CheckBox chkOrigPalette;
         private System.Windows.Forms.ToolTip toolTip1;
         private System.Windows.Forms.CheckBox chkHighlightFlags;
+        private System.Windows.Forms.Button btnSelectShowcase;
+        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.Button btnSelectEditor;
     }
 }

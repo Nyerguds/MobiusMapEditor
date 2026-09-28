@@ -759,14 +759,18 @@ Released on 23 Nov 2025 at 21:00 UTC
 
 Unreleased
 
+* Fixed passability indicators on Tiberian Dawn tiles SH34, SH35, SH54 and SH55.
 * Terrain objects that are technically saved on the same cell will now be able to be saved in the ini file correctly.
 * Fixed bug where the dialog asking to locate the Remaster path would show a bad filename for the .config file to edit to permanently enable Classic mode.
 * Unified all map load feedback messages so they look and act the same way for all types, for all games.
 * When a fatal parse error occurs on an item, minor warnings about the same item are omitted.
-* Overhauled the logic of FixConcretePavement to better connect cells, and to place the CONC pavement per block of 2 cells. This matches the logic the game was supposed to have.
+* Overhauled the logic of FixConcretePavement to properly connect cells, and to place the CONC pavement per block of 2 cells. This matches the logic the game was supposed to have.
 * Saving the full ROAD pavement will now no longer make technically-corrupted ini files with duplicate keys.
 * The image export dialog's "Export in original palette" checkbox can now be enabled by default using the setting "DefaultExportClassicToPalette".
 * Starting the editor with -RESEARCH will set it to Research mode, where pretty much all warnings and load remarks are suppressed, and a bunch of special config options are switched on.
 * Fixed issue where the "modified" status caused by a dirty load (illegal items getting wiped on map load) would be undone by making an edit and then using the Undo function.
 * Renamed "Players" in the Map settings dialog to "Houses" since the editor refers to them as "Houses" everywhere else.
 * The default order for unarmed units is no longer "Stop"; it prevents civilians from wandering around.
+* The image export now has a quick set button for exporting images of maps without scripting elements.
+* The info for missions and maps in the mix file viewer is now put in the "Description" column. This column is also made wider.
+* Upgraded mix content info system to allow more advanced info on files. This is used for the Red Alert Chrono Vortex files.

@@ -145,7 +145,7 @@ namespace MobiusEditor.Interface
         /// <param name="fix">True to fix issues that are encountered whenever possible.</param>
         /// <param name="wasFixed">Returns true if issues were fixed.</param>
         /// <returns>A summation of the encountered issues.</returns>
-        IEnumerable<string> CheckTriggers(IEnumerable<Trigger> triggers, bool includeExternalData, bool prefixNames, bool fatalOnly, out bool fatal, bool fix, out bool wasFixed);
+        IEnumerable<string> CheckTriggers(IEnumerable<Trigger> triggers, bool prefixNames, bool fatalOnly, out bool fatal, bool fix, out bool wasFixed);
 
         /// <summary>Gives a readable string that shows the contents of a trigger.</summary>
         /// <param name="trigger">The trigger to summarise</param>

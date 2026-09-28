@@ -149,7 +149,7 @@ namespace MobiusEditor
             {
                 MessageBox.Show(String.Format("Error parsing mix file identification data: {0}\n\nNo mix contents will be identified.", ex.Message),"Error");
             }
-            if (romfis.ProcessErrors.Count > 0)
+            if (romfis != null && romfis.ProcessErrors != null && romfis.ProcessErrors.Count > 0)
             {
                 // todo: log this somehow.
             }

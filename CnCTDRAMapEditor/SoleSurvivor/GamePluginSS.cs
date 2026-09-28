@@ -109,10 +109,25 @@ namespace MobiusEditor.SoleSurvivor
                 EventTypes.EVENT_ANY,
                 EventTypes.EVENT_NONE
             };
+            string[] houseEventTypes =
+            {
+                EventTypes.EVENT_ATTACKED,
+                EventTypes.EVENT_HOUSE_DISCOVERED,
+                EventTypes.EVENT_UNITS_DESTROYED,
+                EventTypes.EVENT_BUILDINGS_DESTROYED,
+                EventTypes.EVENT_ALL_DESTROYED,
+                EventTypes.EVENT_CREDITS,
+                EventTypes.EVENT_NBUILDINGS_DESTROYED,
+                EventTypes.EVENT_NUNITS_DESTROYED,
+                EventTypes.EVENT_NOFACTORIES,
+                EventTypes.EVENT_EVAC_CIVILIAN,
+                EventTypes.EVENT_BUILD,
+            };
             string[] cellActionTypes = { };
             string[] unitActionTypes = { };
             string[] structureActionTypes = { };
             string[] terrainActionTypes = { };
+            string[] houseActionTypes = { };
             BuildingType[] buildings = Globals.NoOwnedObjectsInSole ? new BuildingType[0] : BuildingTypes.GetTypes(true).ToArray();
             UnitType[] units = Globals.NoOwnedObjectsInSole ? new UnitType[0] : UnitTypes.GetTypes(Globals.DisableAirUnits).ToArray();
             InfantryType[] infantry = Globals.NoOwnedObjectsInSole ? new InfantryType[0] : InfantryTypes.GetTypes().ToArray();
@@ -129,8 +144,8 @@ namespace MobiusEditor.SoleSurvivor
             Map = new Map(basicSection, null, mapSize, typeof(TiberianDawn.House), HouseTypes.GetTypes(),
                 null, TheaterTypes.GetTypes(), TemplateTypes.GetTypes(),
                 TerrainTypes.GetTypes(), OverlayTypes.GetTypes(), SmudgeTypes.GetTypes(Globals.ConvertCraters),
-                EventTypes.GetTypes(), cellEventTypes, unitEventTypes, structureEventTypes, terrainEventTypes,
-                ActionTypes.GetTypes(), cellActionTypes, unitActionTypes, structureActionTypes, terrainActionTypes,
+                EventTypes.GetTypes(), cellEventTypes, unitEventTypes, structureEventTypes, terrainEventTypes, houseEventTypes,
+                ActionTypes.GetTypes(), cellActionTypes, unitActionTypes, structureActionTypes, terrainActionTypes, houseActionTypes,
                 MissionTypes.GetTypes(), MissionTypes.GetUnassignableTypes(), MissionTypes.MISSION_GUARD, MissionTypes.MISSION_GUARD,
                 MissionTypes.MISSION_HARVEST, MissionTypes.MISSION_UNLOAD, DirectionTypes.GetMainTypes(),
                 DirectionTypes.GetAllTypes(), infantry, units, buildings, TeamMissionTypes.GetTypes(), TeamMissionTypes.DefaultMission,

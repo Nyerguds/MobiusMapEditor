@@ -19,7 +19,7 @@ namespace MobiusEditor.Utility
 {
     /// <summary>
     /// When feeding strings into String.Format() as arguments, casting them to this class allows the use of enhanced formatting options.
-    /// {0:X} will cut off the string argument at X characters. {0:X-Y} will cut out the substring from index X to Y.
+    /// {0:X} will cut off the string argument at X characters. {0:X-Y} will cut out the substring from index X to Y (excluding Y).
     /// Based on https://stackoverflow.com/a/57704658/395685
     /// </summary>
     public readonly struct EnhFormatString : IFormattable

@@ -603,16 +603,32 @@ namespace MobiusEditor.TiberianDawn
                 EventTypes.EVENT_ANY,
                 EventTypes.EVENT_NONE
             };
+            string[] houseEventTypes =
+            {
+                EventTypes.EVENT_ATTACKED,
+                EventTypes.EVENT_HOUSE_DISCOVERED,
+                EventTypes.EVENT_UNITS_DESTROYED,
+                EventTypes.EVENT_BUILDINGS_DESTROYED,
+                EventTypes.EVENT_ALL_DESTROYED,
+                EventTypes.EVENT_CREDITS,
+                EventTypes.EVENT_NBUILDINGS_DESTROYED,
+                EventTypes.EVENT_NUNITS_DESTROYED,
+                EventTypes.EVENT_NOFACTORIES,
+                EventTypes.EVENT_EVAC_CIVILIAN,
+                EventTypes.EVENT_BUILD,
+            };
+            string[] HouseActionTypes = { };
             string[] cellActionTypes = { };
             string[] unitActionTypes = { };
             string[] structureActionTypes = { };
             string[] terrainActionTypes = { };
+            string[] houseActionTypes = { };
             Size mapSize = !megaMap ? gameTypeInfo.MapSize : gameTypeInfo.MapSizeMega;
             Map = new Map(basicSection, null, mapSize, typeof(House), houseTypes,
                 null, TheaterTypes.GetTypes(), TemplateTypes.GetTypes(),
                 TerrainTypes.GetTypes(), OverlayTypes.GetTypes(), SmudgeTypes.GetTypes(Globals.ConvertCraters),
-                EventTypes.GetTypes(), cellEventTypes, unitEventTypes, structureEventTypes, terrainEventTypes,
-                ActionTypes.GetTypes(), cellActionTypes, unitActionTypes, structureActionTypes, terrainActionTypes,
+                EventTypes.GetTypes(), cellEventTypes, unitEventTypes, structureEventTypes, terrainEventTypes, houseEventTypes,
+                ActionTypes.GetTypes(), cellActionTypes, unitActionTypes, structureActionTypes, terrainActionTypes, houseActionTypes,
                 MissionTypes.GetTypes(), MissionTypes.GetUnassignableTypes(), MissionTypes.MISSION_GUARD, MissionTypes.MISSION_GUARD, MissionTypes.MISSION_HARVEST,
                 MissionTypes.MISSION_UNLOAD, DirectionTypes.GetMainTypes(), DirectionTypes.GetAllTypes(), InfantryTypes.GetTypes(),
                 UnitTypes.GetTypes(Globals.DisableAirUnits), BuildingTypes.GetTypes(false), TeamMissionTypes.GetTypes(), TeamMissionTypes.DefaultMission,
@@ -1095,7 +1111,7 @@ namespace MobiusEditor.TiberianDawn
             LoadIniHouses(ini, errors, ref modified);
             UpdateBasePlayerHouse(errors);
             ClearUnusedTriggerArguments(triggers);
-            errors.AddRange(CheckTriggers(triggers, true, true, false, out _, true, out bool trigsFixed));
+            errors.AddRange(CheckTriggers(triggers, true, false, out _, true, out bool trigsFixed));
             if (trigsFixed)
             {
                 modified = true;
@@ -4338,7 +4354,7 @@ namespace MobiusEditor.TiberianDawn
                         errors.Add("Single-player maps need the Home waypoint to be placed, inside the map bounds.");
                     }
                 }
-                IEnumerable<string> triggerErr = CheckTriggers(this.Map.Triggers, true, true, true, out bool triggerErrFatal, false, out _);
+                IEnumerable<string> triggerErr = CheckTriggers(this.Map.Triggers, true, true, out bool triggerErrFatal, false, out _);
                 if (triggerErrFatal)
                 {
                     errors.AddRange(triggerErr);
@@ -4758,84 +4774,116 @@ namespace MobiusEditor.TiberianDawn
             return flareRadius;
         }
 
-        public virtual IEnumerable<string> CheckTriggers(IEnumerable<Trigger> triggers, bool includeExternalData, bool prefixNames, bool fatalOnly, out bool fatal, bool fix, out bool wasFixed)
+        public virtual IEnumerable<string> CheckTriggers(IEnumerable<Trigger> triggers, bool prefixNames, bool fatalOnly, out bool fatal, bool fix, out bool wasFixed)
         {
             fatal = false;
             wasFixed = false;
             List<string> errors = new List<string>();
             List<string> curErrors = new List<string>();
-            List<ITechno> mapTechnos = Map.GetAllTechnos().ToList();
+            HashSet<string> mapUnitTriggers = Map.GetTriggersOnUnits();
+            HashSet<string> mapBuildingTriggers = Map.GetTriggersOnBuildings();
+            HashSet<string> mapTerrainTriggers = Map.GetTriggersOnTerrain();
+            HashSet<string> mapTechnoTriggers =
+                mapUnitTriggers.Concat(mapTerrainTriggers).Concat(mapBuildingTriggers)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> mapCellTriggers = Map.GetTriggersOnCells();
             HouseType player = Map.HouseTypes.Where(t => t.Equals(Map.BasicSection.Player)).FirstOrDefault() ?? Map.HouseTypes.First();
-            bool delXExists = false;
-            bool delYExists = false;
-            bool delZExists = false;
-            bool delUExists = false;
-            bool delVExists = false;
-            bool delWExists = false;
-            bool xxxxExists = false;
-            bool yyyyExists = false;
-            bool zzzzExists = false;
-            bool uuuuExists = false;
-            bool vvvvExists = false;
-            bool wwwwExists = false;
-            foreach (Trigger trigger in triggers)
+            List<(string Trigger, string Action)> destroyables = new List<(string, string)>();
+            bool[] destroyableExists = new bool[0];
+            bool[] destroyerExists = new bool[0];
+            if (!fatalOnly)
             {
-                string actionType = trigger.Action1.ActionType;
-                if (String.Equals(trigger.Name, "XXXX", StringComparison.OrdinalIgnoreCase)) xxxxExists = true;
-                if (String.Equals(trigger.Name, "YYYY", StringComparison.OrdinalIgnoreCase)) yyyyExists = true;
-                if (String.Equals(trigger.Name, "ZZZZ", StringComparison.OrdinalIgnoreCase)) zzzzExists = true;
-                if (actionType == ActionTypes.ACTION_DESTROY_XXXX) delXExists = true;
-                if (actionType == ActionTypes.ACTION_DESTROY_YYYY) delYExists = true;
-                if (actionType == ActionTypes.ACTION_DESTROY_ZZZZ) delZExists = true;
-                if (!Globals.ExpandTdScripting)
+                destroyables.Add(("XXXX", ActionTypes.ACTION_DESTROY_XXXX));
+                destroyables.Add(("YYYY", ActionTypes.ACTION_DESTROY_YYYY));
+                destroyables.Add(("ZZZZ", ActionTypes.ACTION_DESTROY_ZZZZ));
+                if (Globals.ExpandTdScripting)
                 {
-                    if (String.Equals(trigger.Name, "UUUU", StringComparison.OrdinalIgnoreCase)) uuuuExists = true;
-                    if (String.Equals(trigger.Name, "VVVV", StringComparison.OrdinalIgnoreCase)) vvvvExists = true;
-                    if (String.Equals(trigger.Name, "WWWW", StringComparison.OrdinalIgnoreCase)) wwwwExists = true;
-                    if (actionType == ActionTypes.ACTION_DESTROY_UUUU) delUExists = true;
-                    if (actionType == ActionTypes.ACTION_DESTROY_VVVV) delVExists = true;
-                    if (actionType == ActionTypes.ACTION_DESTROY_WWWW) delWExists = true;
+                    destroyables.Add(("UUUU", ActionTypes.ACTION_DESTROY_UUUU));
+                    destroyables.Add(("VVVV", ActionTypes.ACTION_DESTROY_VVVV));
+                    destroyables.Add(("WWWW", ActionTypes.ACTION_DESTROY_WWWW));
+                }
+                destroyableExists = new bool[destroyables.Count];
+                destroyerExists = new bool[destroyables.Count];
+                foreach (Trigger trigger in triggers)
+                {
+                    string trigName = trigger.Name;
+                    string actionType = trigger.Action1.ActionType;
+                    string eventType = trigger.Event1.EventType;
+                    for (int i = 0; i < destroyables.Count; ++i)
+                    {
+                        if (String.Equals(trigName, destroyables[i].Trigger, StringComparison.OrdinalIgnoreCase))
+                        {
+                            destroyableExists[i] = true;
+                            break;
+                        }
+                    }
+                    for (int i = 0; i < destroyables.Count; ++i)
+                    {
+                        if (String.Equals(actionType, destroyables[i].Action, StringComparison.OrdinalIgnoreCase))
+                        {
+                            destroyerExists[i] = true;
+                            break;
+                        }
+                    }
                 }
             }
+            bool bigErrDestroyedOnHouse = false;
+            bool bigErrLoopTeams = false;
+            bool bigErrAllowWinLooped = false;
+            bool bigErrAllowWinNotPlayer = false;
             foreach (Trigger trigger in triggers)
             {
-                string team = trigger.Action1.Team;
                 string trigName = trigger.Name;
                 string prefix = prefixNames ? "Trigger \"" + trigName + "\": " : String.Empty;
-                string event1 = trigger.Event1.EventType;
-                string action1 = trigger.Action1.ActionType;
+                string eventType = trigger.Event1.EventType;
+                string actionType = trigger.Action1.ActionType;
+                string team = trigger.Action1.Team;
                 bool noOwner = Model.House.IsEmpty(trigger.House);
                 bool isPlayer = !noOwner && player.Equals(trigger.House);
                 //bool playerIsNonstandard = !player.Equals(HouseTypes.Good) && !player.Equals(HouseTypes.Bad);
                 //bool isGoodguy = String.Equals(trigger.House, HouseTypes.Good.Name, StringComparison.OrdinalIgnoreCase);
                 //bool isBadguy = String.Equals(trigger.House, HouseTypes.Bad.Name, StringComparison.OrdinalIgnoreCase);
-                bool isLinked = mapTechnos.Any(tech => String.Equals(trigName, tech.Trigger, StringComparison.OrdinalIgnoreCase));
-                //bool isLinkedToStructs = mapTechnos.Any(tech => tech is Building && String.Equals(trigName, tech.Trigger, StringComparison.OrdinalIgnoreCase));
-                //bool isLinkedToUnits = mapTechnos.Any(tech => (tech is Unit || tech is Infantry) && String.Equals(trigName, tech.Trigger, StringComparison.OrdinalIgnoreCase));
-                //bool isLinkedToTrees = mapTechnos.Any(tech => (tech is Terrain) && String.Equals(trigName, tech.Trigger, StringComparison.OrdinalIgnoreCase));
-                bool isCellTrig = Map.CellTriggers.Any(c => trigName.Equals(c.Value.Trigger, StringComparison.OrdinalIgnoreCase));
-                bool hasTeam = !TeamType.IsEmpty(trigger.Action1.Team);
+                bool isLinked = mapTechnoTriggers.Contains(trigName);
+                bool isCellTrig = mapCellTriggers.Contains(trigName);
+                bool hasTeam = !TeamType.IsEmpty(team);
                 bool isWhenAll = trigger.PersistentType == TriggerPersistentType.SemiPersistent;
                 bool isRepeating = trigger.PersistentType == TriggerPersistentType.Persistent;
-                bool isDestroyableX = "xxxx".Equals(trigName, StringComparison.OrdinalIgnoreCase);
-                bool isDestroyableY = "yyyy".Equals(trigName, StringComparison.OrdinalIgnoreCase);
-                bool isDestroyableZ = "zzzz".Equals(trigName, StringComparison.OrdinalIgnoreCase);
-                bool isDestroyableU = Globals.ExpandTdScripting && "uuuu".Equals(trigName, StringComparison.OrdinalIgnoreCase);
-                bool isDestroyableV = Globals.ExpandTdScripting && "vvvv".Equals(trigName, StringComparison.OrdinalIgnoreCase);
-                bool isDestroyableW = Globals.ExpandTdScripting && "wwww".Equals(trigName, StringComparison.OrdinalIgnoreCase);
-                bool isDestroyable = (isDestroyableX && delXExists) || (isDestroyableY && delYExists) || (isDestroyableZ && delZExists)
-                     || (isDestroyableU && delUExists) || (isDestroyableV && delVExists) || (isDestroyableW && delWExists);
+                bool isTimed = eventType == EventTypes.EVENT_TIME;
 
+                // If it needs a link to an object, check if it exists.
+                bool lacksNeededLink = Map.TriggerEventLacksLink(trigName, trigger.House, eventType,
+                    mapUnitTriggers, mapTerrainTriggers, mapBuildingTriggers, mapCellTriggers);
+                // Is this one of the special destroyable triggers?
+                int isDestroyable = -1;
+                // Does the corresponding destroyer trigger exist?
+                int hasDestroyer = -1;
+                // Does this trigger destroy something?
+                int isDestroyer = -1;
+                for (int i = 0; i < destroyables.Count; ++i)
+                {
+                    if (isDestroyable == -1 && String.Equals(trigName, destroyables[i].Trigger, StringComparison.OrdinalIgnoreCase))
+                    {
+                        isDestroyable = i;
+                        if (destroyerExists[i])
+                        {
+                            hasDestroyer = i;
+                        }
+                    }
+                    if (isDestroyer == -1 && String.Equals(actionType, destroyables[i].Action, StringComparison.OrdinalIgnoreCase))
+                    {
+                        isDestroyer = i;
+                    }
+                }
                 // If this is null but hasTeam is true, something went wrong internally. Should never happen.
                 TeamType teamObj = !hasTeam ? null : Map.TeamTypes.Where(tt => tt.Name == team).FirstOrDefault();
-                if (event1 == EventTypes.EVENT_PLAYER_ENTERED && Model.House.IsEmpty(trigger.House))
+                if (eventType == EventTypes.EVENT_PLAYER_ENTERED && Model.House.IsEmpty(trigger.House))
                 {
                     curErrors.Add(prefix + (fatalOnly ? String.Empty : "[FATAL] - ") + "A \"Player Enters\" trigger without a House set will cause a game crash.");
                     fatal = true;
                 }
-                if (!fatalOnly && event1 == EventTypes.EVENT_ATTACKED && !noOwner)
+                if (!fatalOnly && eventType == EventTypes.EVENT_ATTACKED && !noOwner)
                 {
-                    if (isLinked && includeExternalData)
+                    if (isLinked)
                     {
                         curErrors.Add(prefix + "\"Attacked\" triggers with a House set will trigger when that House is attacked. To make a trigger for checking if objects are attacked, leave the House empty.");
                     }
@@ -4844,30 +4892,38 @@ namespace MobiusEditor.TiberianDawn
                         curErrors.Add(prefix + "\"Attacked\" triggers with a House set will trigger when that House is attacked. However, this logic only works for the player's House.");
                     }
                 }
-                if (!fatalOnly && event1 == EventTypes.EVENT_DESTROYED && !noOwner)
+                if (!fatalOnly && eventType == EventTypes.EVENT_DESTROYED && !noOwner)
                 {
                     if (isWhenAll)
                     {
-                        curErrors.Add(prefix + "A \"Destroyed\" trigger with a House set and repeat status \"When all triggered\" will never work, since a reference to the trigger will be added to the House Triggers list for that House, and since a House can't be \"destroyed\", nothing can ever trigger that instance, making it impossible to clear all objectives required for the trigger to fire.");
+                        if (!bigErrDestroyedOnHouse)
+                        {
+                            curErrors.Add(prefix + "A \"Destroyed\" trigger with a House set and repeat status \"When all triggered\" will never work, since a reference to the trigger will be added to the House Triggers list for that House, and since a House can't be \"destroyed\", nothing can ever trigger that instance, making it impossible to clear all objectives required for the trigger to fire.");
+                            bigErrDestroyedOnHouse = true;
+                        }
+                        else
+                        {
+                            curErrors.Add(prefix + "A \"Destroyed\" trigger with a House set and repeat status \"When all triggered\" will never work.");
+                        }
                     }
                     else
                     {
                         curErrors.Add(prefix + "A \"Destroyed\" trigger should never have a House set. Setting a House will uselessly add a reference to the trigger to the House Triggers list for that House, and since a House can't be \"destroyed\", nothing can ever trigger that instance.");
                     }
                 }
-                if (!fatalOnly && event1 == EventTypes.EVENT_ANY && action1 != ActionTypes.ACTION_WINLOSE)
+                if (!fatalOnly && eventType == EventTypes.EVENT_ANY && actionType != ActionTypes.ACTION_WINLOSE)
                 {
                     curErrors.Add(prefix + "The \"Any\" event will trigger on literally anything that can happen to a linked object. It should normally only be used with the \"Cap=Win/Des=Lose\" action.");
                 }
-                if (!fatalOnly && event1 == EventTypes.EVENT_NBUILDINGS_DESTROYED && trigger.Event1.Data == 0)
+                if (!fatalOnly && eventType == EventTypes.EVENT_NBUILDINGS_DESTROYED && trigger.Event1.Data == 0)
                 {
                     curErrors.Add(prefix + "The amount of buildings that needs to be destroyed is 0.");
                 }
-                if (!fatalOnly && event1 == EventTypes.EVENT_NUNITS_DESTROYED && trigger.Event1.Data == 0)
+                if (!fatalOnly && eventType == EventTypes.EVENT_NUNITS_DESTROYED && trigger.Event1.Data == 0)
                 {
                     curErrors.Add(prefix + "The amount of units that needs to be destroyed is 0.");
                 }
-                if (!fatalOnly && event1 == EventTypes.EVENT_BUILD && (trigger.Event1.Data < 0 || trigger.Event1.Data > Map.BuildingTypes.Max(bld => bld.ID)))
+                if (!fatalOnly && eventType == EventTypes.EVENT_BUILD && (trigger.Event1.Data < 0 || trigger.Event1.Data > Map.BuildingTypes.Max(bld => bld.ID)))
                 {
                     string error = prefix + "Illegal building id \"" + trigger.Event1.Data + "\" for \"Built It\" event.";
                     if (fix)
@@ -4880,41 +4936,63 @@ namespace MobiusEditor.TiberianDawn
                 }
 
                 // Action checks
-                if (!fatalOnly && action1 == ActionTypes.ACTION_AIRSTRIKE && event1 == EventTypes.EVENT_PLAYER_ENTERED && !isPlayer && isCellTrig)
+                if (!fatalOnly && actionType == ActionTypes.ACTION_AIRSTRIKE && eventType == EventTypes.EVENT_PLAYER_ENTERED && !isPlayer && isCellTrig)
                 {
                     curErrors.Add(prefix + "This will give the Airstrike to the House that activates the Celltrigger. This will grant the AI house linked to it periodic airstrikes that will only target structure.");
                 }
-                if (!fatalOnly && action1 == ActionTypes.ACTION_WINLOSE && event1 == EventTypes.EVENT_ANY && isWhenAll)
+                if (!fatalOnly && actionType == ActionTypes.ACTION_WINLOSE && eventType == EventTypes.EVENT_ANY && isWhenAll)
                 {
                     curErrors.Add(prefix + "\"Any\" → \"Cap=Win/Des=Lose\" triggers don't function with existence status \"When all triggered\".");
                 }
-                if (!fatalOnly && action1 == ActionTypes.ACTION_ALLOWWIN && !isPlayer)
+                if (!fatalOnly && actionType == ActionTypes.ACTION_ALLOWWIN && !isPlayer)
                 {
-                    curErrors.Add(prefix + "Each \"Allow Win\" trigger increases the \"win blockage\" on the House specified in the trigger, which prevents that house from winning until they are all cleared. However, since only the player can be blocked from winning, such triggers only work when they are linked to the player's House.");
+                    if (!bigErrAllowWinNotPlayer)
+                    {
+                        curErrors.Add(prefix + "Each \"Allow Win\" trigger increases the \"win blockage\" on the House specified in the trigger, which prevents that house from winning until they are all cleared. However, since only the player can be blocked from winning, such triggers only work when they are linked to the player's House.");
+                        bigErrAllowWinNotPlayer = true;
+                    }
+                    else
+                    {
+                        curErrors.Add(prefix + "\"Allow Win\" triggers only work when linked to the player's house.");
+                    }
                 }
-                if (!fatalOnly && action1 == ActionTypes.ACTION_ALLOWWIN && isRepeating && !isDestroyable)
+                if (!fatalOnly && actionType == ActionTypes.ACTION_ALLOWWIN && isRepeating && isDestroyable != -1)
                 {
-                    curErrors.Add(prefix + "Each \"Allow Win\" trigger increases the \"win blockage\" on the House specified in the trigger, which prevents that house from winning until they are all cleared. The blockage is only cleared when the trigger is removed, which only happens either when it can no longer trigger, or when it is explicitly removed by a \"Destroy Trigger\" action. Since this trigger is set to execute \"on each triggering\", it will loop indefinitely and will never be removed.");
+                    if (!bigErrAllowWinLooped)
+                    {
+                        curErrors.Add(prefix + "Each \"Allow Win\" trigger increases the \"win blockage\" on the House specified in the trigger, which prevents that house from winning until they are all cleared. The blockage is only cleared when the trigger is removed, which only happens either when it can no longer trigger, or when it is explicitly removed by a \"Destroy Trigger\" action. Since this trigger is set to execute \"on each triggering\", it will loop indefinitely and will never be removed.");
+                        bigErrAllowWinLooped = true;
+                    }
+                    else
+                    {
+                        curErrors.Add(prefix + "Repeating \"Allow Win\" trigger don't work.");
+                    }
+
                 }
-                if (action1 == ActionTypes.ACTION_BEGIN_PRODUCTION)
+                if (actionType == ActionTypes.ACTION_BEGIN_PRODUCTION)
                 {
-                    if ((event1 != EventTypes.EVENT_PLAYER_ENTERED && noOwner)
-                        || (includeExternalData && event1 == EventTypes.EVENT_PLAYER_ENTERED && isLinked && !isCellTrig))
+                    if ((eventType != EventTypes.EVENT_PLAYER_ENTERED && noOwner) || (eventType == EventTypes.EVENT_PLAYER_ENTERED && isLinked && !isCellTrig))
                     {
                         curErrors.Add(prefix + (fatalOnly ? String.Empty : "[FATAL] - ") + "The House set in a \"Production\" trigger determines the House that starts production, except in case of a celltrigger. Having no House will crash the game.");
                         fatal = true;
                     }
                 }
-                if (action1 == ActionTypes.ACTION_CREATE_TEAM)
+                if (!fatalOnly && actionType == ActionTypes.ACTION_CREATE_TEAM && isRepeating && isTimed && isDestroyable == -1)
                 {
-                    if (isRepeating)
+                    // This is only an issue if the trigger isn't destroyable.
+                    if (!bigErrLoopTeams)
                     {
-                        curErrors.Add("\"Create Team\" trigger should never be looped; this creates teams entries in the game memory without guarantee they can be filled with units. This eventually overflows the whole Teams system, thereby breaking all reinforcement mechanics, including the Nod Airstrip delivery system. The correct way to handle this is to have a few unlooped Create Team triggers as initial attacks, and then enable the Autocreate system.");
+                        curErrors.Add(prefix + "Non-destroyable timed \"Create Team\" trigger should never be looped; this keeps creating teams after the Computer's production facilities are gone, overflowing the Teams system and causing issues with the Nod Airstrip delivery system. Attack logic should be to have a few unlooped Create Team triggers as initial attacks, and then enable the Autocreate system.");
+                        bigErrLoopTeams = true;
+                    }
+                    else
+                    {
+                        curErrors.Add(prefix + "Non-destroyable timed \"Create Team\" trigger should never be looped.");
                     }
                 }
                 if (!hasTeam)
                 {
-                    switch (action1)
+                    switch (actionType)
                     {
                         case ActionTypes.ACTION_REINFORCEMENTS:
                             curErrors.Add(prefix + (fatalOnly ? String.Empty : "[FATAL] - ") + "There is no team set to reinforce.");
@@ -4944,32 +5022,13 @@ namespace MobiusEditor.TiberianDawn
                     }
                 }
                 //*/
-                if (!fatalOnly && action1 == ActionTypes.ACTION_DESTROY_XXXX && !xxxxExists)
+                if (!fatalOnly && isDestroyer != -1 && !destroyableExists[isDestroyer])
                 {
-                    curErrors.Add(prefix + "There is no trigger called 'XXXX' to destroy.");
+                    curErrors.Add(prefix + "There is no trigger called " + destroyables[isDestroyer].Trigger + " to destroy.");
                 }
-                if (!fatalOnly && action1 == ActionTypes.ACTION_DESTROY_YYYY && !yyyyExists)
+                if (!fatalOnly && lacksNeededLink)
                 {
-                    curErrors.Add(prefix + "There is no trigger called 'YYYY' to destroy.");
-                }
-                if (!fatalOnly && action1 == ActionTypes.ACTION_DESTROY_ZZZZ && !zzzzExists)
-                {
-                    curErrors.Add(prefix + "There is no trigger called 'ZZZZ' to destroy.");
-                }
-                if (Globals.ExpandTdScripting)
-                {
-                    if (!fatalOnly && action1 == ActionTypes.ACTION_DESTROY_UUUU && !uuuuExists)
-                    {
-                        curErrors.Add(prefix + "There is no trigger called 'UUUU' to destroy.");
-                    }
-                    if (!fatalOnly && action1 == ActionTypes.ACTION_DESTROY_VVVV && !vvvvExists)
-                    {
-                        curErrors.Add(prefix + "There is no trigger called 'VVVV' to destroy.");
-                    }
-                    if (!fatalOnly && action1 == ActionTypes.ACTION_DESTROY_WWWW && !wwwwExists)
-                    {
-                        curErrors.Add(prefix + "There is no trigger called 'WWWW' to destroy.");
-                    }
+                    curErrors.Add(prefix + "This trigger's Event \"" + eventType + "\" needs to be linked to a map object to trigger, but no map links were found.");
                 }
                 if (curErrors.Count > 0)
                 {

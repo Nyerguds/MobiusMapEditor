@@ -634,10 +634,33 @@ namespace MobiusEditor.RedAlert
                 EventTypes.TEVENT_SPIED,
             }.Concat(unitEventTypes).ToArray();
             string[] terrainEventTypes = { };
+            string[] houseEventTypes =
+            {
+                EventTypes.TEVENT_LOW_POWER,
+                EventTypes.TEVENT_EVAC_CIVILIAN,
+                EventTypes.TEVENT_BUILDING_EXISTS,
+                EventTypes.TEVENT_BUILD,
+                EventTypes.TEVENT_BUILD_UNIT,
+                EventTypes.TEVENT_BUILD_INFANTRY,
+                EventTypes.TEVENT_BUILD_AIRCRAFT,
+                EventTypes.TEVENT_NOFACTORIES,
+                EventTypes.TEVENT_BUILDINGS_DESTROYED,
+                EventTypes.TEVENT_NBUILDINGS_DESTROYED,
+                EventTypes.TEVENT_UNITS_DESTROYED,
+                EventTypes.TEVENT_NUNITS_DESTROYED,
+                EventTypes.TEVENT_ALL_DESTROYED,
+                EventTypes.TEVENT_HOUSE_DISCOVERED,
+                EventTypes.TEVENT_CREDITS,
+                //EventTypes.TEVENT_ATTACKED,
+                EventTypes.TEVENT_THIEVED,
+                EventTypes.TEVENT_ANY,
+                EventTypes.TEVENT_FAKES_DESTROYED,
+            };
             string[] cellActionTypes = { ActionTypes.TACTION_DESTROY_OBJECT };
             string[] unitActionTypes = { ActionTypes.TACTION_DESTROY_OBJECT };
             string[] structureActionTypes = { ActionTypes.TACTION_DESTROY_OBJECT };
             string[] terrainActionTypes = { };
+            string[] houseActionTypes = { };
 
             // Remap classic Einstein DOS graphics to no longer look like Mobius.
             InfantryTypes.Einstein.ClassicGraphicsRemap = Globals.FixClassicEinstein ? InfantryClassicRemap.RemapEinstein : null;
@@ -646,8 +669,8 @@ namespace MobiusEditor.RedAlert
             Map = new Map(basicSection, null, gameTypeInfo.MapSize, typeof(House), houseTypes, null,
                 TheaterTypes.GetTypes(), TemplateTypes.GetTypes(),
                 TerrainTypes.GetTypes(), OverlayTypes.GetTypes(), SmudgeTypes.GetTypes(Globals.ConvertCraters),
-                EventTypes.GetTypes(), cellEventTypes, unitEventTypes, structureEventTypes, terrainEventTypes,
-                ActionTypes.GetTypes(), cellActionTypes, unitActionTypes, structureActionTypes, terrainActionTypes,
+                EventTypes.GetTypes(), cellEventTypes, unitEventTypes, structureEventTypes, terrainEventTypes, houseEventTypes,
+                ActionTypes.GetTypes(), cellActionTypes, unitActionTypes, structureActionTypes, terrainActionTypes, houseActionTypes,
                 MissionTypes.GetTypes(), MissionTypes.GetUnassignableTypes(), MissionTypes.MISSION_GUARD, MissionTypes.MISSION_GUARD, MissionTypes.MISSION_HARVEST,
                 MissionTypes.MISSION_UNLOAD, DirectionTypes.GetMainTypes(), DirectionTypes.GetAllTypes(), InfantryTypes.GetTypes(),
                 UnitTypes.GetTypes(Globals.DisableAirUnits), BuildingTypes.GetTypes(true), TeamMissionTypes.GetTypes(), TeamMissionTypes.DefaultMission,
@@ -3248,7 +3271,7 @@ namespace MobiusEditor.RedAlert
             // Keep track of corrected globals.
             Dictionary<long, int> fixedGlobals = new Dictionary<long, int>();
             HashSet<int> teamGlobals = GetTeamGlobals(teamTypes);
-            errors.AddRange(CheckTriggers(triggers, true, true, false, out _, true, out bool wasFixed, teamGlobals,
+            errors.AddRange(CheckTriggers(triggers, true, false, out _, true, out bool wasFixed, teamGlobals,
                 out List<int> availableGlobals, ref fixedGlobals, defaultHouse));
             if (wasFixed)
             {
@@ -4736,7 +4759,7 @@ namespace MobiusEditor.RedAlert
                     errors.Add("Single-player maps need the Home waypoint to be placed, inside the map bounds.");
                 }
             }
-            IEnumerable<string> triggerErr = CheckTriggers(this.Map.Triggers, true, true, true, out bool fatal, false, out bool _);
+            IEnumerable<string> triggerErr = CheckTriggers(this.Map.Triggers, true, true, out bool fatal, false, out bool _);
             if (fatal)
             {
                 errors.AddRange(triggerErr);
@@ -5279,15 +5302,15 @@ namespace MobiusEditor.RedAlert
             return flareRadius;
         }
 
-        public IEnumerable<string> CheckTriggers(IEnumerable<Trigger> triggers, bool includeExternalData, bool prefixNames, bool fatalOnly, out bool fatal, bool fix, out bool wasFixed)
+        public IEnumerable<string> CheckTriggers(IEnumerable<Trigger> triggers, bool prefixNames, bool fatalOnly, out bool fatal, bool fix, out bool wasFixed)
         {
             Dictionary<long, int> fixedGlobals = new Dictionary<long, int>();
             string setHouse = this.Map.BasicSection.Player;
             HouseType house = String.IsNullOrEmpty(setHouse) ? null : Map.HouseTypes.Where(h => h.Equals(setHouse)).FirstOrDefault();
-            return CheckTriggers(triggers, includeExternalData, prefixNames, fatalOnly, out fatal, fix, out wasFixed, null, out _, ref fixedGlobals, house);
+            return CheckTriggers(triggers, prefixNames, fatalOnly, out fatal, fix, out wasFixed, null, out _, ref fixedGlobals, house);
         }
 
-        public IEnumerable<string> CheckTriggers(IEnumerable<Trigger> triggers, bool includeExternalData, bool prefixNames, bool fatalOnly, out bool fatal, bool fix,
+        public IEnumerable<string> CheckTriggers(IEnumerable<Trigger> triggers, bool prefixNames, bool fatalOnly, out bool fatal, bool fix,
             out bool wasFixed, HashSet<int> teamGlobals, out List<int> availableGlobals, ref Dictionary<long, int> fixedGlobals, HouseType defaultHouse)
         {
             fatal = false;

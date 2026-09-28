@@ -293,12 +293,14 @@ namespace MobiusEditor.Model
         public readonly HashSet<string> UnitEventTypes;
         public readonly HashSet<string> BuildingEventTypes;
         public readonly HashSet<string> TerrainEventTypes;
+        public readonly HashSet<string> HouseEventTypes;
 
         public readonly string[] ActionTypes;
         public readonly HashSet<string> CellActionTypes;
         public readonly HashSet<string> UnitActionTypes;
         public readonly HashSet<string> BuildingActionTypes;
         public readonly HashSet<string> TerrainActionTypes;
+        public readonly HashSet<string> HouseActionTypes;
 
         public readonly string[] MissionTypes;
         public readonly string[] MissionTypesBad;
@@ -495,8 +497,10 @@ namespace MobiusEditor.Model
         public Map(BasicSection basicSection, TheaterType theater, Size cellSize, Type houseType, IEnumerable<HouseType> houseTypes,
             ITeamColor[] flagColors, IEnumerable<TheaterType> theaterTypes, IEnumerable<TemplateType> templateTypes,
             IEnumerable<TerrainType> terrainTypes, IEnumerable<OverlayType> overlayTypes, IEnumerable<SmudgeType> smudgeTypes,
-            IEnumerable<string> eventTypes, IEnumerable<string> cellEventTypes, IEnumerable<string> unitEventTypes, IEnumerable<string> buildingEventTypes, IEnumerable<string> terrainEventTypes,
-            IEnumerable<string> actionTypes, IEnumerable<string> cellActionTypes, IEnumerable<string> unitActionTypes, IEnumerable<string> buildingActionTypes, IEnumerable<string> terrainActionTypes,
+            IEnumerable<string> eventTypes, IEnumerable<string> cellEventTypes, IEnumerable<string> unitEventTypes,
+            IEnumerable<string> buildingEventTypes, IEnumerable<string> terrainEventTypes, IEnumerable<string> houseEventTypes,
+            IEnumerable<string> actionTypes, IEnumerable<string> cellActionTypes, IEnumerable<string> unitActionTypes,
+            IEnumerable<string> buildingActionTypes, IEnumerable<string> terrainActionTypes, IEnumerable<string> houseActionTypes,
             IEnumerable<string> missionTypes, IEnumerable<string> missionTypesBad, string armedMission, string unarmedMission, string harvestMission, string aircraftMission,
             IEnumerable<DirectionType> unitDirectionTypes, IEnumerable<DirectionType> buildingDirectionTypes,
             IEnumerable<InfantryType> infantryTypes, IEnumerable<UnitType> unitTypes, IEnumerable<BuildingType> buildingTypes,
@@ -521,10 +525,12 @@ namespace MobiusEditor.Model
             UnitEventTypes = unitEventTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
             BuildingEventTypes = buildingEventTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
             TerrainEventTypes = terrainEventTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            HouseEventTypes = houseEventTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
             CellActionTypes = cellActionTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
             UnitActionTypes = unitActionTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
             BuildingActionTypes = buildingActionTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
             TerrainActionTypes = terrainActionTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            HouseActionTypes = houseActionTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             ActionTypes = actionTypes.ToArray();
             MissionTypes = missionTypes.ToArray();
@@ -1298,9 +1304,9 @@ namespace MobiusEditor.Model
             List<HouseType> houses = new List<HouseType>(HouseTypes);
             if (HouseNone != null)
                 houses.Insert(0, HouseNone.Type);
-            string toSearch = gameInfo.AllowSelectBaseHouse ? BasicSection.BasePlayer : gameInfo.GetClassicOpposingPlayer(BasicSection.Player);
+            string toSearch = gameInfo.AllowSelectBaseHouse ? BasicSection.BasePlayer : HouseNone?.Type?.Name ?? gameInfo.GetClassicOpposingPlayer(BasicSection.Player);
             HouseType ht = houses.Where(h => h.Equals(toSearch)).FirstOrDefault();
-            return ht ?? HouseNone?.Type ?? houses.First();
+            return  ht ?? houses.First();
         }
 
         private void RemoveBibs(Building building)
@@ -1452,8 +1458,8 @@ namespace MobiusEditor.Model
             // These shallow copies are used for map preview during editing, where dummy objects can be added without any issue.
             Map map = new Map(BasicSection, Theater, Metrics.Size, HouseType, HouseTypesIncludingSpecials,
                 FlagColors, TheaterTypes, TemplateTypes, TerrainTypes, OverlayTypes, SmudgeTypes,
-                EventTypes, CellEventTypes, UnitEventTypes, BuildingEventTypes, TerrainEventTypes,
-                ActionTypes, CellActionTypes, UnitActionTypes, BuildingActionTypes, TerrainActionTypes,
+                EventTypes, CellEventTypes, UnitEventTypes, BuildingEventTypes, TerrainEventTypes, HouseEventTypes,
+                ActionTypes, CellActionTypes, UnitActionTypes, BuildingActionTypes, TerrainActionTypes, HouseActionTypes,
                 MissionTypes, MissionTypesBad, inputMissionArmed, inputMissionUnarmed, inputMissionHarvest, inputMissionAircraft,
                 UnitDirectionTypes, BuildingDirectionTypes, AllInfantryTypes, AllUnitTypes, AllBuildingTypes,
                 TeamMissionTypes, TeamMissionDefault, AllTeamTechnoTypes, wpPreview, MovieTypes, MovieEmpty, ThemeTypes, ThemeEmpty,
@@ -1662,7 +1668,13 @@ namespace MobiusEditor.Model
 
         public IEnumerable<ITechno> GetAllTechnos()
         {
-            foreach ((Point location, ICellOccupier occupier) in Technos)
+            foreach(ITechno techno in GetAllTechnos(Technos)) yield return techno;
+            foreach (ITechno techno in GetAllTechnos(Buildings)) yield return techno;
+        }
+
+        public IEnumerable<ITechno> GetAllTechnos(OccupierSet<ICellOccupier> list)
+        {
+            foreach ((Point location, ICellOccupier occupier) in list)
             {
                 if (occupier is InfantryGroup infantryGroup)
                 {
@@ -1679,6 +1691,83 @@ namespace MobiusEditor.Model
                     yield return techno;
                 }
             }
+        }
+
+        public HashSet<string> GetTriggersOnMapObjects()
+        {
+            return GetAllTechnos()
+                .Select(t => t.Trigger)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        public HashSet<string> GetTriggersOnUnits()
+        {
+            return GetAllTechnos(Technos)
+                .Where(t => t is Unit || t is Infantry)
+                .Select(t => t.Trigger)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        public HashSet<string> GetTriggersOnTerrain()
+        {
+            return GetAllTechnos(Technos)
+                .Where(t => t is Terrain)
+                .Select(t => t.Trigger)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        public HashSet<string> GetTriggersOnBuildings()
+        {
+            return GetAllTechnos(Buildings)
+                .Select(t => t.Trigger)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        public HashSet<string> GetTriggersOnCells()
+        {
+            return CellTriggers
+                .Select(t => t.Value.Trigger)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        public bool TriggerEventLacksLink(string trigName, string trigHouse, string eventType,
+            HashSet<string> unitTriggers, HashSet<string> terrainTriggers, HashSet<string> buildingTriggers, HashSet<string> cellTriggers)
+        {
+            return TriggerEventOrActionLacksLink(trigName, trigHouse, eventType, false, unitTriggers, terrainTriggers, buildingTriggers, cellTriggers);
+        }
+
+        public bool TriggerActionLacksLink(string trigName, string trigHouse, string actionType,
+            HashSet<string> unitTriggers, HashSet<string> terrainTriggers, HashSet<string> buildingTriggers, HashSet<string> cellTriggers)
+        {
+            return TriggerEventOrActionLacksLink(trigName, trigHouse, actionType, true,
+                unitTriggers, terrainTriggers, buildingTriggers, cellTriggers);
+        }
+
+        private bool TriggerEventOrActionLacksLink(string trigName, string trigHouse, string eventOrAction, bool forAction,
+            HashSet<string> unitTriggers, HashSet<string> terrainTriggers, HashSet<string> buildingTriggers, HashSet<string> cellTriggers)
+        {
+            if ((forAction && TriggerAction.IsEmpty(eventOrAction)) || (!forAction && TriggerEvent.IsEmpty(eventOrAction)))
+            {
+                return false;
+            }
+            bool canLinkToHouse = (forAction ? HouseActionTypes : HouseEventTypes).Contains(eventOrAction);
+            bool canLinkToCell = (forAction ? CellActionTypes : CellEventTypes).Contains(eventOrAction);
+            bool canLinkToUnit = (forAction ? UnitActionTypes : UnitEventTypes).Contains(eventOrAction);
+            bool canLinkToBuilding = (forAction ? BuildingActionTypes : BuildingEventTypes).Contains(eventOrAction);
+            bool canLinkToTerrain = (forAction ? TerrainActionTypes : TerrainEventTypes).Contains(eventOrAction);
+            // House link is not checked here, but it does exclude it from having a missing link.
+            if (!canLinkToCell && !canLinkToUnit && !canLinkToBuilding && !canLinkToTerrain)
+            {
+                return false;
+            }
+            if (canLinkToHouse && !House.IsEmpty(trigHouse)) return false;
+            if (canLinkToCell && cellTriggers.Contains(trigName)) return false;
+            if (canLinkToBuilding && buildingTriggers.Contains(trigName)) return false;
+            if (canLinkToUnit && unitTriggers.Contains(trigName)) return false;
+            if (canLinkToTerrain && terrainTriggers.Contains(trigName)) return false;
+
+            // needed a link, and found at least one.
+            return true;
         }
 
         public string GetDefaultMission(ITechnoType techno)

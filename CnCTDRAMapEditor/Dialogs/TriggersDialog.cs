@@ -340,7 +340,7 @@ namespace MobiusEditor.Dialogs
         /// <returns>True if the triggers dialog should remain open.</returns>
         private bool CancelForFatalErrors()
         {
-            string[] errors = plugin.CheckTriggers(triggers, false, false, true, out bool fatal, false, out _).ToArray();
+            string[] errors = plugin.CheckTriggers(triggers, false, true, out bool fatal, false, out _).ToArray();
             if (!fatal)
             {
                 return false;
@@ -1509,7 +1509,7 @@ namespace MobiusEditor.Dialogs
                     return;
                 }
             }
-            string[] errors = plugin.CheckTriggers(triggers, true, false, false, out _, false, out _)?.ToArray();
+            string[] errors = plugin.CheckTriggers(triggers, false, false, out _, false, out _)?.ToArray();
             if (errors == null || errors.Length == 0)
             {
                 MessageBox.Show(this, "No issues were encountered.", "Triggers check", MessageBoxButtons.OK);

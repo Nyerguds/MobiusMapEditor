@@ -105,13 +105,13 @@ namespace MobiusEditor.Dialogs
             // 
             // DescColumnHeader
             // 
-            this.DescColumnHeader.Tag = "1";
+            this.DescColumnHeader.Tag = "3";
             this.DescColumnHeader.Text = "Description";
             this.DescColumnHeader.Width = 100;
             // 
             // infoColumnHeader
             // 
-            this.infoColumnHeader.Tag = "1";
+            this.infoColumnHeader.Tag = "2";
             this.infoColumnHeader.Text = "Info";
             this.infoColumnHeader.Width = 100;
             // 

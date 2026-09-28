@@ -443,19 +443,38 @@ namespace MobiusEditor.Utility
                     forcedHasher = forced.Hasher;
                 }
             }
+            Dictionary<uint, MixEntry> dbFileInfoXcc = GetXccDatabaseInfo(mixFile, out HashMethod dbFileHasherXcc);
+            Dictionary<uint, MixEntry> dbFileInfoRamix = GetRaMixDatabaseInfo(mixFile, out HashMethod dbFileHasherRamix);
+            Dictionary<uint, MixEntry> dbFileInfo = null;
             HashMethod dbFileHasher = null;
-            Dictionary<uint, MixEntry> dbFileInfo = GetRaMixDatabaseInfo(mixFile, out dbFileHasher);
-            if (dbFileInfo == null || (forcedHasher != null && dbFileHasher != forcedHasher))
+            if (dbFileInfoXcc != null && (dbFileInfoRamix == null || dbFileHasherXcc != dbFileHasherRamix))
             {
-                dbFileInfo = GetXccDatabaseInfo(mixFile, out dbFileHasher);
-                if (forcedHasher != null && dbFileHasher != null && dbFileHasher != forcedHasher)
+                // If hashers don't match, prefer XCC, since it's the most recent.
+                dbFileInfo = dbFileInfoXcc;
+                dbFileHasher = dbFileHasherXcc;
+            }
+            else if (dbFileInfoRamix != null && dbFileInfoXcc == null)
+            {
+                // If no XCC, use RAMIX
+                dbFileInfo = dbFileInfoRamix;
+                dbFileHasher = dbFileHasherRamix;
+            }
+            else if (dbFileInfoXcc != null && dbFileInfoRamix != null && dbFileHasherXcc == dbFileHasherRamix)
+            {
+                // If both are present, and their hashers match, combine file list.
+                // Prefer the RAMIX one, since it contains custom descriptions.
+                dbFileInfo = dbFileInfoRamix;
+                foreach (KeyValuePair<uint, MixEntry> file in dbFileInfoXcc)
                 {
-                    dbFileInfo = null;
-                    dbFileHasher = null;
+                    if (!dbFileInfo.ContainsKey(file.Key))
+                    {
+                        dbFileInfo.Add(file.Key, file.Value);
+                    }
                 }
             }
+
             // A successful db file detection that conflicts with the forced game type will override it.
-            if (forcedHasher != null && dbFileHasher != null && forced.Hasher.GetType() != dbFileHasher.GetType())
+            if (forcedHasher != null && dbFileHasher != null && forced.Hasher.SimpleName != dbFileHasher.SimpleName)
             {
                 forced = null;
                 forcedHasher = null;
@@ -585,9 +604,11 @@ namespace MobiusEditor.Utility
             const int xccHeaderLength = 0x34;
             const uint maxProcessed = 0x500000;
             List<uint> filesList = mixFile.FileIds.ToList();
+            MixEntry xccDbEntry;
             // Could make this more robust / overengineered by returning all hashers for which a valid one was found?
             foreach (HashMethod hasher in HashMethod.GetRegisteredMethods())
             {
+                xccDbEntry = null;
                 uint xccId = hasher.GetNameId(xccFileName);
                 // Check if there's an xcc filenames database.
                 foreach (uint fileId in filesList)
@@ -602,47 +623,61 @@ namespace MobiusEditor.Utility
                     {
                         continue;
                     }
+                    bool isXccHeader = false;
                     try
                     {
-                        bool isXccHeader;
                         using (Stream fileStream = mixFile.OpenFile(dbEntry))
                         {
                             isXccHeader = MixContentAnalysis.IdentifyXccNames(fileStream, dbEntry);
                         }
-                        if (!isXccHeader)
-                        {
-                            continue;
-                        }
-                        byte[] fileContents = mixFile.ReadFile(dbEntry);
-                        MixEntry xccEntry = new MixEntry(xccId, xccFileName, "XCC filenames database");
-                        xccEntry.Type = MixContentType.XccNames;
-                        xccEntry.Info = dbEntry.Info;
-                        // Confirmed to be an xcc names file. Now read it.
-                        Dictionary<uint, MixEntry> xccInfoFilenames = new Dictionary<uint, MixEntry>();
-                        xccInfoFilenames.Add(xccEntry.Id, xccEntry);
-                        int readOffs = 0x34;
-                        int fileSize = (int)dbEntry.Length;
-                        while (readOffs < fileSize)
-                        {
-                            int endOffs;
-                            for (endOffs = readOffs; endOffs < fileSize && fileContents[endOffs] != 0; ++endOffs) ;
-                            string filename = Encoding.ASCII.GetString(fileContents, readOffs, endOffs - readOffs);
-                            readOffs = endOffs + 1;
-                            uint hashForCurrent = hasher.GetNameId(filename);
-                            if (!xccInfoFilenames.ContainsKey(hashForCurrent))
-                            {
-                                MixEntry identified = new MixEntry(hashForCurrent, filename, null);
-                                identified.Type = MixContentType.DbTmp;
-                                xccInfoFilenames.Add(hashForCurrent, identified);
-                            }
-                        }
-                        hm = hasher;
-                        return xccInfoFilenames;
                     }
                     catch (Exception)
                     {
-                        /* ignore */
+                        isXccHeader = false;
                     }
+                    if (isXccHeader)
+                    {
+                        xccDbEntry = dbEntry;
+                        break;
+                    }
+                }
+                if (xccDbEntry == null)
+                {
+                    continue;
+                }
+                try
+                {
+                    byte[] fileContents = mixFile.ReadFile(xccDbEntry);
+                    MixEntry xccEntry = new MixEntry(xccId, xccFileName, "XCC filenames database");
+                    xccEntry.Type = MixContentType.XccNames;
+                    xccEntry.Info = xccDbEntry.Info;
+                    // Confirmed to be an xcc names file. Now read it.
+                    Dictionary<uint, MixEntry> xccInfoFilenames = new Dictionary<uint, MixEntry>
+                    {
+                        { xccEntry.Id, xccEntry }
+                    };
+                    int readOffs = 0x34;
+                    int fileSize = (int)xccDbEntry.Length;
+                    while (readOffs < fileSize)
+                    {
+                        int endOffs;
+                        for (endOffs = readOffs; endOffs < fileSize && fileContents[endOffs] != 0; ++endOffs) ;
+                        string filename = Encoding.ASCII.GetString(fileContents, readOffs, endOffs - readOffs);
+                        readOffs = endOffs + 1;
+                        uint hashForCurrent = hasher.GetNameId(filename);
+                        if (!xccInfoFilenames.ContainsKey(hashForCurrent))
+                        {
+                            MixEntry identified = new MixEntry(hashForCurrent, filename, null);
+                            identified.Type = MixContentType.DbTmp;
+                            xccInfoFilenames.Add(hashForCurrent, identified);
+                        }
+                    }
+                    hm = hasher;
+                    return xccInfoFilenames;
+                }
+                catch (Exception)
+                {
+                    /* ignore */
                 }
             }
             hm = null;
@@ -891,16 +926,19 @@ namespace MobiusEditor.Utility
 
         public class FileNameGeneratorEntry
         {
-            // Regex: \[(((\d+)-(\d+))|(((?:\([^\[\]\(\))]+\))|(?:[^\[\]]))+))\]
-            // Groups:  123     4      56~
-            // Group 1: full capture (not actually used; just for testing)
-            // Group 2: numeric block (needs to be first to have priority over the non-numeric one since it's also valid for that format)
-            // Group 3: first number in numeric part
-            // Group 4: second number in numeric part
-            // Group 5: non-numeric block: group containing all chunks to iterate over (not actually used; just for testing)
-            // Group 6: Repeating group of the chunks to iterate over; each one is either a block surrounded with ( ), or a single character. Empty () blocks are allowed.
+            /// <summary>
+            /// Regex for capturing iterations.
+            /// <br/>Group 1: full capture (not actually used; just for testing)
+            /// <br/>Group 2: numeric block (needs to be first to have priority over the non-numeric one since it's also valid for that format)
+            /// <br/>Group 3: first number in numeric part
+            /// <br/>Group 4: second number in numeric part
+            /// <br/>Group 5: non-numeric block: group containing all chunks to iterate over (not actually used; just for testing)
+            /// <br/>Group 6: Repeating group of the chunks to iterate over; each one is either a block surrounded with ( ), or a single character. Empty () blocks are allowed.
+            /// </summary>
             //                                                         123      4       56~
             private static readonly Regex iterateRegex = new Regex("\\[(((\\d+)-(\\d+))|(((?:\\([^\\[\\]\\(\\))]*\\))|(?:[^\\[\\]]))+))\\]", RegexOptions.Compiled);
+            /// <summary>Regex for detecting and replacing the special {X} argument in the info string.</summary>
+            private static readonly Regex extraParamRegex = new Regex("\\{X(:[0-9\\-]+)?\\}", RegexOptions.Compiled | RegexOptions.IgnoreCase);
             public bool IsTheaterDependent { get; private set; }
             public int HighestArg { get; private set; }
             public string ExtraInfo { get; set; }
@@ -1059,20 +1097,29 @@ namespace MobiusEditor.Utility
                 }
                 string format = String.Join(String.Empty, chunks);
                 int arrLen = HighestArg + 1;
-                object[] strings = new object[arrLen];
+                object[] argsArr = new object[arrLen];
+                
+                if (extraInfo != null && extraParamRegex.IsMatch(extraInfo))
+                {
+                    // argsArr is still full of nulls, which result in empty string when formatted.
+                    string formatBare = String.Format(format, argsArr);
+                    // Replace and format any occurrences of {X}.
+                    extraInfo = extraParamRegex.Replace(extraInfo,
+                        m => String.Format("{0" + m.Groups[1] + "}", (EnhFormatString)formatBare));
+                }
                 if (arrLen > 0)
                 {
-                    strings[0] = (EnhFormatString)baseName;
+                    argsArr[0] = (EnhFormatString)baseName;
                 }
                 if (!IsTheaterDependent)
                 {
                     for (int j = 1; j < arrLen; ++j)
                     {
                         // If the description uses theater args, ignore them.
-                        strings[j] = String.Empty;
+                        argsArr[j] = String.Empty;
                     }
-                    string name = String.Format(format, strings);
-                    string info = extraInfo == null ? null : String.Format(extraInfo, strings);
+                    string name = String.Format(format, argsArr).ToLowerInvariant();
+                    string info = extraInfo == null ? null : String.Format(extraInfo, argsArr);
                     yield return (name, info);
                 }
                 else
@@ -1083,10 +1130,10 @@ namespace MobiusEditor.Utility
                         int thInfoLen = thInfo.Length + 1;
                         for (int j = 1; j < arrLen; ++j)
                         {
-                            strings[j] = new EnhFormatString(j >= thInfoLen ? String.Empty : thInfo[j - 1]);
+                            argsArr[j] = new EnhFormatString(j >= thInfoLen ? String.Empty : thInfo[j - 1]);
                         }
-                        string name = String.Format(format, strings);
-                        string info = extraInfo == null ? null : String.Format(extraInfo, strings);
+                        string name = String.Format(format, argsArr).ToLowerInvariant();
+                        string info = extraInfo == null ? null : String.Format(extraInfo, argsArr);
                         yield return (name, info);
                     }
                 }

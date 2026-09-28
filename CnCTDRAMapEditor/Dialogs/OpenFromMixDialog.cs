@@ -513,6 +513,7 @@ namespace MobiusEditor.Dialogs
                     idToSelect = null;
                     selectFirst = false;
                 }
+                bool isMap = false;
                 switch (mt)
                 {
                     case MixContentType.MapTd:
@@ -520,6 +521,7 @@ namespace MobiusEditor.Dialogs
                     case MixContentType.Bin:
                     case MixContentType.BinSole:
                     case MixContentType.MapRa:
+                        isMap = true;
                         item.BackColor = Color.FromArgb(0xFF, 0xD0, 0xFF, 0xD0); //Color.LightGreen;
                         if (selectFirstMission)
                         {
@@ -535,8 +537,9 @@ namespace MobiusEditor.Dialogs
                 }
                 item.SubItems.Add(mt.ToString());
                 item.SubItems.Add(mixFileInfo.Length.ToString());
-                item.SubItems.Add(mixFileInfo.Description);
-                item.SubItems.Add(mixFileInfo.Info);
+                // For maps, swap description and analysis info, to give more details in the wider column.
+                item.SubItems.Add(!isMap ? mixFileInfo.Description : mixFileInfo.Info);
+                item.SubItems.Add(!isMap ? mixFileInfo.Info : mixFileInfo.Description);
                 item.SubItems.Add(mixFileInfo.Index.ToString());
                 item.SubItems.Add(mixFileInfo.Offset.ToString());
                 mixContentsListView.Items.Add(item).ToolTipText = mixFileInfo.Name ?? mixFileInfo.IdString;
