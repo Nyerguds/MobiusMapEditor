@@ -73,7 +73,7 @@ namespace MobiusEditor.SoleSurvivor
         public GamePluginSS(bool mapImage, bool megaMap)
             : base()
         {
-            this.isMegaMap = megaMap;
+            isMegaMap = megaMap;
             IEnumerable<Waypoint> crateWaypoints = Enumerable.Range(0, cratePoints).Select(i => new Waypoint(String.Format("CR{0}", i), WaypointFlag.CrateSpawn));
             IEnumerable<Waypoint> teamWaypoints = Enumerable.Range(cratePoints, teamStartPoints).Select(i => new Waypoint(String.Format("TM{0}", i - cratePoints), WaypointFlag.FootballField | Waypoint.GetFlagForMpId(i - cratePoints)));
             IEnumerable<Waypoint> generalWaypoints = Enumerable.Range(cratePoints + teamStartPoints, totalNumberedPoints - cratePoints - teamStartPoints).Select(i => new Waypoint(i.ToString()));
@@ -83,7 +83,7 @@ namespace MobiusEditor.SoleSurvivor
             basicSection.SetDefault();
             basicSection.Player = HouseTypes.Admin.Name;
             // Irrelevant for Sole. Rebuilding options will be disabled in the editor.
-            basicSection.BasePlayer = HouseTypes.Admin.Name;
+            basicSection.BasePlayer = HouseTypes.None.Name;
             basicSection.SoloMission = false;
             // Specific to Sole.
             cratesSection = new CratesSection();
@@ -201,7 +201,7 @@ namespace MobiusEditor.SoleSurvivor
             {
                 try
                 {
-                    INI.ParseSection(new MapContext(Map, false), cratesIniSection, this.cratesSection);
+                    INI.ParseSection(new MapContext(Map, false), cratesIniSection, cratesSection);
                 }
                 catch (Exception ex)
                 {
@@ -250,7 +250,7 @@ namespace MobiusEditor.SoleSurvivor
             {
                 ini.Sections.Add(waypointBackup);
             }
-            INI.WriteSection(new MapContext(Map, false), cratesIniSection, this.cratesSection);
+            INI.WriteSection(new MapContext(Map, false), cratesIniSection, cratesSection);
             SaveIniCellTriggers(ini, true);
             SaveIniTeamTypes(ini, true);
             SaveIniTriggers(ini, true);

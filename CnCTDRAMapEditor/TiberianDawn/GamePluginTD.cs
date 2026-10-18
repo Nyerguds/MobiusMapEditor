@@ -1101,7 +1101,7 @@ namespace MobiusEditor.TiberianDawn
             HashSet<string> checkStrcTrigs = Trigger.None.Yield().Concat(Map.FilterStructureTriggers(triggers).Select(t => t.Name)).ToHashSet(StringComparer.OrdinalIgnoreCase);
             bool wallWarningAdded = false;
             LoadIniStructures(ini, skipSoleStuff, caseTrigs, checkStrcTrigs, errors, ref modified, ref wallWarningAdded);
-            LoadIniBase(ini, skipSoleStuff, errors, ref modified, ref wallWarningAdded);
+            LoadIniBase(ini, forSole, skipSoleStuff, errors, ref modified, ref wallWarningAdded);
             HashSet<string> checkTerrTrigs = Trigger.None.Yield().Concat(Map.FilterTerrainTriggers(triggers).Select(t => t.Name)).ToHashSet(StringComparer.OrdinalIgnoreCase);
             LoadIniTerrain(ini, caseTrigs, checkTerrTrigs, errors, ref modified);
             LoadIniOverlay(ini, errors, ref modified);
@@ -2350,7 +2350,7 @@ namespace MobiusEditor.TiberianDawn
             }
         }
 
-        private void LoadIniBase(INI ini, bool skipSoleStuff, List<string> errors, ref bool modified, ref bool wallWarningAdded)
+        private void LoadIniBase(INI ini, bool forSole, bool skipSoleStuff, List<string> errors, ref bool modified, ref bool wallWarningAdded)
         {
             INISection baseSection = ini.Sections["Base"];
             // if it's just an empty [Base] header with nothing below, ignore.
@@ -2365,8 +2365,7 @@ namespace MobiusEditor.TiberianDawn
             }
             const string curType = "Base building";
 
-            List<HouseType> allHouses = Map.HouseTypes.Concat(Map.HouseNone.Type.Yield()).ToList();
-            if (Globals.UpgradeTdBaseNodes)
+            if (!forSole && !skipSoleStuff && Globals.UpgradeTdBaseNodes)
             {
                 HouseType baseHouse = Map.HouseNone.Type;
                 string basePlayer = baseSection.TryGetValue("Player");
@@ -2395,13 +2394,19 @@ namespace MobiusEditor.TiberianDawn
                 CleanBaseSection(ini, baseSection);
                 return;
             }
-            if (skipSoleStuff && baseCount > 0)
+            if (skipSoleStuff)
             {
-                errors.Add(String.Format(baseCount == 1 ? DisabledObjSoleOne : DisabledObjSoleMul, baseCount, "[Structures]"));
-                modified = true;
-                CleanBaseSection(ini, baseSection);
+                if (baseCount > 0)
+                {
+                    errors.Add(String.Format(baseCount == 1 ? DisabledObjSoleOne : DisabledObjSoleMul, baseCount, "[Structures]"));
+                    modified = true;
+                    CleanBaseSection(ini, baseSection);
+                }
                 return;
             }
+            List<HouseType> allHouses = Map.HouseTypes.ToList();
+            if (Map.HouseNone != null)
+                allHouses.Add(Map.HouseNone.Type);
             int curPriorityVal = 0;
             List<BuildingType> buildings = Map.AllBuildingTypes.ToList();
             string strType = buildings.First().TypeName;
@@ -2503,7 +2508,7 @@ namespace MobiusEditor.TiberianDawn
                     continue;
                 }
                 HouseType nodeHouse = Map.HouseNone.Type;
-                if (Globals.UpgradeTdBaseNodes && tokens.Length > 2)
+                if (!forSole && Globals.UpgradeTdBaseNodes && tokens.Length > 2)
                 {
                     HouseType nodeHs = allHouses.Where(t => t.Equals(tokens[2])).FirstOrDefault();
                     if (nodeHs != null)

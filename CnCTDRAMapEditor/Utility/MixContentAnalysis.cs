@@ -52,11 +52,13 @@ namespace MobiusEditor.Utility
                     return null;
                 }
                 MixEntry[] entries = current.GetFullFileInfo(fileId);
+                // Handle duplicate entries.
                 int index = encountered.TryGetOrDefault(fileId, 0);
                 encountered[fileId] = index + 1;
                 MixEntry mixInfo = entries[index];
                 fileInfo.Add(mixInfo);
-                // Only do identification if type is set to unknown.
+                // Only do identification if type is set to Unknown. This skips
+                // already-identified files like the XCC filenames list.
                 if (mixInfo.Type == MixContentType.Unknown)
                 {
                     using (Stream file = current.OpenFile(mixInfo))
@@ -64,14 +66,9 @@ namespace MobiusEditor.Utility
                         TryIdentifyFile(file, mixInfo, current, missionsOnly);
                     }
                 }
-                
             }
             // Header order
             return fileInfo;
-            // Filename order
-            //return fileInfo.OrderBy(x => x.SortName).ToList();
-            // File offset order
-            //return fileInfo.OrderBy(x => x.Offset).ToList();
         }
 
         private static void TryIdentifyFile(Stream fileStream, MixEntry mixInfo, MixFile source, bool missionsAndMixFilesOnly)
@@ -877,6 +874,7 @@ namespace MobiusEditor.Utility
             catch { /* ignore */ }
             return false;
         }
+
         private static bool IdentifyAud(Stream fileStream, MixEntry mixInfo)
         {
             fileStream.Seek(0, SeekOrigin.Begin);
@@ -902,6 +900,15 @@ namespace MobiusEditor.Utility
             bool isStereo = (flags & 1) != 0;
             bool is16Bit = (flags & 2) != 0;
             int compression = header[11];
+            // This isn't just against format specs, it also avoids null division in the time calculation.
+            if (frequency == 0)
+            {
+                return false;
+            }
+            int bytesPerSecond = frequency * (is16Bit ? 2 : 1) * (isStereo ? 2 : 1);
+            // If it contains any content, never show as 0:00.
+            int fullSeconds = uncompressedSize > 0 && uncompressedSize < bytesPerSecond ? 1
+                : (int)Math.Round(uncompressedSize / (double)bytesPerSecond, MidpointRounding.AwayFromZero);
             int ptr = 12;
             // Gonna need at least one chunk to confirm it's AUD, so don't accept 0 as size.
             if (fileSize == 0 || fileLength != fileSize + ptr || (compression != 01 && compression != 99))
@@ -942,8 +949,9 @@ namespace MobiusEditor.Utility
                 return false;
             }
             mixInfo.Type = MixContentType.Audio;
-            mixInfo.Info = String.Format("Audio file; {0} Hz, {1}-bit {2}, compression {3}, {4} chunks.",
-                frequency, is16Bit ? 16 : 8, isStereo ? "stereo" : "mono", compression, chunks);
+            string time = GetTimeSpanString(fullSeconds);
+            mixInfo.Info = String.Format("Audio file; {0}, {1} Hz, {2}-bit {3}, {4} chunks, compression {5}.",
+                time, frequency, is16Bit ? 16 : 8, isStereo ? "stereo" : "mono", chunks, compression);
             return true;
         }
 
@@ -992,18 +1000,24 @@ namespace MobiusEditor.Utility
             int width = ArrayUtils.ReadUInt16FromByteArrayLe(headerInfo, ptr + 6);
             int height = ArrayUtils.ReadUInt16FromByteArrayLe(headerInfo, ptr + 8);
             int frameRate = headerInfo[ptr + 12];
-            int fullSeconds = numFrames / frameRate;
-            int seconds = fullSeconds % 60;
-            if ((numFrames / (double)frameRate) - fullSeconds >= 0.5 || (fullSeconds == 0 && numFrames > 0))
-                seconds++;
-            int fullMinutes = fullSeconds / 60;
-            int minutes = fullMinutes % 60;
-            int hours = fullMinutes / 60;
-            string time = hours > 0 ? String.Format("{0}:{1:D2}:{2:D2}", hours, minutes, seconds) : String.Format("{0}:{1:D2}", minutes, seconds);
+            // If it contains any content, never show as 0:00.
+            int fullSeconds = frameRate == 0 || numFrames == 0 ? 0
+                : numFrames > 0 && numFrames < frameRate ? 1
+                : (int)Math.Round(numFrames / (double)frameRate, MidpointRounding.AwayFromZero);
+            string time = GetTimeSpanString(fullSeconds);
             mixInfo.Type = MixContentType.Vqa;
             mixInfo.Info = String.Format("Video file; VQA v{0}, {1}×{2}, {3}, {4}fps",
                 version, width, height, time, frameRate);
             return true;
+        }
+
+        private static string GetTimeSpanString(int fullSeconds)
+        {
+            TimeSpan timeSpan = TimeSpan.FromSeconds(fullSeconds);
+            int hours = ((int)timeSpan.TotalHours);
+            return hours >= 1
+                ? String.Format("{0}:{1:D2}:{2:D2}", hours, timeSpan.Minutes, timeSpan.Seconds)
+                : String.Format("{0}:{1:D2}", timeSpan.Minutes, timeSpan.Seconds);
         }
 
         private static bool IdentifyVqp(Stream fileStream, MixEntry mixInfo)
