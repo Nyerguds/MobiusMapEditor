@@ -1,5 +1,6 @@
-﻿//  Cohen–Sutherland clipping algorithm, deigned by Danny Cohen and Ivan Sutherland.
+﻿//  Cohen–Sutherland clipping algorithm, designed by Danny Cohen and Ivan Sutherland.
 //  Actual code taken from https://en.wikipedia.org/wiki/Cohen%E2%80%93Sutherland_algorithm
+// Used for checking if lines drawn between points on the map are inside the viewport.
 
 using System;
 using System.Drawing;

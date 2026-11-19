@@ -54,8 +54,7 @@ namespace MobiusEditor.Dialogs
         private ArgType eventArgType2 = ArgType.None;
         private ArgType actionArgType1 = ArgType.None;
         private ArgType actionArgType2 = ArgType.None;
-        private Control tooltipShownOn = null;
-        private String tooltipShown = null;
+        private QuickToolTipTool tooltipTool = new QuickToolTipTool();
 
         private ListViewItem SelectedItem => (triggersListView.SelectedItems.Count > 0) ? triggersListView.SelectedItems[0] : null;
 
@@ -700,10 +699,11 @@ namespace MobiusEditor.Dialogs
             triggersTableLayoutPanel.PerformLayout();
         }
         #endregion
+
         #region Event1Combobox events
         private void UpdateEvent1ComboBoxToolTip()
         {
-            if (MouseOnControl(event1ComboBox))
+            if (QuickToolTipTool.MouseOnControl(event1ComboBox))
             {
                 Event1ComboBox_MouseEnter(event1ComboBox, EventArgs.Empty);
             }
@@ -725,26 +725,27 @@ namespace MobiusEditor.Dialogs
             string trigDescr = plugin.TriggerEventInfo(triggers, SelectedTrigger?.Event1?.EventType);
             if (String.IsNullOrEmpty(trigDescr))
             {
-                HideToolTip(toolTip1, tooltipShownOn, true);
+                tooltipTool.HideToolTip(toolTip1, tooltipTool.TooltipShownOn, true);
             }
             else
             {
-                ShowToolTip(toolTip1, target, trigDescr);
+                tooltipTool.ShowToolTip(toolTip1, target, trigDescr);
             }
         }
 
         private void Event1ComboBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 UpdateEvent1ComboBoxToolTip();
             }
         }
         #endregion
+
         #region Event1ValueComboBox events
         private void UpdateEvent1ValueComboBoxToolTip()
         {
-            if (MouseOnControl(event1ValueComboBox))
+            if (QuickToolTipTool.MouseOnControl(event1ValueComboBox))
             {
                 Event1ComboBox_MouseEnter(event1ValueComboBox, EventArgs.Empty);
             }
@@ -761,26 +762,27 @@ namespace MobiusEditor.Dialogs
             string eventValueLabel = GetValueComboboxLabel(target, eventArgType1);
             if (String.IsNullOrEmpty(eventValueLabel))
             {
-                HideToolTip(toolTip1, target, true);
+                tooltipTool.HideToolTip(toolTip1, target, true);
             }
             else
             {
-                ShowToolTip(toolTip1, target, eventValueLabel);
+                tooltipTool.ShowToolTip(toolTip1, target, eventValueLabel);
             }
         }
 
         private void Event1ValueComboBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 UpdateEvent1ValueComboBoxToolTip();
             }
         }
         #endregion
+
         #region Event2ComboBox events
         private void UpdateEvent2ComboBoxToolTip()
         {
-            if (MouseOnControl(event2ComboBox))
+            if (QuickToolTipTool.MouseOnControl(event2ComboBox))
             {
                 Event2ComboBox_MouseEnter(event2ComboBox, EventArgs.Empty);
             }
@@ -802,26 +804,27 @@ namespace MobiusEditor.Dialogs
             string trigDescr = plugin.TriggerEventInfo(triggers, SelectedTrigger?.Event2?.EventType);
             if (String.IsNullOrEmpty(trigDescr))
             {
-                HideToolTip(toolTip1, tooltipShownOn, true);
+                tooltipTool.HideToolTip(toolTip1, tooltipTool.TooltipShownOn, true);
             }
             else
             {
-                ShowToolTip(toolTip1, target, trigDescr);
+                tooltipTool.ShowToolTip(toolTip1, target, trigDescr);
             }
         }
 
         private void Event2ComboBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 UpdateEvent2ComboBoxToolTip();
             }
         }
         #endregion
+
         #region Event2ValueComboBox events
         private void UpdateEvent2ValueComboBoxToolTip()
         {
-            if (MouseOnControl(event2ValueComboBox))
+            if (QuickToolTipTool.MouseOnControl(event2ValueComboBox))
             {
                 Event2ComboBox_MouseEnter(event2ValueComboBox, EventArgs.Empty);
             }
@@ -838,26 +841,27 @@ namespace MobiusEditor.Dialogs
             string eventValueLabel = GetValueComboboxLabel(target, eventArgType2);
             if (String.IsNullOrEmpty(eventValueLabel))
             {
-                HideToolTip(toolTip1, target, true);
+                tooltipTool.HideToolTip(toolTip1, target, true);
             }
             else
             {
-                ShowToolTip(toolTip1, target, eventValueLabel);
+                tooltipTool.ShowToolTip(toolTip1, target, eventValueLabel);
             }
         }
 
         private void Event2ValueComboBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 UpdateEvent2ValueComboBoxToolTip();
             }
         }
         #endregion
+
         #region Action1Combobox events
         private void UpdateAction1ComboBoxToolTip()
         {
-            if (MouseOnControl(action1ComboBox))
+            if (QuickToolTipTool.MouseOnControl(action1ComboBox))
             {
                 Action1ComboBox_MouseEnter(action1ComboBox, EventArgs.Empty);
             }
@@ -877,33 +881,34 @@ namespace MobiusEditor.Dialogs
         private void Action1ComboBox_MouseEnter(object sender, EventArgs e)
         {
             Control target = sender as Control;
-            if (!MouseOnControl(target))
+            if (!QuickToolTipTool.MouseOnControl(target))
             {
                 return;
             }
             string trigDescr = plugin.TriggerActionInfo(triggers, SelectedTrigger?.Action1?.ActionType);
             if (String.IsNullOrEmpty(trigDescr))
             {
-                HideToolTip(toolTip1, tooltipShownOn, true); 
+                tooltipTool.HideToolTip(toolTip1, tooltipTool.TooltipShownOn, true); 
             }
             else
             {
-                ShowToolTip(toolTip1, target, trigDescr);
+                tooltipTool.ShowToolTip(toolTip1, target, trigDescr);
             }
         }
 
         private void Action1ComboBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 UpdateAction1ComboBoxToolTip();
             }
         }
         #endregion
+
         #region Action1ValueComboBox events
         private void UpdateAction1ValueComboBoxToolTip()
         {
-            if (MouseOnControl(action1ValueComboBox))
+            if (QuickToolTipTool.MouseOnControl(action1ValueComboBox))
             {
                 Action1ValueComboBox_MouseEnter(action1ValueComboBox, EventArgs.Empty);
             }
@@ -920,26 +925,27 @@ namespace MobiusEditor.Dialogs
             string actionValueLabel = GetValueComboboxLabel(target, actionArgType1);
             if (String.IsNullOrEmpty(actionValueLabel))
             {
-                HideToolTip(toolTip1, target, true);
+                tooltipTool.HideToolTip(toolTip1, target, true);
             }
             else
             {
-                ShowToolTip(toolTip1, target, actionValueLabel);
+                tooltipTool.ShowToolTip(toolTip1, target, actionValueLabel);
             }
         }
 
         private void Action1ValueComboBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 UpdateAction1ValueComboBoxToolTip();
             }
         }
         #endregion
+
         #region Action2ComboBox events
         private void UpdateAction2ComboBoxToolTip()
         {
-            if (MouseOnControl(action2ComboBox))
+            if (QuickToolTipTool.MouseOnControl(action2ComboBox))
             {
                 Action2ComboBox_MouseEnter(action2ComboBox, EventArgs.Empty);
             }
@@ -962,30 +968,32 @@ namespace MobiusEditor.Dialogs
             string trigDescr = plugin.TriggerActionInfo(triggers, SelectedTrigger?.Action2?.ActionType);
             if (String.IsNullOrEmpty(trigDescr))
             {
-                HideToolTip(toolTip1, tooltipShownOn, true);
+                tooltipTool.HideToolTip(toolTip1, tooltipTool.TooltipShownOn, true);
             }
             else
             {
-                ShowToolTip(toolTip1, target, trigDescr);
+                tooltipTool.ShowToolTip(toolTip1, target, trigDescr);
             }
         }
 
         private void Action2ComboBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 UpdateAction2ComboBoxToolTip();
             }
         }
         #endregion
+
         #region Action2ValueComboBox events
         private void UpdateAction2ValueComboBoxToolTip()
         {
-            if (MouseOnControl(action2ValueComboBox))
+            if (QuickToolTipTool.MouseOnControl(action2ValueComboBox))
             {
                 Action2ValueComboBox_MouseEnter(action2ValueComboBox, EventArgs.Empty);
             }
         }
+
         private void Action2ValueComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             UpdateAction2ValueComboBoxToolTip();
@@ -997,30 +1005,32 @@ namespace MobiusEditor.Dialogs
             string actionValueLabel = GetValueComboboxLabel(target, actionArgType2);
             if (String.IsNullOrEmpty(actionValueLabel))
             {
-                HideToolTip(toolTip1, target, true);
+                tooltipTool.HideToolTip(toolTip1, target, true);
             }
             else
             {
-                ShowToolTip(toolTip1, target, actionValueLabel);
+                tooltipTool.ShowToolTip(toolTip1, target, actionValueLabel);
             }
         }
 
         private void Action2ValueComboBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 UpdateAction2ValueComboBoxToolTip();
             }
         }
         #endregion
+
         #region TeamComboBox events
         private void UpdateTeamComboBoxToolTip()
         {
-            if (MouseOnControl(teamComboBox))
+            if (QuickToolTipTool.MouseOnControl(teamComboBox))
             {
                 TeamComboBox_MouseEnter(teamComboBox, EventArgs.Empty);
             }
         }
+
         private void TeamComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             UpdateTeamComboBoxToolTip();
@@ -1032,27 +1042,28 @@ namespace MobiusEditor.Dialogs
             string teamDescrTd = GetValueComboboxLabel(target, ArgType.TeamType);
             if (String.IsNullOrEmpty(teamDescrTd))
             {
-                HideToolTip(toolTip1, target, true);
+                tooltipTool.HideToolTip(toolTip1, target, true);
             }
             else
             {
-                ShowToolTip(toolTip1, target, teamDescrTd);
+                tooltipTool.ShowToolTip(toolTip1, target, teamDescrTd);
             }
         }
 
         private void TeamComboBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 UpdateTeamComboBoxToolTip();
             }
         }
         #endregion
+
         #region Common tooltip combobox events
         private void ToolTipComboBox_MouseLeave(object sender, EventArgs e)
         {
             Control target = sender as Control;
-            HideToolTip(toolTip1, target, false);
+            tooltipTool.HideToolTip(toolTip1, target, false);
         }
         #endregion
 
@@ -1544,7 +1555,7 @@ namespace MobiusEditor.Dialogs
 
         private string GetTeamLabel(string teamtypeName)
         {
-            TeamType teamtype = plugin.Map.TeamTypes.FirstOrDefault(t => t.Name == teamtypeName);
+            TeamType teamtype = plugin.Map.TeamTypes.FirstOrDefault(t => String.Equals(t.Name, teamtypeName, StringComparison.OrdinalIgnoreCase));
             if (teamtype != null)
             {
                 return teamtype.GetSummaryLabel(true);
@@ -1556,52 +1567,6 @@ namespace MobiusEditor.Dialogs
         {
             Trigger trigger = triggers.FirstOrDefault(t => t.Name.Equals(triggerName, StringComparison.OrdinalIgnoreCase));
             return trigger == null ? null : plugin.TriggerSummary(trigger, true, false);
-        }
-
-        /// <summary>Checks if the mouse is currently hovering over this control.</summary>
-        /// <param name="target">Control to check for mouseover.</param>
-        /// <returns>True if the mouse is currently hovering over this control.</returns>
-        private bool MouseOnControl(Control target)
-        {
-            return target.ClientRectangle.Contains(target.PointToClient(Cursor.Position));
-        }
-
-        private bool ShowToolTip(ToolTip toolTip, Control target, string message)
-        {
-            if (target == null || message == null || !MouseOnControl(target))
-            {
-                HideToolTip(toolTip, target, true);
-                return false;
-            }
-            if (!message.Equals(tooltipShown))
-            {
-                HideToolTip(toolTip, target, true);
-            }
-            Point resPoint = target.PointToScreen(new Point(0, target.Height));
-            MethodInfo m = toolTip.GetType().GetMethod("SetTool",
-                       BindingFlags.Instance | BindingFlags.NonPublic);
-            m.Invoke(toolTip, new object[] { target, message, 2, resPoint });
-            tooltipShownOn = target;
-            tooltipShown = message;
-            return true;
-        }
-
-        private void HideToolTip(ToolTip toolTip, Control target, bool hideIfNotcurrent)
-        {
-            try
-            {
-                if (hideIfNotcurrent && tooltipShownOn != target && tooltipShownOn != null)
-                {
-                    toolTip.Hide(tooltipShownOn);
-                }
-                if (target != null)
-                {
-                    toolTip.Hide(target);
-                }
-            }
-            catch { /* ignore */ }
-            tooltipShownOn = null;
-            tooltipShown = null;
         }
     }
 }

@@ -163,6 +163,8 @@ namespace MobiusEditor.Tools
                     };
                     building.PropertyChanged += SelectedBuilding_PropertyChanged;
                     selectedObjectProperties.Show(mapPanel, mapPanel.PointToClient(Control.MousePosition));
+                    // Makes tooltips work more reliably.
+                    selectedObjectProperties.Focus();
                     UpdateStatus();
                 }
             }

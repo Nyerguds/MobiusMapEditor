@@ -169,6 +169,8 @@ namespace MobiusEditor.Tools
                         };
                         terrain.PropertyChanged += SelectedTerrain_PropertyChanged;
                         selectedTerrainProperties.Show(mapPanel, mapPanel.PointToClient(Control.MousePosition));
+                        // Makes tooltips work more reliably.
+                        selectedTerrainProperties.Focus();
                     }
                     UpdateStatus();
                 }

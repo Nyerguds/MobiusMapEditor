@@ -32,7 +32,6 @@ namespace MobiusEditor.Dialogs
     {
         private string initialTeam;
         private Bitmap infoImage;
-        private Control tooltipShownOn;
         private string triggerInfoToolTip;
         private string triggerToolTip;
         private string[] filteredEvents;
@@ -63,6 +62,7 @@ namespace MobiusEditor.Dialogs
         private readonly ITechnoType defaultTeam;
         private readonly TeamMission defaultMission;
         private readonly ToolTipFixer ttf;
+        private readonly QuickToolTipTool ttt;
 
         public static void ShowTeamTypesEditor(IWin32Window owner, IGamePlugin plugin, UndoRedoList<UndoRedoEventArgs, ToolType> url, string teamtypeName)
         {
@@ -137,11 +137,12 @@ namespace MobiusEditor.Dialogs
             lblTooLong.Text = "Team Type name length exceeds " + maxNameLength + " characters!";
             int extraWidthDropdowns = nudRecruitPriority.Width + nudRecruitPriority.Margin.Left + nudRecruitPriority.Margin.Right;
             int extraWidthCheckboxes = nudRecruitPriority.Width - chbAutocreate.Width;
-            ttf = new ToolTipFixer(this, toolTip1, 10000, new Dictionary<Type, int>
+            ttf = new ToolTipFixer(this, toolTip1, 0, true, new Dictionary<Type, int>
             {
                 { typeof(Label), extraWidthDropdowns },
                 { typeof(CheckBox), extraWidthCheckboxes }
             });
+            ttt = new QuickToolTipTool();
             switch (plugin.GameInfo.GameType)
             {
                 case GameType.TiberianDawn:
@@ -257,12 +258,12 @@ namespace MobiusEditor.Dialogs
         private void CmbTrigger_MouseEnter(object sender, EventArgs e)
         {
             Control target = sender as Control;
-            ShowToolTip(target, triggerToolTip);
+            ttt.ShowToolTip(toolTip1, target, triggerToolTip);
         }
 
         private void CmbTrigger_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (ttt.TooltipShownOn != sender)
             {
                 CmbTrigger_MouseEnter(sender, e);
             }
@@ -271,46 +272,20 @@ namespace MobiusEditor.Dialogs
         private void LblTriggerInfo_MouseEnter(object sender, EventArgs e)
         {
             Control target = sender as Control;
-            ShowToolTip(target, triggerInfoToolTip);
+            ttt.ShowToolTip(toolTip1, target, triggerInfoToolTip);
         }
 
         private void LblTriggerInfo_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (ttt.TooltipShownOn != sender)
             {
                 LblTriggerInfo_MouseEnter(sender, e);
             }
         }
 
-        private void ShowToolTip(Control target, string message)
-        {
-            if (target == null || message == null)
-            {
-                HideToolTip(target, null);
-                return;
-            }
-            Point resPoint = target.PointToScreen(new Point(0, target.Height));
-            MethodInfo m = toolTip1.GetType().GetMethod("SetTool",
-                       BindingFlags.Instance | BindingFlags.NonPublic);
-            m.Invoke(toolTip1, new object[] { target, message, 2, resPoint });
-            tooltipShownOn = target;
-        }
-
         private void HideToolTip(object sender, EventArgs e)
         {
-            try
-            {
-                if (tooltipShownOn != null)
-                {
-                    toolTip1.Hide(tooltipShownOn);
-                }
-                if (sender is Control target)
-                {
-                    toolTip1.Hide(target);
-                }
-            }
-            catch { /* ignore */ }
-            tooltipShownOn = null;
+            ttt.HideToolTip(toolTip1, sender as Control, true);
         }
 
         private void TeamTypesListView_SelectedIndexChanged(object sender, EventArgs e)
@@ -390,7 +365,7 @@ namespace MobiusEditor.Dialogs
         {
             if (e.Button == MouseButtons.Right)
             {
-                var hitTest = teamTypesListView.HitTest(e.Location);
+                ListViewHitTestInfo hitTest = teamTypesListView.HitTest(e.Location);
                 bool itemExists = hitTest.Item != null;
                 tsmiAddTeamType.Visible = true;
                 tsmiAddTeamType.Enabled = teamTypesListView.Items.Count < maxTeams;

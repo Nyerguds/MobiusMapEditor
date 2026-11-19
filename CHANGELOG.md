@@ -766,7 +766,7 @@ Unreleased
 * When a fatal parse error occurs on an item, minor warnings about the same item are omitted.
 * Overhauled the logic of FixConcretePavement to properly connect cells, and to place the CONC pavement per block of 2 cells. This matches the logic the game was supposed to have.
 * Saving the full ROAD pavement will now no longer make technically-corrupted ini files with duplicate keys.
-* The image export dialog's "Export in original palette" checkbox can now be enabled by default using the setting "DefaultExportClassicToPalette".
+* The image export dialog's "Export in original palette" checkbox can now be enabled by default, using the setting "DefaultExportClassicToPalette".
 * Starting the editor with -RESEARCH will set it to Research mode, where pretty much all warnings and load remarks are suppressed, and a bunch of special config options are switched on.
 * Fixed issue where the "modified" status caused by a dirty load (illegal items getting wiped on map load) would be undone by making an edit and then using the Undo function.
 * Renamed "Players" in the Map settings dialog to "Houses" since the editor refers to them as "Houses" everywhere else.
@@ -774,3 +774,4 @@ Unreleased
 * The image export now has a quick set button for exporting images of maps without scripting elements.
 * The info for missions and maps in the mix file viewer is now put in the "Description" column. This column is also made wider.
 * Upgraded mix content info system to allow more advanced info on files. This is used for the Red Alert Chrono Vortex files.
+* Added tooltips to the Trigger and Teamtype fields in the Trigger Filter dialog, and fixed various small issues related to tooltips.

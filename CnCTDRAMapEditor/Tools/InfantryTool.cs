@@ -197,6 +197,8 @@ namespace MobiusEditor.Tools
                         };
                         infantry.PropertyChanged += SelectedInfantry_PropertyChanged;
                         selectedObjectProperties.Show(mapPanel, mapPanel.PointToClient(Control.MousePosition));
+                        // Makes tooltips work more reliably.
+                        selectedObjectProperties.Focus();
                         UpdateStatus();
                     }
                 }

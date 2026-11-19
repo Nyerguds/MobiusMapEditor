@@ -160,6 +160,8 @@ namespace MobiusEditor.Tools
                     };
                     smudge.PropertyChanged += SelectedSmudge_PropertyChanged;
                     selectedSmudgeProperties.Show(mapPanel, mapPanel.PointToClient(Control.MousePosition));
+                    // Makes tooltips work more reliably.
+                    selectedSmudgeProperties.Focus();
                     UpdateStatus();
                 }
             }

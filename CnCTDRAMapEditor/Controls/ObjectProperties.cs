@@ -22,7 +22,6 @@ using System.Data;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
-using System.Reflection;
 using System.Windows.Forms;
 
 namespace MobiusEditor.Controls
@@ -36,7 +35,7 @@ namespace MobiusEditor.Controls
         private Bitmap captureDisabledImage;
         private Image captureUnknownImage;
         private string captureToolTip;
-        private Control tooltipShownOn;
+        private QuickToolTipTool tooltipTool = new QuickToolTipTool();
         private bool isMockObject;
         private HouseType originalHouse;
         private string originalTrigger;
@@ -178,7 +177,7 @@ namespace MobiusEditor.Controls
         public void CleanUp()
         {
             Object = null;
-            HideToolTip(this, new EventArgs());
+            tooltipTool.HideToolTip(toolTip1, this, true);
             lblTriggerTypesInfo.Image = null;
             lblCapturable.Image = null;
             if (triggerInfoImage != null)
@@ -289,18 +288,14 @@ namespace MobiusEditor.Controls
             Trigger trig = this.Plugin.Map.Triggers.FirstOrDefault(t => String.Equals(t.Name, selected, StringComparison.OrdinalIgnoreCase));
             triggerInfoToolTip = Map.MakeAllowedTriggersToolTip(filteredEvents, filteredActions, trig);
             triggerToolTip = Plugin.TriggerSummary(trig, true, false);
-            Point lblPos = lblTriggerTypesInfo.PointToScreen(Point.Empty);
-            Point cmbPos = triggerComboBox.PointToScreen(Point.Empty);
-            Rectangle lblRect = new Rectangle(lblPos, lblTriggerTypesInfo.Size);
-            Rectangle cmbTrigRect = new Rectangle(cmbPos, triggerComboBox.Size);
-            if (lblRect.Contains(pt))
+            if (QuickToolTipTool.MouseOnControl(lblTriggerTypesInfo))
             {
-                this.toolTip1.Hide(lblTriggerTypesInfo);
+                tooltipTool.HideToolTip(toolTip1, lblTriggerTypesInfo, true);
                 LblTriggerTypesInfo_MouseEnter(lblTriggerTypesInfo, e);
             }
-            else if (cmbTrigRect.Contains(pt))
+            else if (QuickToolTipTool.MouseOnControl(triggerComboBox))
             {
-                this.toolTip1.Hide(triggerComboBox);
+                tooltipTool.HideToolTip(toolTip1, triggerComboBox, true);
                 TriggerComboBox_MouseEnter(triggerComboBox, e);
             }
         }
@@ -587,12 +582,19 @@ namespace MobiusEditor.Controls
         private void TriggerComboBox_MouseEnter(object sender, EventArgs e)
         {
             Control target = sender as Control;
-            ShowToolTip(target, triggerToolTip);
+            if (String.IsNullOrEmpty(triggerToolTip))
+            {
+                tooltipTool.HideToolTip(toolTip1, tooltipTool.TooltipShownOn, true);
+            }
+            else
+            {
+                tooltipTool.ShowToolTip(toolTip1, target, triggerToolTip);
+            }
         }
 
         private void TriggerComboBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 TriggerComboBox_MouseEnter(sender, e);
             }
@@ -614,12 +616,12 @@ namespace MobiusEditor.Controls
                 tooltip = triggerInfoToolTip;
             }
             Control target = sender as Control;
-            ShowToolTip(target, tooltip);
+            tooltipTool.ShowToolTip(toolTip1, target, tooltip, true);
         }
 
         private void LblTriggerTypesInfo_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 LblTriggerTypesInfo_MouseEnter(sender, e);
             }
@@ -630,47 +632,21 @@ namespace MobiusEditor.Controls
             Control target = sender as Control;
             if (Object is Building)
             {
-                ShowToolTip(target, captureToolTip);
+                tooltipTool.ShowToolTip(toolTip1, target, captureToolTip);
             }
         }
 
         private void LblCapturable_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 LblCapturable_MouseEnter(sender, e);
             }
         }
 
-        private void ShowToolTip(Control target, string message)
+        private void HideToolTip(object sender, EventArgs e)
         {
-            if (target == null || message == null || !target.Enabled)
-            {
-                this.HideToolTip(target, null);
-                return;
-            }
-            Point resPoint = target.PointToScreen(new Point(0, target.Height));
-            MethodInfo m = toolTip1.GetType().GetMethod("SetTool",
-                       BindingFlags.Instance | BindingFlags.NonPublic);
-            m.Invoke(toolTip1, new object[] { target, message, 2, resPoint });
-            this.tooltipShownOn = target;
-        }
-
-        public void HideToolTip(object sender, EventArgs e)
-        {
-            try
-            {
-                if (this.tooltipShownOn != null)
-                {
-                    this.toolTip1.Hide(this.tooltipShownOn);
-                }
-                if (sender is Control target)
-                {
-                    this.toolTip1.Hide(target);
-                }
-            }
-            catch { /* ignore */ }
-            tooltipShownOn = null;
+            tooltipTool.HideToolTip(toolTip1, sender as Control, true);
         }
 
         /// <summary>
