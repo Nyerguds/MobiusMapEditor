@@ -126,57 +126,57 @@ namespace MobiusEditor.Model
         {
             if (obj is OverlayType ovl)
             {
-                return ReferenceEquals(this, obj) || (this.ID == ovl.ID && String.Equals(this.Name, ovl.Name, StringComparison.OrdinalIgnoreCase));
+                return ReferenceEquals(this, obj) || (ID == ovl.ID && String.Equals(Name, ovl.Name, StringComparison.OrdinalIgnoreCase));
             }
             else if (obj is sbyte sb)
             {
-                return this.ID == sb;
+                return ID == sb;
             }
             else if (obj is byte b)
             {
-                return this.ID == b;
+                return ID == b;
             }
             else if (obj is int i)
             {
-                return this.ID == i;
+                return ID == i;
             }
             else if (obj is string str)
             {
-                return string.Equals(this.Name, str, StringComparison.OrdinalIgnoreCase);
+                return string.Equals(Name, str, StringComparison.OrdinalIgnoreCase);
             }
             return base.Equals(obj);
         }
 
         public override int GetHashCode()
         {
-            return this.ID.GetHashCode();
+            return ID.GetHashCode();
         }
 
         public override string ToString()
         {
-            return this.Name;
+            return Name;
         }
 
         public void InitDisplayName()
         {
             // Shows graphics source and not real internal name to mask different internal name for ROAD #2.
-            bool idEmpty = String.IsNullOrEmpty(this.nameId);
-            string fetched = idEmpty ? String.Empty : Globals.TheGameTextManager[this.nameId];
-            this.DisplayName = !idEmpty && !String.IsNullOrEmpty(fetched)
-                ? fetched + " (" + this.GraphicsSource.ToUpperInvariant() + ")"
-                : idEmpty ? this.GraphicsSource.ToUpperInvariant() : this.nameId;
+            bool idEmpty = String.IsNullOrEmpty(nameId);
+            string fetched = idEmpty ? String.Empty : Globals.TheGameTextManager[nameId];
+            DisplayName = !idEmpty && !String.IsNullOrEmpty(fetched)
+                ? fetched + " (" + GraphicsSource.ToUpperInvariant() + ")"
+                : idEmpty ? GraphicsSource.ToUpperInvariant() : nameId;
         }
 
         public void Init(GameInfo gameInfo)
         {
             InitDisplayName();
-            this.ExistsInTheater = Globals.TheTilesetManager.TileExists(this.GraphicsSource);
-            var oldImage = this.Thumbnail;
+            ExistsInTheater = Globals.TheTilesetManager.TileExists(GraphicsSource);
+            var oldImage = Thumbnail;
             var tileSize = Globals.PreviewTileSize;
             Bitmap th = new Bitmap(tileSize.Width, tileSize.Height);
             using (Graphics g = Graphics.FromImage(th))
             {
-                int tilenr = this.ForceTileNr == -1 ? 0 : this.ForceTileNr;
+                int tilenr = ForceTileNr == -1 ? 0 : ForceTileNr;
                 Overlay mockOverlay = new Overlay() { Type = this, Icon = tilenr };
                 MapRenderer.SetRenderSettings(g, Globals.PreviewSmoothScale);
                 RenderInfo render = MapRenderer.RenderOverlay(gameInfo, Point.Empty, null, Globals.PreviewTileSize, Globals.PreviewTileScale, mockOverlay, false);
@@ -185,14 +185,14 @@ namespace MobiusEditor.Model
                     render.RenderAction(g);
                 }
             }
-            this.Thumbnail = th;
+            Thumbnail = th;
             // Note: OverlapMask is not initialised; it's always 1x1 and all-false, since overlay is the lowest layer and can never overlap other objects.
             // only certain types are analysed for opaqueness.
-            if (this.IsCrate || this.IsSolid)
+            if (IsCrate || IsSolid)
             {
                 ContentMask = GeneralUtils.MakeOpaqueMask(th, new Size(1, 1), 25, 10, 20, Globals.UseClassicFiles ? 0x80 : 0x40, !Globals.UseClassicFiles);
             }
-            else if (this.IsWall)
+            else if (IsWall)
             {
                 // Walls generally look like they occupy the whole cell, and due to their different states, analysing their graphics isn't useful.
                 ContentMask = new bool[1, 1][] { { new bool[] { true, true, true, true, true } } };
@@ -211,9 +211,9 @@ namespace MobiusEditor.Model
 
         public void Reset()
         {
-            this.ExistsInTheater = false;
-            Bitmap oldImage = this.Thumbnail;
-            this.Thumbnail = null;
+            Bitmap oldImage = Thumbnail;
+            Thumbnail = null;
+            ExistsInTheater = false;
             if (oldImage != null)
             {
                 try { oldImage.Dispose(); }

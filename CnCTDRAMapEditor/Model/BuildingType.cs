@@ -351,9 +351,9 @@ namespace MobiusEditor.Model
 
         public void Reset()
         {
-            ExistsInTheater = false;
             Bitmap oldImage = Thumbnail;
             Thumbnail = null;
+            ExistsInTheater = false;
             if (oldImage != null)
             {
                 try { oldImage.Dispose(); }

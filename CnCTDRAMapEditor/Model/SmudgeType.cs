@@ -45,19 +45,19 @@ namespace MobiusEditor.Model
         public Size Size { get; set; }
         public int Icons { get; set; }
         public SmudgeTypeFlag Flags { get; private set; }
-        public bool IsMultiCell => this.Icons == 1 && (this.Size.Width > 0 || this.Size.Height > 0);
+        public bool IsMultiCell => Icons == 1 && (Size.Width > 0 || Size.Height > 0);
         public Bitmap Thumbnail { get; set; }
         private string nameId;
 
 
         public SmudgeType(int id, string name, string textId, Size size, int icons, SmudgeTypeFlag flags)
         {
-            this.ID = id;
-            this.Name = name;
-            this.nameId = textId;
-            this.Size = size;
-            this.Icons = icons;
-            this.Flags = flags;
+            ID = id;
+            Name = name;
+            nameId = textId;
+            Size = size;
+            Icons = icons;
+            Flags = flags;
         }
 
         public SmudgeType(int id, string name, string textId)
@@ -84,52 +84,52 @@ namespace MobiusEditor.Model
         {
             if (obj is SmudgeType sm)
             {
-                return ReferenceEquals(this, sm) || (this.ID == sm.ID && this.Name == sm.Name && this.Flags == sm.Flags && this.Size == sm.Size && this.Icons == sm.Icons);
+                return ReferenceEquals(this, sm) || (ID == sm.ID && Name == sm.Name && Flags == sm.Flags && Size == sm.Size && Icons == sm.Icons);
             }
             else if (obj is sbyte sb)
             {
-                return this.ID == sb;
+                return ID == sb;
             }
             else if (obj is byte b)
             {
-                return this.ID == b;
+                return ID == b;
             }
             else if (obj is int i)
             {
-                return this.ID == i;
+                return ID == i;
             }
             else if (obj is string)
             {
-                return string.Equals(this.Name, obj as string, StringComparison.OrdinalIgnoreCase);
+                return string.Equals(Name, obj as string, StringComparison.OrdinalIgnoreCase);
             }
             return base.Equals(obj);
         }
 
         public override int GetHashCode()
         {
-            return this.ID.GetHashCode();
+            return ID.GetHashCode();
         }
 
         public override string ToString()
         {
-            return this.Name;
+            return Name;
         }
 
         public void InitDisplayName()
         {
-            this.DisplayName = !String.IsNullOrEmpty(this.nameId) && !String.IsNullOrEmpty(Globals.TheGameTextManager[this.nameId])
-                ? Globals.TheGameTextManager[this.nameId] + " (" + this.Name.ToUpperInvariant() + ")"
-                : this.Name.ToUpperInvariant();
+            DisplayName = !String.IsNullOrEmpty(nameId) && !String.IsNullOrEmpty(Globals.TheGameTextManager[nameId])
+                ? Globals.TheGameTextManager[nameId] + " (" + Name.ToUpperInvariant() + ")"
+                : Name.ToUpperInvariant();
         }
 
         public void Init(TheaterType theater)
         {
             InitDisplayName();
             // Only evaluate classic tiles, to prevent Interior theater from showing smudge entries.
-            this.ExistsInTheater = Globals.TheArchiveManager.ClassicFileExists(this.Name + "." + theater.ClassicExtension);
+            ExistsInTheater = Globals.TheArchiveManager.ClassicFileExists(Name + "." + theater.ClassicExtension);
             var tileSize = Globals.PreviewTileSize;
-            Bitmap oldImage = this.Thumbnail;
-            Bitmap th = new Bitmap(this.Size.Width * Globals.PreviewTileSize.Width, this.Size.Height * Globals.PreviewTileSize.Height);
+            Bitmap oldImage = Thumbnail;
+            Bitmap th = new Bitmap(Size.Width * Globals.PreviewTileSize.Width, Size.Height * Globals.PreviewTileSize.Height);
             th.SetResolution(96, 96);
             int icon = 0;
             using (ShapeCacheManager cm = new ShapeCacheManager())
@@ -137,16 +137,16 @@ namespace MobiusEditor.Model
             {
                 bool isSmooth = Globals.PreviewSmoothScale;
                 MapRenderer.SetRenderSettings(g, isSmooth);
-                for (int y = 0; y < this.Size.Height; ++y)
+                for (int y = 0; y < Size.Height; ++y)
                 {
-                    for (int x = 0; x < this.Size.Width; ++x)
+                    for (int x = 0; x < Size.Width; ++x)
                     {
                         Smudge mockSmudge = new Smudge(this) { Icon = icon++ };
                         MapRenderer.RenderSmudge(new Point(x, y), Globals.PreviewTileSize, Globals.PreviewTileScale, mockSmudge, isSmooth, cm).Item2(g);
                     }
                 }
             }
-            this.Thumbnail = th;
+            Thumbnail = th;
             if (oldImage != null)
             {
                 try { oldImage.Dispose(); }
@@ -171,9 +171,9 @@ namespace MobiusEditor.Model
 
         public void Reset()
         {
-            this.ExistsInTheater = false;
-            Bitmap oldImage = this.Thumbnail;
-            this.Thumbnail = null;
+            Bitmap oldImage = Thumbnail;
+            Thumbnail = null;
+            ExistsInTheater = false;
             if (oldImage != null)
             {
                 try { oldImage.Dispose(); }

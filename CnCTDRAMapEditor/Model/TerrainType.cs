@@ -239,6 +239,7 @@ namespace MobiusEditor.Model
         {
             Bitmap oldImage = Thumbnail;
             Thumbnail = null;
+            ExistsInTheater = false;
             if (oldImage != null)
             {
                 try { oldImage.Dispose(); }

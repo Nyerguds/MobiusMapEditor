@@ -775,3 +775,4 @@ Unreleased
 * The info for missions and maps in the mix file viewer is now put in the "Description" column. This column is also made wider.
 * Upgraded mix content info system to allow more advanced info on files. This is used for the Red Alert Chrono Vortex files.
 * Added tooltips to the Trigger and Teamtype fields in the Trigger Filter dialog, and fixed various small issues related to tooltips.
+* Fixed a bug where the theater load could fail on Red Alert maps due to not resetting the tileset sizes between loads.

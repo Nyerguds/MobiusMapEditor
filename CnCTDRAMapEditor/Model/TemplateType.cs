@@ -72,6 +72,9 @@ namespace MobiusEditor.Model
         public ushort ID { get; private set; }
         public string Name { get; private set; }
         public string DisplayName => Name;
+        public int IconWidthOrig { get; private set; }
+        public int IconHeightOrig { get; private set; }
+        public Size IconSizeOrig => new Size(IconWidthOrig, IconHeightOrig);
         public int IconWidth { get; private set; }
         public int IconHeight { get; private set; }
         public Size IconSize => new Size(IconWidth, IconHeight);
@@ -88,10 +91,10 @@ namespace MobiusEditor.Model
         private LandType[] landsDefault;
         public LandType[] LandTypes { get; private set; }
         private bool extraTilesFoundOn1x1;
-        public bool IsRandom => (this.extraTilesFoundOn1x1 || (this.Flags & TemplateTypeFlag.RandomCell) != TemplateTypeFlag.None)
-                                    && this.IconWidth == 1 && this.IconHeight == 1;
-        public bool IsGroup => (this.Flags & TemplateTypeFlag.Group) == TemplateTypeFlag.Group;
-        public bool IsGrouped => (this.Flags & TemplateTypeFlag.IsGrouped) == TemplateTypeFlag.IsGrouped;
+        public bool IsRandom => (extraTilesFoundOn1x1 || (Flags & TemplateTypeFlag.RandomCell) != TemplateTypeFlag.None)
+                                    && IconWidth == 1 && IconHeight == 1;
+        public bool IsGroup => (Flags & TemplateTypeFlag.Group) == TemplateTypeFlag.Group;
+        public bool IsGrouped => (Flags & TemplateTypeFlag.IsGrouped) == TemplateTypeFlag.IsGrouped;
 
         /// <summary>
         /// On template types with the 'Group' flag, this needs to contains the list of all the tiles that are part of the group.
@@ -120,7 +123,9 @@ namespace MobiusEditor.Model
         {
             ID = id;
             Name = name;
+            IconWidthOrig = iconWidth;
             IconWidth = iconWidth;
+            IconHeightOrig = iconHeight;
             IconHeight = iconHeight;
             NumIcons = IconWidth * IconHeight;
             ThumbnailIconWidth = IconWidth;
@@ -272,10 +277,10 @@ namespace MobiusEditor.Model
             if (equivs != null && equivs.Count > 0)
             {
                 equivs.Add(name);
-                this.EquivalentOffset = equivalentOffset;
-                this.Flags = TemplateTypeFlag.HasEquivalents;
+                EquivalentOffset = equivalentOffset;
+                Flags = TemplateTypeFlag.HasEquivalents;
             }
-            this.GroupTiles = equivs == null ? new string[0] : equivs.ToArray();
+            GroupTiles = equivs == null ? new string[0] : equivs.ToArray();
         }
 
         /// <summary>
@@ -338,11 +343,11 @@ namespace MobiusEditor.Model
         {
             if (obj is TemplateType tmp)
             {
-                return ReferenceEquals(this, obj) || (tmp.ID == this.ID && String.Equals(tmp.Name, this.Name, StringComparison.InvariantCultureIgnoreCase));
+                return ReferenceEquals(this, obj) || (tmp.ID == ID && String.Equals(tmp.Name, Name, StringComparison.InvariantCultureIgnoreCase));
             }
             else if (obj is sbyte sbid)
             {
-                return this.ID == sbid;
+                return ID == sbid;
             }
             else if (obj is byte bid)
             {
@@ -380,8 +385,8 @@ namespace MobiusEditor.Model
                 sb.AppendLine();
             }
             sb.Append("[").Append(Name).AppendLine("]");
-            sb.Append("X=").Append(this.IconWidth).AppendLine();
-            sb.Append("Y=").Append(this.IconHeight).AppendLine();
+            sb.Append("X=").Append(IconWidth).AppendLine();
+            sb.Append("Y=").Append(IconHeight).AppendLine();
             string landTypesStr = GetLandTypesString('_', ' ');
             sb.Append("Terrain=").AppendLine(landTypesStr);
             if (MaskOverrides.Count > 0)
@@ -414,21 +419,21 @@ namespace MobiusEditor.Model
         /// <param name="lands"></param>
         public void SetLandsDefault(string lands)
         {
-            this.landsDefault = GetLandTypesFromString(lands);
+            landsDefault = GetLandTypesFromString(lands);
         }
 
         public LandType GetLandType(int icon)
         {
             if ((Flags & (TemplateTypeFlag.Clear | TemplateTypeFlag.RandomCell)) != TemplateTypeFlag.None)
                 icon = 0;
-            return icon >= 0 && this.LandTypes != null && icon < this.LandTypes.Length ? this.LandTypes[icon] : LandType.Clear;
+            return icon >= 0 && LandTypes != null && icon < LandTypes.Length ? LandTypes[icon] : LandType.Clear;
         }
 
         public string GetLandTypesString(char fillerChar, char separatorChar)
         {
-            if ((this.Flags & (TemplateTypeFlag.Clear | TemplateTypeFlag.RandomCell)) != TemplateTypeFlag.None)
+            if ((Flags & (TemplateTypeFlag.Clear | TemplateTypeFlag.RandomCell)) != TemplateTypeFlag.None)
             {
-                LandStringsMapping.TryGetValue(this.GetLandType(0), out char lt);
+                LandStringsMapping.TryGetValue(GetLandType(0), out char lt);
                 return lt.ToString();
             }
             int arrLen = IconWidth * IconHeight;
@@ -454,7 +459,7 @@ namespace MobiusEditor.Model
                     }
                     else
                     {
-                        LandStringsMapping.TryGetValue(this.GetLandType(icon), out char lt);
+                        LandStringsMapping.TryGetValue(GetLandType(icon), out char lt);
                         maskArr[index++] = lt;
                     }
                     icon++;
@@ -501,8 +506,8 @@ namespace MobiusEditor.Model
 
         public void Init(GameInfo gameInfo, TheaterType theater, bool forceDummy, bool onlyIfFound)
         {
-            this.ExistsInTheater = false;
-            this.Initialised = false;
+            ExistsInTheater = false;
+            Initialised = false;
             bool isGroup = Flags.HasFlag(TemplateTypeFlag.Group);
             bool[,] mask = null;
             LandType[] landTypes = null;
@@ -519,21 +524,21 @@ namespace MobiusEditor.Model
             else if (gameType == GameType.RedAlert)
             {
                 // This changes IconHeight, IconWidth and NumIcons.
-                fileInit = this.InitFromClassicFileRa(theater, out mask, out landTypes);
+                fileInit = InitFromClassicFileRa(theater, out mask, out landTypes);
                 maskInit = fileInit;
             }
             if (!maskInit)
             {
                 mask = new bool[IconHeight, IconWidth];
             }
-            this.extraTilesFoundOn1x1 = false;
+            extraTilesFoundOn1x1 = false;
             int tilesLen = Globals.TheTilesetManager.GetTileDataLength(Name);
             // This allows mods to add 'random' tiles to existing 1x1 tiles. Check excludes 'Clear' terrain and items already defined as random.
             if (IconWidth == 1 & IconHeight == 1 && !Flags.HasFlag(TemplateTypeFlag.Clear) && (!isRandom || fileInit) && !isGroup)
             {
                 if (tilesLen > 1)
                 {
-                    this.extraTilesFoundOn1x1 = true;
+                    extraTilesFoundOn1x1 = true;
                     isRandom = true;
                 }
             }
@@ -572,8 +577,10 @@ namespace MobiusEditor.Model
                 // Try to get mask; first specific per theater, then the general all-theaters mask.
                 // The dictionary should only contain either a general one or one per theater, so the fetch order doesn't really matter.
                 bool[,] maskOv = null;
-                if (!maskInit && !isRandom && MaskOverrides.Keys.Count > 0 && !MaskOverrides.TryGetValue(theater.Name, out maskOv))
+                if (!maskInit && !isRandom && !MaskOverrides.TryGetValue(theater.Name, out maskOv) && IconSize == IconSizeOrig)
+                {
                     MaskOverrides.TryGetValue(String.Empty, out maskOv);
+                }
                 for (int y = 0; y < loopHeight; ++y)
                 {
                     for (int x = 0; x < loopWidth; ++x, ++icon)
@@ -586,9 +593,14 @@ namespace MobiusEditor.Model
                         if (maskOv != null)
                         {
                             if (!maskOv[y, x])
+                            {
                                 continue;
-                            else // If forced, always fetch the graphics.
+                            }
+                            else
+                            {
+                                // If forced, always fetch the graphics.
                                 fetchDummy = true;
+                            }
                         }
                         int iconToFetch = icon;
                         string nameToFetch = Name;
@@ -626,17 +638,17 @@ namespace MobiusEditor.Model
             }
             if (!found)
             {
-                this.Initialised = false;
-                this.ExistsInTheater = false;
+                Initialised = false;
+                ExistsInTheater = false;
                 try { th.Dispose(); }
                 catch { /* ignore */ }
             }
             else
             {
-                this.Initialised = true;
+                Initialised = true;
                 // If it 'exists' in the remastered tileset xml, it's supposed to exist,
                 // so mark it as existing regardless of whether the graphics were found.
-                this.ExistsInTheater = anyFound || tilesLen > 0;
+                ExistsInTheater = anyFound || tilesLen > 0;
             }
             Thumbnail = found ? th : null;
             IconMask = mask;
@@ -665,13 +677,17 @@ namespace MobiusEditor.Model
 
         private bool InitFromClassicFileRa(TheaterType theater, out bool[,] usageMask, out LandType[] landTypes)
         {
+            // Always reset dimensions, in case a previous modded theater changed it.
+            IconHeight = IconHeightOrig;
+            IconWidth = IconWidthOrig;
+            NumIcons = IconWidthOrig * IconHeightOrig;
             usageMask = null;
             landTypes = null;
             if (Flags.HasFlag(TemplateTypeFlag.Group))
             {
                 return false;
             }
-            byte[] fileData = Globals.TheArchiveManager.ReadFileClassic(this.Name + "." + theater.ClassicExtension);
+            byte[] fileData = Globals.TheArchiveManager.ReadFileClassic(Name + "." + theater.ClassicExtension);
             if (fileData == null)
             {
                 return false;
@@ -682,9 +698,9 @@ namespace MobiusEditor.Model
                 return false;
             }
             // This actually modifies the global static objects.
-            this.IconHeight = Math.Max(1, height);
-            this.IconWidth = Math.Max(1, width);
-            this.NumIcons = this.IconWidth * this.IconHeight;
+            IconHeight = Math.Max(1, height);
+            IconWidth = Math.Max(1, width);
+            NumIcons = IconWidth * IconHeight;
             landTypes = new LandType[NumIcons];
             int max = Math.Min(IconWidth * IconHeight, landTypeInfo.Length);
             for (int icon = 0; icon < max; ++icon)
@@ -757,7 +773,7 @@ namespace MobiusEditor.Model
             {
                 return false;
             }
-            return this.IsRandom || IconMask[point.Y, point.X];
+            return IsRandom || IconMask[point.Y, point.X];
         }
 
         public Point GetFirstValidIcon()
@@ -779,10 +795,13 @@ namespace MobiusEditor.Model
 
         public void Reset()
         {
-            Bitmap oldImage = this.Thumbnail;
-            this.Thumbnail = null;
-            this.Initialised = false;
-            this.ExistsInTheater = false;
+            IconHeight = IconHeightOrig;
+            IconWidth = IconWidthOrig;
+            NumIcons = IconWidthOrig * IconHeightOrig;
+            Bitmap oldImage = Thumbnail;
+            Thumbnail = null;
+            Initialised = false;
+            ExistsInTheater = false;
             if (oldImage != null)
             {
                 try { oldImage.Dispose(); }
