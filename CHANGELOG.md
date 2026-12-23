@@ -766,6 +766,7 @@ Released on 23 Dec 2026 at 10:50 UTC
 * When a fatal parse error occurs on an item, minor warnings about the same item are omitted.
 * Overhauled the logic of FixConcretePavement to properly connect cells, and to place the CONC pavement per block of 2 cells. This matches the logic the game was supposed to have.
 * Saving the full ROAD pavement will now no longer make technically-corrupted ini files with duplicate keys.
+* Fixed errors that occurred when deleting  a trigger that was used on buildings.
 * The image export dialog's "Export in original palette" checkbox can now be enabled by default, using the setting "DefaultExportClassicToPalette".
 * Starting the editor with -RESEARCH will set it to Research mode, where pretty much all warnings and load remarks are suppressed, and a bunch of special config options are switched on.
 * Fixed issue where the "modified" status caused by a dirty load (illegal items getting wiped on map load) would be undone by making an edit and then using the Undo function.
