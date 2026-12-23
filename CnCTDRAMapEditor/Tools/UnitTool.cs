@@ -52,8 +52,8 @@ namespace MobiusEditor.Tools
             {
                 if (value is Unit un)
                 {
-                    UnitType ut = this.unitTypeListBox.Types.Where(u => u is UnitType unt && unt.ID == un.Type.ID
-                        && String.Equals(unt.Name, un.Type.Name, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() as UnitType;
+                    UnitType ut = this.unitTypeListBox.Types.FirstOrDefault(u => u is UnitType unt && unt.ID == un.Type.ID
+                        && String.Equals(unt.Name, un.Type.Name, StringComparison.OrdinalIgnoreCase)) as UnitType;
                     if (ut != null)
                     {
                         SelectedUnitType = ut;
@@ -120,7 +120,7 @@ namespace MobiusEditor.Tools
                 Type = unitType,
                 House = map.Houses.First().Type,
                 Strength = 256,
-                Direction = map.UnitDirectionTypes.Where(d => d.Equals(FacingType.North)).First(),
+                Direction = map.UnitDirectionTypes.First(d => d.Equals(FacingType.North)),
                 Mission = map.GetDefaultMission(unitType)
             };
             this.unitTypeListBox = unitTypeListBox;
@@ -685,7 +685,7 @@ namespace MobiusEditor.Tools
             // Since we manually handle GapRadius painting, need to do the Buildings ones too.
             if (Layers.HasFlag(MapLayerFlag.Buildings | MapLayerFlag.EffectRadius))
             {
-                MapRenderer.RenderAllBuildingEffectRadiuses(graphics, previewMap, visibleCells, Globals.MapTileSize, map.GapRadius, null);
+                MapRenderer.RenderAllBuildingEffectRadiuses(graphics, previewMap, visibleCells, Globals.MapTileSize, null);
             }
             this.HandlePaintOutlines(graphics, previewMap, visibleCells, Globals.MapTileSize, Globals.MapTileScale, this.Layers);
             // For bounds, add one more cell to get all borders showing.
@@ -693,10 +693,6 @@ namespace MobiusEditor.Tools
             boundRenderCells.Inflate(1, 1);
             boundRenderCells.Intersect(map.Metrics.Bounds);
             MapRenderer.RenderAllBoundsFromPoint(graphics, boundRenderCells, Globals.MapTileSize, previewMap.Technos.OfType<Unit>());
-            if (Layers.HasFlag(MapLayerFlag.TechnoTriggers))
-            {
-                MapRenderer.RenderAllTechnoTriggers(graphics, plugin.GameInfo, previewMap, visibleCells, Globals.MapTileSize, Layers);
-            }
             Unit selected = null;
             Point? loc = null;
             if (selectedUnit != null && selectedUnitStartLocation.HasValue)
@@ -706,7 +702,7 @@ namespace MobiusEditor.Tools
             }
             else if (placementMode)
             {
-                (Point p, Unit u) = previewMap.Technos.OfType<Unit>().Where(t => t.Occupier.IsPreview).FirstOrDefault();
+                (Point p, Unit u) = previewMap.Technos.OfType<Unit>().FirstOrDefault(t => t.Occupier.IsPreview);
                 if (u != null)
                 {
                     selected = u;
@@ -723,11 +719,15 @@ namespace MobiusEditor.Tools
             }
             if (Layers.HasFlag(MapLayerFlag.EffectRadius))
             {
-                MapRenderer.RenderAllUnitEffectRadiuses(graphics, previewMap, visibleCells, Globals.MapTileSize, map.RadarJamRadius, selected);
+                MapRenderer.RenderAllUnitEffectRadiuses(graphics, previewMap, visibleCells, Globals.MapTileSize, selected);
             }
             else if (selected != null && loc.HasValue)
             {
-                MapRenderer.RenderUnitEffectRadius(graphics, Globals.MapTileSize, map.RadarJamRadius, selected, loc.Value, visibleCells, selected);
+                MapRenderer.RenderUnitEffectRadius(graphics, previewMap, Globals.MapTileSize, selected, loc.Value, visibleCells, selected);
+            }
+            if (Layers.HasFlag(MapLayerFlag.TechnoTriggers))
+            {
+                MapRenderer.RenderAllTechnoTriggers(graphics, plugin.GameInfo, previewMap, visibleCells, Globals.MapTileSize, Layers);
             }
         }
 

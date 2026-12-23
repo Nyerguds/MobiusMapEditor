@@ -234,7 +234,7 @@ namespace MobiusEditor.Dialogs
                 return m.Success ? m.Groups[1].Value : string.Empty;
             }
             TheaterType theater = plugin.Map.Theater;
-            TemplateType clear = plugin.Map.TemplateTypes.Where(t => t.Flags.HasFlag(TemplateTypeFlag.Clear)).FirstOrDefault();
+            TemplateType clear = plugin.Map.TemplateTypes.FirstOrDefault(t => t.Flags.HasFlag(TemplateTypeFlag.Clear));
             if (clear.Thumbnail == null || !clear.Initialised)
             {
                 // Clear should ALWAYS be initialised and available, even if missing.
@@ -296,7 +296,7 @@ namespace MobiusEditor.Dialogs
             {
                 return null;
             }
-            TemplateType tmpl = plugin.Map.TemplateTypes.Where(tmp => tile.Equals(tmp.Name, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+            TemplateType tmpl = plugin.Map.TemplateTypes.FirstOrDefault(tmp => tile.Equals(tmp.Name, StringComparison.OrdinalIgnoreCase));
             if (tmpl == null || tmpl.Flags.HasFlag(TemplateTypeFlag.Clear))
             {
                 return null;
@@ -470,7 +470,7 @@ namespace MobiusEditor.Dialogs
                 return;
             }
             string selectedItem = lstTemplates.SelectedItem.ToString();
-            TemplateType selectedTemplate = plugin.Map.TemplateTypes.Where(tmp => selectedItem.Equals(tmp.Name, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+            TemplateType selectedTemplate = plugin.Map.TemplateTypes.FirstOrDefault(tmp => selectedItem.Equals(tmp.Name, StringComparison.OrdinalIgnoreCase));
             if (selectedTemplate == null || selectedTemplate == _selectedTemplate)
             {
                 return;

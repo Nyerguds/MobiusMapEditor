@@ -78,7 +78,7 @@ namespace MobiusEditor.Model
             bool isRA = gameType == GameType.RedAlert;
             if (FilterHouse)
             {
-                House house = map.Houses.Where(h => String.Equals(h.Type.Name, House, StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                House house = map.Houses.FirstOrDefault(h => String.Equals(h.Type.Name, House, StringComparison.InvariantCultureIgnoreCase));
                 int houseId = house == null ? -1 : house.Type.ID;
                 bool filterMatch = trigger.House == House;
                 if (isRA && !filterMatch)

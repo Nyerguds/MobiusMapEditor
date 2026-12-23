@@ -152,7 +152,7 @@ namespace MobiusEditor
 
             // Obey the settings.
             this.mapPanel.SmoothScale = Globals.MapSmoothScale;
-            this.mapPanel.BackColor = Globals.MapBackColor;
+            this.mapPanel.BackColor = Globals.FillColorBackground;
             SetTitle();
             oldMockGame = GameType.None;
             oldMockObjects = Globals.RememberToolData ? new Dictionary<ToolType, object>() : null;
@@ -280,7 +280,7 @@ namespace MobiusEditor
             }
             GameInfo[] games = GameTypeFactory.GetGameInfos();
             // Check if the editor is configured to support exactly one game.
-            bool singleGame = games.Where(g => g != null).Count() == 1;
+            bool singleGame = games.Count(g => g != null) == 1;
             foreach (GameInfo gameInfo in games)
             {
                 if (gameInfo == null)
@@ -743,7 +743,7 @@ namespace MobiusEditor
                 ofd.RestoreDirectory = true;
                 ofd.Filter = String.Join("|", filters);
                 bool classicLogic = Globals.UseClassicFiles && Globals.ClassicNoRemasterLogic;
-                string lastFolder = mru.Files.Select(f => MRU.GetBaseFileInfo(f).DirectoryName).Where(d => Directory.Exists(d)).FirstOrDefault();
+                string lastFolder = mru.Files.Select(f => MRU.GetBaseFileInfo(f).DirectoryName).FirstOrDefault(d => Directory.Exists(d));
                 if (plugin != null)
                 {
                     string openFolder = Path.GetDirectoryName(loadedMapDisplayFileName);
@@ -890,7 +890,7 @@ namespace MobiusEditor
             GameInfo gi = plugin.GameInfo;
             bool classicLogic = Globals.UseClassicFiles && Globals.ClassicNoRemasterLogic;
             bool forSingle = plugin.Map.BasicSection.SoloMission;
-            string lastFolder = mru.Files.Select(f => MRU.GetBaseFileInfo(f).DirectoryName).Where(d => Directory.Exists(d)).FirstOrDefault();
+            string lastFolder = mru.Files.Select(f => MRU.GetBaseFileInfo(f).DirectoryName).FirstOrDefault(d => Directory.Exists(d));
             string openFolder = Path.GetDirectoryName(loadedMapDisplayFileName);
             string defFolder = gi.DefaultSaveDirectory;
             string constFolder = Directory.Exists(defFolder) ? defFolder : Environment.GetFolderPath(Environment.SpecialFolder.Personal);
@@ -1533,7 +1533,7 @@ namespace MobiusEditor
                 return;
             }
             ClearActiveTool();
-            string lastFolder = mru.Files.Select(f => MRU.GetBaseFileInfo(f).DirectoryName).Where(d => Directory.Exists(d)).FirstOrDefault();
+            string lastFolder = mru.Files.Select(f => MRU.GetBaseFileInfo(f).DirectoryName).FirstOrDefault(d => Directory.Exists(d));
             using (ImageExportDialog imex = new ImageExportDialog(plugin, activeLayers, loadedMapDisplayFileName, lastFolder))
             {
                 imex.StartPosition = FormStartPosition.CenterParent;
@@ -1949,9 +1949,9 @@ namespace MobiusEditor
                     {
                         using (Megafile megafile = new Megafile(loadFilename))
                         {
-                            string iniFileName = megafile.Where(p => Path.GetExtension(p).ToLower() == ".ini").FirstOrDefault();
-                            string mprFileName = megafile.Where(p => Path.GetExtension(p).ToLower() == ".mpr").FirstOrDefault();
-                            string binFileName = megafile.Where(p => Path.GetExtension(p).ToLower() == ".bin").FirstOrDefault();
+                            string iniFileName = megafile.FirstOrDefault(p => Path.GetExtension(p).ToLower() == ".ini");
+                            string mprFileName = megafile.FirstOrDefault(p => Path.GetExtension(p).ToLower() == ".mpr");
+                            string binFileName = megafile.FirstOrDefault(p => Path.GetExtension(p).ToLower() == ".bin");
                             if (iniFileName != null || mprFileName != null)
                             {
                                 using (Stream binStream = megafile.OpenFile(iniFileName ?? mprFileName))

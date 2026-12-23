@@ -485,7 +485,7 @@ namespace MobiusEditor.Dialogs
         private void SetTriggerFilter(TriggerFilter triggerFilter)
         {
             this.triggerFilter = triggerFilter;
-            string filter = GeneralUtils.DoubleAmpersands(triggerFilter.ToString());
+            string filter = triggerFilter.ToString().DoubleAmpersands();
             lblFilterDetails.Text = triggerFilter.IsEmpty ? "No filters selected." : String.Format("Active filters: {0}", triggerFilter.ToString());
             lblFilterDetails.ForeColor = triggerFilter.IsEmpty ? SystemColors.ControlText : Color.Red;
         }
@@ -596,7 +596,7 @@ namespace MobiusEditor.Dialogs
                 e.CancelEdit = true;
                 MessageBox.Show(this, String.Format("Trigger name '{0}' contains illegal characters. This format only supports simple ASCII, and cannot contain '=', '[' or ']'.", curName), "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            else if (triggers.Where(t => (t != SelectedTrigger) && t.Name.Equals(curName, StringComparison.OrdinalIgnoreCase)).Any())
+            else if (triggers.Any(t => (t != SelectedTrigger) && t.Name.Equals(curName, StringComparison.OrdinalIgnoreCase)))
             {
                 e.CancelEdit = true;
                 MessageBox.Show(this, String.Format("Trigger with name '{0}' already exists.", curName.ToUpperInvariant()), "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -1390,7 +1390,7 @@ namespace MobiusEditor.Dialogs
                                 actionValueComboBox.DisplayMember = "Label";
                                 actionValueComboBox.ValueMember = "Value";
                                 List<ListItem<long>> musData = plugin.Map.ThemeTypes.Select((t, i) => ListItem.Create((long)i - 1, t)).OrderBy(t => t.Label).ToList();
-                                ListItem<long> musDefItem = musData.Where(t => t.Value == -1).FirstOrDefault();
+                                ListItem<long> musDefItem = musData.FirstOrDefault(t => t.Value == -1);
                                 if (musDefItem != null)
                                 {
                                     musData.Remove(musDefItem);
@@ -1409,7 +1409,7 @@ namespace MobiusEditor.Dialogs
                                 ExplorerComparer sorter = new ExplorerComparer();
                                 // First video is the "None" entry; expose as -1.
                                 List<ListItem<long>> movData = plugin.Map.MovieTypes.Select((t, i) => ListItem.Create((long)(i - 1), t)).OrderBy(t => t.Label, sorter).ToList();
-                                ListItem<long> movDefItem = movData.Where(t => t.Value == -1).FirstOrDefault();
+                                ListItem<long> movDefItem = movData.FirstOrDefault(t => t.Value == -1);
                                 if (movDefItem != null)
                                 {
                                     movData.Remove(movDefItem);

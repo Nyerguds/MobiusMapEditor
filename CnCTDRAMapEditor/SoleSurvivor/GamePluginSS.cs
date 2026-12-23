@@ -294,11 +294,11 @@ namespace MobiusEditor.SoleSurvivor
         {
             ExplorerComparer cmp = new ExplorerComparer();
             List<string> info = new List<string>();
-            int numAircraft = Globals.DisableAirUnits ? 0 : Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsAircraft).Count();
-            int numBuildings = Map.Buildings.OfType<Building>().Where(x => x.Occupier.IsPrebuilt).Count();
+            int numAircraft = Globals.DisableAirUnits ? 0 : Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsAircraft);
+            int numBuildings = Map.Buildings.OfType<Building>().Count(x => x.Occupier.IsPrebuilt);
             int numInfantry = Map.Technos.OfType<InfantryGroup>().Sum(item => item.Occupier.Infantry.Count(i => i != null));
             int numTerrain = Map.Technos.OfType<Terrain>().Count();
-            int numUnits = Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsGroundUnit).Count();
+            int numUnits = Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsGroundUnit);
             const string maximums = "Number of {0}: {1}. Maximum: {2}.";
             GameInfo gi = GameInfo;
             if (!Globals.NoOwnedObjectsInSole)

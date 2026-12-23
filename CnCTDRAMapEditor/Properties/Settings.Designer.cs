@@ -12,7 +12,7 @@ namespace MobiusEditor.Properties {
     
     
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "17.14.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "18.13.0.0")]
     internal sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase {
         
         private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
@@ -368,18 +368,90 @@ namespace MobiusEditor.Properties {
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("32, 32, 32")]
-        public global::System.Drawing.Color MapBackColor {
+        public global::System.Drawing.Color FillColorBackground {
             get {
-                return ((global::System.Drawing.Color)(this["MapBackColor"]));
+                return ((global::System.Drawing.Color)(this["FillColorBackground"]));
             }
         }
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("40, 0, 0, 255")]
-        public global::System.Drawing.Color MapGridColor {
+        public global::System.Drawing.Color LineColorMapGrid {
             get {
-                return ((global::System.Drawing.Color)(this["MapGridColor"]));
+                return ((global::System.Drawing.Color)(this["LineColorMapGrid"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("255, 0, 255, 255")]
+        public global::System.Drawing.Color LineColorMap {
+            get {
+                return ((global::System.Drawing.Color)(this["LineColorMap"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("255, 255, 0, 0")]
+        public global::System.Drawing.Color LineColorMapEdit {
+            get {
+                return ((global::System.Drawing.Color)(this["LineColorMapEdit"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("255, 0, 128, 0")]
+        public global::System.Drawing.Color LineColorBounds {
+            get {
+                return ((global::System.Drawing.Color)(this["LineColorBounds"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("255, 255, 0, 0")]
+        public global::System.Drawing.Color LineColorCells {
+            get {
+                return ((global::System.Drawing.Color)(this["LineColorCells"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("255, 0, 0, 255")]
+        public global::System.Drawing.Color LineColorPlace {
+            get {
+                return ((global::System.Drawing.Color)(this["LineColorPlace"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("255, 255, 0, 0")]
+        public global::System.Drawing.Color LineColorConflict {
+            get {
+                return ((global::System.Drawing.Color)(this["LineColorConflict"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0.5")]
+        public float HashAlpha {
+            get {
+                return ((float)(this["HashAlpha"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0.25")]
+        public float HashAlphaPreview {
+            get {
+                return ((float)(this["HashAlphaPreview"]));
             }
         }
         
@@ -515,6 +587,33 @@ namespace MobiusEditor.Properties {
         public bool IgnoreShadowOverlap {
             get {
                 return ((bool)(this["IgnoreShadowOverlap"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0.5")]
+        public float OutlineAlphaOwned {
+            get {
+                return ((float)(this["OutlineAlphaOwned"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0.8")]
+        public float RangeAlpha {
+            get {
+                return ((float)(this["RangeAlpha"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1.0")]
+        public float RangeEditAlpha {
+            get {
+                return ((float)(this["RangeEditAlpha"]));
             }
         }
         
@@ -728,6 +827,15 @@ namespace MobiusEditor.Properties {
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool FixOctagonRange {
+            get {
+                return ((bool)(this["FixOctagonRange"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
         public bool TdWideBridges {
             get {
                 return ((bool)(this["TdWideBridges"]));
@@ -929,6 +1037,15 @@ namespace MobiusEditor.Properties {
             }
             set {
                 this["LastCheckVersion"] = value;
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1.0")]
+        public string RangeEditlpha {
+            get {
+                return ((string)(this["RangeEditlpha"]));
             }
         }
     }

@@ -194,7 +194,7 @@ namespace MobiusEditor.Utility
             {
                 return -1;
             }
-            if (!this.tiles.TryGetValue(name, out Dictionary<int, TileData> shapes) || shapes.Where(kv => !kv.Value.IsDummy).Count() == 0)
+            if (!this.tiles.TryGetValue(name, out Dictionary<int, TileData> shapes) || shapes.Count(kv => !kv.Value.IsDummy) == 0)
             {
                 return -1;
             }

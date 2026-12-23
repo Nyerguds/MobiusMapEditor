@@ -48,8 +48,8 @@ namespace MobiusEditor.Tools
             {
                 if (value is Building bld)
                 {
-                    BuildingType bt = buildingTypeListBox.Types.Where(b => b is BuildingType blt && blt.ID == bld.Type.ID
-                        && String.Equals(blt.Name, bld.Type.Name, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() as BuildingType;
+                    BuildingType bt = buildingTypeListBox.Types.FirstOrDefault(b => b is BuildingType blt && blt.ID == bld.Type.ID
+                        && String.Equals(blt.Name, bld.Type.Name, StringComparison.OrdinalIgnoreCase)) as BuildingType;
                     if (bt != null)
                     {
                         SelectedBuildingType= bt;
@@ -123,7 +123,7 @@ namespace MobiusEditor.Tools
                 Type = buildingTypeListBox.Types.First() as BuildingType,
                 House = map.Houses.First().Type,
                 Strength = 256,
-                Direction = map.BuildingDirectionTypes.Where(d => d.Equals(FacingType.North)).First()
+                Direction = map.BuildingDirectionTypes.First(d => d.Equals(FacingType.North))
             };
             this.buildingTypeListBox = buildingTypeListBox;
             this.buildingTypeListBox.SelectedIndexChanged += BuildingTypeListBox_SelectedIndexChanged;
@@ -238,7 +238,7 @@ namespace MobiusEditor.Tools
         {
             if (e.PropertyName == "Type" && (mockBuilding.Type == null || !mockBuilding.Type.HasTurret))
             {
-                mockBuilding.Direction = map.BuildingDirectionTypes.Where(d => d.Equals(FacingType.North)).First();
+                mockBuilding.Direction = map.BuildingDirectionTypes.First(d => d.Equals(FacingType.North));
             }
             if (e.PropertyName == "House")
             {
@@ -247,7 +247,7 @@ namespace MobiusEditor.Tools
                 if (newHouse == null || (newHouse.IsBaseHouse && newHouse.IsSpecial))
                 {
                     string opposing = plugin.GameInfo.GetClassicOpposingPlayer(plugin.Map.BasicSection.Player);
-                    newHouse = plugin.Map.Houses.Where(h => h.Type.Equals(opposing)).FirstOrDefault()?.Type ?? plugin.Map.Houses.First().Type;
+                    newHouse = plugin.Map.Houses.FirstOrDefault(h => h.Type.Equals(opposing))?.Type ?? plugin.Map.Houses.First().Type;
                 }
                 plugin.ActiveHouse = newHouse;
             }
@@ -1101,11 +1101,11 @@ namespace MobiusEditor.Tools
             // Since we manually handle GapRadius painting, need to do the Units ones too.
             if ((Layers & (MapLayerFlag.Units | MapLayerFlag.EffectRadius)) == (MapLayerFlag.Units | MapLayerFlag.EffectRadius))
             {
-                MapRenderer.RenderAllUnitEffectRadiuses(graphics, previewMap, boundRenderCells, Globals.MapTileSize, map.RadarJamRadius, null);
+                MapRenderer.RenderAllUnitEffectRadiuses(graphics, previewMap, boundRenderCells, Globals.MapTileSize, null);
             }
             Point location = navigationWidget.MouseCell;
             // Render green outline for any building already placed on the real map.
-            MapRenderer.RenderAllOccupierBoundsGreen(graphics, boundRenderCells, Globals.MapTileSize, map.Buildings.OfType<Building>());
+            MapRenderer.RenderAllOccupierBoundBoxes(graphics, boundRenderCells, Globals.MapTileSize, map.Buildings.OfType<Building>());
             IEnumerable<Point> highlightPoints = null;
             IEnumerable<(Point, Building)> place = null;
             BuildingType selectedType = SelectedBuildingType;
@@ -1126,19 +1126,19 @@ namespace MobiusEditor.Tools
             // Render green outline of current building.
             if (place != null)
             {
-                MapRenderer.RenderAllOccupierBoundsGreen(graphics, boundRenderCells, Globals.MapTileSize, place);
+                MapRenderer.RenderAllOccupierBoundBoxes(graphics, boundRenderCells, Globals.MapTileSize, place);
             }
             // Render thin red obstructed cells of all other buildings.
-            MapRenderer.RenderAllOccupierCellsRed(graphics, boundRenderCells, Globals.MapTileSize, map.Buildings.OfType<Building>());
+            MapRenderer.RenderAllOccupierCells(graphics, boundRenderCells, Globals.MapTileSize, map.Buildings.OfType<Building>());
             // Render thin blue obstructed cells of preview building.
             if (place != null)
             {
-                MapRenderer.RenderAllOccupierBounds(graphics, boundRenderCells, Globals.MapTileSize, place, Color.Transparent, Color.Blue);
+                MapRenderer.RenderAllOccupierBounds(graphics, boundRenderCells, Globals.MapTileSize, place, Color.Transparent, Globals.LineColorPlace);
             }
             // Render thick red over obstructed cells.
             if (highlightPoints != null)
             {
-                MapRenderer.RenderAllBoundsFromPoint(graphics, boundRenderCells, Globals.MapTileSize, highlightPoints, Color.Red);
+                MapRenderer.RenderAllBoundsFromPoint(graphics, boundRenderCells, Globals.MapTileSize, highlightPoints, Globals.LineColorConflict);
             }
             Building selected = null;
             Point? loc = null;
@@ -1149,7 +1149,7 @@ namespace MobiusEditor.Tools
             }
             else if (placementMode)
             {
-                (Point p, Building b) = previewMap.Buildings.OfType<Building>().Where(t => t.Occupier.IsPreview).FirstOrDefault();
+                (Point p, Building b) = previewMap.Buildings.OfType<Building>().FirstOrDefault(t => t.Occupier.IsPreview);
                 if (b != null)
                 {
                     selected = b;
@@ -1166,11 +1166,11 @@ namespace MobiusEditor.Tools
             }
             if (Layers.HasFlag(MapLayerFlag.EffectRadius))
             {
-                MapRenderer.RenderAllBuildingEffectRadiuses(graphics, previewMap, boundRenderCells, Globals.MapTileSize, map.GapRadius, selected);
+                MapRenderer.RenderAllBuildingEffectRadiuses(graphics, previewMap, boundRenderCells, Globals.MapTileSize, selected);
             }
-            else if (selected != null)
+            else if (selected != null && loc.HasValue)
             {
-                MapRenderer.RenderBuildingEffectRadius(graphics, boundRenderCells, Globals.MapTileSize, map.GapRadius, selected, loc.Value, selected);
+                MapRenderer.RenderBuildingEffectRadius(graphics, previewMap, boundRenderCells, Globals.MapTileSize, selected, loc.Value, selected);
             }
             HandlePaintOutlines(graphics, previewMap, visibleCells, Globals.MapTileSize, Globals.MapTileScale, Layers);
             GameInfo gameInfo = plugin.GameInfo;

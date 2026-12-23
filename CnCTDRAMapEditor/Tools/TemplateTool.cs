@@ -39,12 +39,7 @@ namespace MobiusEditor.Tools
         {
             get
             {
-                MapLayerFlag handled = MapLayerFlag.Boundaries | MapLayerFlag.LandTypes | MapLayerFlag.TechnoOccupancy | MapLayerFlag.HomeAreaBox;
-                if (boundsMode)
-                {
-                    handled |= MapLayerFlag.MapSymmetry;
-                }
-                return handled;
+                return MapLayerFlag.Boundaries | MapLayerFlag.LandTypes | MapLayerFlag.TechnoOccupancy | MapLayerFlag.HomeAreaBox | MapLayerFlag.MapSymmetry;
             }
         }
 
@@ -234,7 +229,7 @@ namespace MobiusEditor.Tools
                 return m.Success ? m.Groups[1].Value : string.Empty;
             }
             TheaterType theater = plugin.Map.Theater;
-            TemplateType clear = plugin.Map.TemplateTypes.Where(t => t.Flags.HasFlag(TemplateTypeFlag.Clear)).FirstOrDefault();
+            TemplateType clear = plugin.Map.TemplateTypes.FirstOrDefault(t => t.Flags.HasFlag(TemplateTypeFlag.Clear));
             if (clear.Thumbnail == null || !clear.Initialised)
             {
                 // Clear should ALWAYS be initialised and available, even if missing.
@@ -636,7 +631,7 @@ namespace MobiusEditor.Tools
                 if (toFind != null && toFind.Flags.HasFlag(TemplateTypeFlag.IsGrouped) && toFind.GroupTiles.Length == 1)
                 {
                     string owningType = toFind.GroupTiles[0];
-                    TemplateType group = map.TemplateTypes.Where(t => t.Name.Equals(owningType, StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    TemplateType group = map.TemplateTypes.FirstOrDefault(t => t.Name.Equals(owningType, StringComparison.InvariantCultureIgnoreCase));
                     templatesToFind.UnionWith(map.TemplateTypes.Where(t => group.GroupTiles.Contains(t.Name, StringComparer.OrdinalIgnoreCase)));
                 }
                 else
@@ -665,7 +660,7 @@ namespace MobiusEditor.Tools
                     if (tp != null && tp.Flags.HasFlag(TemplateTypeFlag.IsGrouped) && tp.GroupTiles.Length == 1)
                     {
                         string owningType = tp.GroupTiles[0];
-                        TemplateType group = map.TemplateTypes.Where(t => t.Name.Equals(owningType, StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                        TemplateType group = map.TemplateTypes.FirstOrDefault(t => t.Name.Equals(owningType, StringComparison.InvariantCultureIgnoreCase));
                         templatesToFind.UnionWith(map.TemplateTypes.Where(t => group.GroupTiles.Contains(t.Name, StringComparer.OrdinalIgnoreCase)));
                     }
                     else
@@ -806,7 +801,7 @@ namespace MobiusEditor.Tools
             Dictionary<int, Template> undoTemplates = new Dictionary<int, Template>();
             Dictionary<int, Template> redoTemplates = new Dictionary<int, Template>();
             Map map = plugin.Map;
-            if (map.TemplateTypes.Where(t => t.ExistsInTheater && t.IsRandom).Count() == 0)
+            if (map.TemplateTypes.Count(t => t.ExistsInTheater && t.IsRandom) == 0)
             {
                 return "This map's theater does not contain randomizable tiles.";
             }
@@ -1214,7 +1209,7 @@ namespace MobiusEditor.Tools
                     TemplateType placeType = selected;
                     if (isGroup)
                     {
-                        placeType = templateTypes.Where(t => t.Name == selected.GroupTiles[icon]).FirstOrDefault();
+                        placeType = templateTypes.FirstOrDefault(t => t.Name == selected.GroupTiles[icon]);
                         icon = 0;
                     }
                     Template placeTemplate = new Template { Type = placeType, Icon = icon };
@@ -1280,12 +1275,12 @@ namespace MobiusEditor.Tools
                                     }
                                 }
                                 int randomType = randomizer.Next(0, selected.NumIcons);
-                                placeType = templateTypes.Where(t => t.Name == selected.GroupTiles[randomType]).FirstOrDefault();
+                                placeType = templateTypes.FirstOrDefault(t => t.Name == selected.GroupTiles[randomType]);
                                 placeIcon = 0;
                                 while (used.Contains(placeType.ID))
                                 {
                                     randomType = randomizer.Next(0, selected.NumIcons);
-                                    placeType = templateTypes.Where(t => t.Name == selected.GroupTiles[randomType]).FirstOrDefault();
+                                    placeType = templateTypes.FirstOrDefault(t => t.Name == selected.GroupTiles[randomType]);
                                 }
                             }
                             else if (isRandom)
@@ -1645,7 +1640,7 @@ namespace MobiusEditor.Tools
                 {
                     groupOwned = true;
                     string owningType = template.Type.GroupTiles[0];
-                    picked = map.TemplateTypes.Where(t => t.Name.Equals(owningType, StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    picked = map.TemplateTypes.FirstOrDefault(t => t.Name.Equals(owningType, StringComparison.InvariantCultureIgnoreCase));
                 }
                 else
                 {
@@ -1654,7 +1649,7 @@ namespace MobiusEditor.Tools
             }
             else
             {
-                picked = map.TemplateTypes.Where(t => t.Name.Equals("clear1", StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                picked = map.TemplateTypes.FirstOrDefault(t => t.Name.Equals("clear1", StringComparison.InvariantCultureIgnoreCase));
             }
             TemplateType selected = picked;
             bool isRandom = selected.IsRandom && selected.NumIcons > 1;
@@ -1984,19 +1979,23 @@ namespace MobiusEditor.Tools
             if (placementMode || fillMode)
             {
                 CellGrid<Template> templates = previewMap.Templates;
-                bool isExtra = !Layers.HasFlag(MapLayerFlag.LandTypes);
-                MapRenderer.RenderHashAreas(graphics, plugin, templates, null, null, Globals.MapTileSize, placementRect, placementAreaClear, true, isExtra);
+                bool usePreviewAlpha = !Layers.HasFlag(MapLayerFlag.LandTypes);
+                MapRenderer.RenderHashAreas(graphics, plugin, templates, null, null, Globals.MapTileSize, placementRect, placementAreaClear, true, usePreviewAlpha);
             }
             if (boundsMode)
             {
-                MapRenderer.RenderMapSymmetry(graphics, dragBounds, Globals.MapTileSize, Color.Red);
-                MapRenderer.RenderMapBoundaries(graphics, dragBounds, visibleCells, Globals.MapTileSize, Color.Red);
+                MapRenderer.RenderMapSymmetry(graphics, dragBounds, Globals.MapTileSize, Globals.LineColorMapEdit);
+                MapRenderer.RenderMapBoundaries(graphics, dragBounds, visibleCells, Globals.MapTileSize, Globals.LineColorMapEdit);
             }
             else
             {
+                if (Layers.HasFlag(MapLayerFlag.MapSymmetry))
+                {
+                    MapRenderer.RenderMapSymmetry(graphics, map.Bounds, Globals.MapTileSize, Globals.LineColorMap);
+                }
                 if (Layers.HasFlag(MapLayerFlag.Boundaries))
                 {
-                    MapRenderer.RenderMapBoundaries(graphics, map, visibleCells, Globals.MapTileSize);
+                    MapRenderer.RenderMapBoundaries(graphics, map.Bounds, visibleCells, Globals.MapTileSize, Globals.LineColorMap);
                 }
                 if (placementMode || fillMode)
                 {

@@ -315,7 +315,7 @@ namespace MobiusEditor.RedAlert
 
         public IEnumerable<string> SetExtraIniText(string extraIniText, out bool footPrintsChanged, out HashSet<Point> refreshPoints)
         {
-            return SetExtraIniText(extraIniText, this.Map.BasicSection.SoloMission, this.Map.BasicSection.ExpansionEnabled, false, out footPrintsChanged, out refreshPoints);
+            return SetExtraIniText(extraIniText, Map.BasicSection.SoloMission, Map.BasicSection.ExpansionEnabled, false, out footPrintsChanged, out refreshPoints);
         }
 
         public IEnumerable<string> TestSetExtraIniText(string extraIniText, bool isSolo, bool expansionEnabled, out bool footPrintsChanged)
@@ -346,19 +346,19 @@ namespace MobiusEditor.RedAlert
 
         private void SetMissionRules(INI iniText, bool isSolo, bool expansionEnabled, List<string> errors, ref bool modified)
         {
-            UpdateRules(rulesIni, IniRules, false, Map, false, true, null);
+            UpdateRules(rulesIni, IniRules, false, Map, false, true, true, null);
             if (expansionEnabled)
             {
-                if (this.aftermathRulesIni != null)
+                if (aftermathRulesIni != null)
                 {
-                    UpdateRules(aftermathRulesIni, IniAftermath, true, Map, false, true, null);
+                    UpdateRules(aftermathRulesIni, IniAftermath, true, Map, false, true, true, null);
                 }
-                if (this.aftermathMpRulesIni != null && !isSolo)
+                if (aftermathMpRulesIni != null && !isSolo)
                 {
-                    UpdateRules(aftermathMpRulesIni, IniAftrMulti, true, Map, false, true, null);
+                    UpdateRules(aftermathMpRulesIni, IniAftrMulti, true, Map, false, true, true, null);
                 }
             }
-            List<string> newErrors = UpdateRules(iniText, IniMap, true, Map, false, Globals.AllowImageModsInMaps, null);
+            List<string> newErrors = UpdateRules(iniText, IniMap, true, Map, false, Globals.AllowImageModsInMaps, true, null);
             if (newErrors.Count > 0)
             {
                 modified = true;
@@ -376,7 +376,7 @@ namespace MobiusEditor.RedAlert
         /// <returns>Any errors in parsing the <paramref name="extraIniText"/> contents.</returns>
         private List<string> ResetMissionRules(INI extraIniText)
         {
-            return ResetMissionRules(extraIniText, this.Map.BasicSection.SoloMission, this.Map.BasicSection.ExpansionEnabled, false, out _, null);
+            return ResetMissionRules(extraIniText, Map.BasicSection.SoloMission, Map.BasicSection.ExpansionEnabled, false, out _, null);
         }
 
         /// <summary>
@@ -397,24 +397,24 @@ namespace MobiusEditor.RedAlert
                 CleanIniContents(extraIniText);
             }
             Dictionary<string, bool> bibBackups = Map.BuildingTypes.ToDictionary(b => b.Name, b => b.HasBib, StringComparer.OrdinalIgnoreCase);
-            UpdateRules(rulesIni, IniRules, false, Map, forFootprintTest, true, refreshPoints);
+            UpdateRules(rulesIni, IniRules, false, Map, forFootprintTest, true, true, refreshPoints);
             if (expansionEnabled)
             {
                 if (aftermathRulesIni != null)
                 {
-                    UpdateRules(aftermathRulesIni, IniAftermath, true, Map, forFootprintTest, true, refreshPoints);
+                    UpdateRules(aftermathRulesIni, IniAftermath, true, Map, forFootprintTest, true, true, refreshPoints);
                 }
-                if (this.aftermathMpRulesIni != null && !isSolo)
+                if (aftermathMpRulesIni != null && !isSolo)
                 {
-                    UpdateRules(aftermathMpRulesIni, IniAftrMulti,  true, Map, forFootprintTest, true, refreshPoints);
+                    UpdateRules(aftermathMpRulesIni, IniAftrMulti,  true, Map, forFootprintTest, true, true, refreshPoints);
                 }
             }
             // save the buildings as they are without the map's own rule tweaks.
-            bareRuleBuildings = this.Map.BuildingTypes.Select(b => b.Clone()).ToDictionary(b => b.Name, StringComparer.OrdinalIgnoreCase);
+            bareRuleBuildings = Map.BuildingTypes.Select(b => b.Clone()).ToDictionary(b => b.Name, StringComparer.OrdinalIgnoreCase);
             List<string> errors = null;
             if (extraIniText != null)
             {
-                errors = UpdateRules(extraIniText, IniMap, true, Map, forFootprintTest, Globals.AllowImageModsInMaps, refreshPoints);
+                errors = UpdateRules(extraIniText, IniMap, true, Map, forFootprintTest, Globals.AllowImageModsInMaps, true, refreshPoints);
             }
             footPrintsChanged = false;
             foreach (BuildingType bType in Map.BuildingTypes)
@@ -542,19 +542,19 @@ namespace MobiusEditor.RedAlert
             List<string> errors = new List<string>();
             // This returns errors in original rules files. Ignore for now.
             rulesIni = ReadRulesFile(Globals.TheArchiveManager.ReadFileClassic(IniRules));
-            errors.AddRange(UpdateRules(rulesIni, IniRules, false, Map, false, true, null));
+            errors.AddRange(UpdateRules(rulesIni, IniRules, false, Map, false, true, false, null));
             aftermathRulesIni = ReadRulesFile(Globals.TheArchiveManager.ReadFileClassic(IniAftermath));
             if (Map.BasicSection.ExpansionEnabled && aftermathRulesIni != null)
             {
-                errors.AddRange(UpdateRules(aftermathRulesIni, IniAftermath, true, Map, false, true, null));
+                errors.AddRange(UpdateRules(aftermathRulesIni, IniAftermath, true, Map, false, true, false, null));
             }
             aftermathMpRulesIni = ReadRulesFile(Globals.TheArchiveManager.ReadFileClassic(IniAftrMulti));
-            if (aftermathMpRulesIni != null && this.Map.BasicSection.ExpansionEnabled && !this.Map.BasicSection.SoloMission)
+            if (aftermathMpRulesIni != null && Map.BasicSection.ExpansionEnabled && !Map.BasicSection.SoloMission)
             {
-                errors.AddRange(UpdateRules(aftermathMpRulesIni, IniAftrMulti, true, Map, false, true, null));
+                errors.AddRange(UpdateRules(aftermathMpRulesIni, IniAftrMulti, true, Map, false, true, false, null));
             }
             // save the buildings as they are without the map's own rule tweaks.
-            bareRuleBuildings = this.Map.BuildingTypes.Select(b => b.Clone()).ToDictionary(b => b.Name, StringComparer.OrdinalIgnoreCase);
+            bareRuleBuildings = Map.BuildingTypes.Select(b => b.Clone()).ToDictionary(b => b.Name, StringComparer.OrdinalIgnoreCase);
             // Only one will be found.
             Globals.TheTeamColorManager.Load(@"DATA\XML\CNCRATEAMCOLORS.XML");
             Globals.TheTeamColorManager.Load("palette.cps");
@@ -609,7 +609,7 @@ namespace MobiusEditor.RedAlert
             BasicSection basicSection = new BasicSection();
             basicSection.SetDefault();
             IEnumerable<HouseType> houseTypes = HouseTypes.GetTypes();
-            basicSection.Player = houseTypes.Where(ht => !ht.IsSpecial).First().Name;
+            basicSection.Player = houseTypes.First(ht => !ht.IsSpecial).Name;
             basicSection.BasePlayer = HouseTypes.GetClassicOpposingPlayer(basicSection.Player);
             string[] cellEventTypes =
             {
@@ -693,7 +693,7 @@ namespace MobiusEditor.RedAlert
             {
                 isLoading = true;
                 LoadedFileType = FileType.MPR;
-                Map.Theater = Map.TheaterTypes.Where(t => t.Equals(theater)).FirstOrDefault() ?? Map.TheaterTypes.FirstOrDefault() ?? TheaterTypes.Temperate;
+                Map.Theater = Map.TheaterTypes.FirstOrDefault(t => t.Equals(theater)) ?? Map.TheaterTypes.FirstOrDefault() ?? TheaterTypes.Temperate;
                 Map.TopLeft = new Point(1, 1);
                 Map.Size = Map.Metrics.Size - new Size(2, 2);
                 Map.BasicSection.Player = Map.HouseTypes.FirstOrDefault()?.Name;
@@ -724,7 +724,7 @@ namespace MobiusEditor.RedAlert
                 errors.AddRange(LoadINI(ini, tryCheckSingle, fileType == FileType.MIX, ref modified));
                 if (modified)
                 {
-                    this.Dirty = true;
+                    Dirty = true;
                 }
                 return errors;
             }
@@ -814,12 +814,12 @@ namespace MobiusEditor.RedAlert
             // Just gonna remove this; I assume it'll be invalid after a re-save anyway.
             ini.Sections.Extract("Digest");
             int newIniFormat = GetNewIniFormat(ini);
-            HouseType player = this.LoadIniBasic(ini);
+            HouseType player = LoadIniBasic(ini);
             bool expansionEnabled = LoadIniAftermath(ini);
             LoadIniMap(ini, errors, ref modified);
             LoadIniSteam(ini);
-            List<TeamType> teamTypes = this.LoadIniTeamTypes(ini, errors, ref modified);
-            List<Trigger> triggers = this.LoadIniTriggers(ini, errors, ref modified);
+            List<TeamType> teamTypes = LoadIniTeamTypes(ini, errors, ref modified);
+            List<Trigger> triggers = LoadIniTriggers(ini, errors, ref modified);
             // Rules should be applied in advance to correctly set bibs.
             bool isSolo = CheckSwitchToSolo(tryCheckSoloMission, fromMix, triggers, Map.BasicSection.SoloMission, player, errors);
             SetMissionRules(ini, isSolo, expansionEnabled, errors, ref modified);
@@ -902,7 +902,7 @@ namespace MobiusEditor.RedAlert
                 basic.Lose = GeneralUtils.FilterToExisting(basic.Lose, movieEmpty, true, movies);
             }
             string plName = Map.BasicSection.Player;
-            HouseType player = Map.HouseTypes.Where(t => t.Equals(plName)).FirstOrDefault() ?? Map.HouseTypes.First();
+            HouseType player = Map.HouseTypes.FirstOrDefault(t => t.Equals(plName)) ?? Map.HouseTypes.First();
             plName = player.Name;
             Map.BasicSection.Player = plName;
             Map.BasicSection.BasePlayer = HouseTypes.GetClassicOpposingPlayer(plName);
@@ -936,7 +936,7 @@ namespace MobiusEditor.RedAlert
             Map.MapSection.AutoFixSize = false;
             // This sets the Theater
             INISection mapSection = INITools.ParseAndLeaveRemainder(ini, "Map", Map.MapSection, new MapContext(Map, true));
-            if (!this.Map.TheaterTypes.Any(thr => String.Equals(thr.Name, theaterStr, StringComparison.OrdinalIgnoreCase)))
+            if (!Map.TheaterTypes.Any(thr => String.Equals(thr.Name, theaterStr, StringComparison.OrdinalIgnoreCase)))
             {
                 errors.Add(String.Format("Theater \"{0}\" could not be found. Defaulting to \"{1}\".", theaterStr, Map.Theater));
                 modified = true;
@@ -1030,7 +1030,7 @@ namespace MobiusEditor.RedAlert
                     TeamType teamType = new TeamType { Name = kvp.Key };
                     string[] tokens = kvp.Value.Split(',');
                     string houseStr = tokens[(int)TeamTypeOptions.House];
-                    teamType.House = Map.HouseTypes.Where(t => t.Equals(SByte.Parse(houseStr))).FirstOrDefault();
+                    teamType.House = Map.HouseTypes.FirstOrDefault(t => t.Equals(SByte.Parse(houseStr)));
                     if (teamType.House == null)
                     {
                         HouseType defHouse = Map.HouseTypes.First();
@@ -1064,7 +1064,7 @@ namespace MobiusEditor.RedAlert
                             modified = true;
                             continue;
                         }
-                        ITechnoType type = fullTechnoTypes.Where(t => t.Equals(classTokens[0])).FirstOrDefault();
+                        ITechnoType type = fullTechnoTypes.FirstOrDefault(t => t.Equals(classTokens[0]));
                         byte count = Byte.Parse(classTokens[1]);
                         if (type == null)
                         {
@@ -1263,10 +1263,10 @@ namespace MobiusEditor.RedAlert
                             if ((e.Data & AircraftMask) == AircraftMask)
                             {
                                 int fixedData = (int)e.Data & ~AircraftMask;
-                                AircraftType heliType = this.Map.AllTeamTechnoTypes.OfType<AircraftType>().FirstOrDefault(u => u.ID == fixedData);
+                                AircraftType heliType = Map.AllTeamTechnoTypes.OfType<AircraftType>().FirstOrDefault(u => u.ID == fixedData);
                                 if (heliType == null)
                                 {
-                                    heliType = this.Map.AllTeamTechnoTypes.OfType<AircraftType>().FirstOrDefault();
+                                    heliType = Map.AllTeamTechnoTypes.OfType<AircraftType>().FirstOrDefault();
                                     fixedData = heliType.ID;
                                 }
                                 errors.Add(String.Format("{0} '{1}', Event {2} (\"{3}\") has bad value '{4}' set for the Aircraft id. This is most likely caused by older versions of this editor. Fixing id to '{5}' ({6}).",
@@ -1345,7 +1345,7 @@ namespace MobiusEditor.RedAlert
                     }
                     trigger.PersistentType = (TriggerPersistentType)trigPersist;
                     bool parsedHouse = Int32.TryParse(tokens[1], out int houseId);
-                    trigger.House = houseId == -1 ? House.None : Map.HouseTypes.Where(t => t.Equals(houseId)).FirstOrDefault()?.Name;
+                    trigger.House = houseId == -1 ? House.None : Map.HouseTypes.FirstOrDefault(t => t.Equals(houseId))?.Name;
                     if (trigger.House == null || !parsedHouse)
                     {
                         errors.Add(String.Format("Trigger '{0}' has unknown house ID '{1}'; reverting to '{2}'.", name, tokens[1], House.None));
@@ -1521,8 +1521,8 @@ namespace MobiusEditor.RedAlert
             // On theaters where tile 255 is an existing tile, test if more than 80% of the area outside the map is tile 255.
             if (oldClearCount > 0 && (!tileFFValidForTheater || oldClearOutside > (width * height - Map.Bounds.Width * Map.Bounds.Height) * 8 / 10))
             {
-                TemplateType clear = Map.TemplateTypes.Where(tt => tt.Flags.HasFlag(TemplateTypeFlag.Clear)).FirstOrDefault();
-                bool clearIsPassable = clear == null || !clear.ExistsInTheater || this.IsFullyLandUnitPassable(clear.LandTypes[0]);
+                TemplateType clear = Map.TemplateTypes.FirstOrDefault(tt => tt.Flags.HasFlag(TemplateTypeFlag.Clear));
+                bool clearIsPassable = clear == null || !clear.ExistsInTheater || IsFullyLandUnitPassable(clear.LandTypes[0]);
                 // This is an old map. Clear any 255 tile.
                 // If clear terrain is not passable, detect passable areas that touch the outside border, and add spawnable areas there. Remove all the rest.
                 TemplateType clearFallBack = null;
@@ -1530,12 +1530,12 @@ namespace MobiusEditor.RedAlert
                 if (!clearIsPassable)
                 {
                     // Don't bother doing this if clear terrain is passable; then this data is never used.
-                    clearFallBack = Map.TemplateTypes.Where(tt => tt.ExistsInTheater && tt.IconWidth == 1 && tt.IconHeight == 1
-                        && tt.LandTypes[0] == LandType.Clear && (tt.Flags & TemplateTypeFlag.DefaultFill) == TemplateTypeFlag.DefaultFill).FirstOrDefault();
+                    clearFallBack = Map.TemplateTypes.FirstOrDefault(tt => tt.ExistsInTheater && tt.IconWidth == 1 && tt.IconHeight == 1
+                        && tt.LandTypes[0] == LandType.Clear && (tt.Flags & TemplateTypeFlag.DefaultFill) == TemplateTypeFlag.DefaultFill);
                     if (clearFallBack == null)
                     {
-                        clearFallBack = Map.TemplateTypes.Where(tt => tt.ExistsInTheater && tt.IconWidth == 1 && tt.IconHeight == 1
-                            && tt.LandTypes[0] == LandType.Clear).FirstOrDefault();
+                        clearFallBack = Map.TemplateTypes.FirstOrDefault(tt => tt.ExistsInTheater && tt.IconWidth == 1 && tt.IconHeight == 1
+                            && tt.LandTypes[0] == LandType.Clear);
                     }
                     Rectangle mapBounds = Map.Bounds;
                     Rectangle mapBorderBounds = mapBounds;
@@ -1545,7 +1545,7 @@ namespace MobiusEditor.RedAlert
                     // Eval function
                     bool isImpassableCell(Template cell)
                     {
-                        return (!clearIsPassable && (cell == null || cell.Type.ID == 255)) || (cell != null && !this.IsFullyLandUnitPassable(cell.Type.LandTypes[cell.Icon]));
+                        return (!clearIsPassable && (cell == null || cell.Type.ID == 255)) || (cell != null && !IsFullyLandUnitPassable(cell.Type.LandTypes[cell.Icon]));
                     }
                     // Corners.
                     if (isImpassableCell(Map.Templates[mapBounds.Top, mapBounds.Left]))
@@ -1687,7 +1687,7 @@ namespace MobiusEditor.RedAlert
                 }
                 // Craters other than cr1 don't work right in the game. Replace them by stage-0 cr1.
                 bool badCrater = Globals.ConvertCraters && SmudgeTypes.BadCraters.IsMatch(tokens[0]);
-                SmudgeType smudgeType = badCrater ? SmudgeTypes.Crater1 : Map.SmudgeTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault();
+                SmudgeType smudgeType = badCrater ? SmudgeTypes.Crater1 : Map.SmudgeTypes.FirstOrDefault(t => t.Equals(tokens[0]));
                 if (smudgeType == null)
                 {
                     errors.Add(String.Format(IniParseConstants.ParseTypeUnknownCell,
@@ -1760,7 +1760,7 @@ namespace MobiusEditor.RedAlert
                     warnings.Add(String.Format(IniParseConstants.ParseTokensHighNr,
                         curType, kvp.Key, kvp.Value, tokens.Length, 7));
                 }
-                UnitType unitType = units.Where(t => t.Equals(tokens[1])).FirstOrDefault();
+                UnitType unitType = units.FirstOrDefault(t => t.Equals(tokens[1]));
                 if (unitType == null)
                 {
                     errors.Add(String.Format(IniParseConstants.ParseTypeUnknown,
@@ -1825,10 +1825,10 @@ namespace MobiusEditor.RedAlert
                 Unit newUnit = new Unit()
                 {
                     Type = unitType,
-                    House = Map.HouseTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault(),
+                    House = Map.HouseTypes.FirstOrDefault(t => t.Equals(tokens[0])),
                     Strength = strength,
                     Direction = dirType,
-                    Mission = Map.MissionTypes.Where(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(),
+                    Mission = Map.MissionTypes.FirstOrDefault(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase)),
                 };
                 if (newUnit.House == null)
                 {
@@ -1850,7 +1850,7 @@ namespace MobiusEditor.RedAlert
                 }
                 if (newUnit.Mission == null)
                 {
-                    string badOrder = Map.MissionTypesBad.Where(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    string badOrder = Map.MissionTypesBad.FirstOrDefault(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase));
                     string deforders = Map.GetDefaultMission(unitType);
                     string message = badOrder != null ? IniParseConstants.ParseOrdersUnsupported : IniParseConstants.ParseOrdersUnknown;
                     warnings.Add(String.Format(message, curType, kvp.Key, name, cell, badOrder ?? tokens[5], deforders));
@@ -1954,7 +1954,7 @@ namespace MobiusEditor.RedAlert
                     warnings.Add(String.Format(IniParseConstants.ParseTokensHighNr,
                         curType, kvp.Key, kvp.Value, tokens.Length, 6));
                 }
-                UnitType aircraftType = aircraft.Where(t => t.Equals(tokens[1])).FirstOrDefault();
+                UnitType aircraftType = aircraft.FirstOrDefault(t => t.Equals(tokens[1]));
                 if (aircraftType == null)
                 {
                     errors.Add(String.Format(IniParseConstants.ParseTypeUnknown,
@@ -2019,10 +2019,10 @@ namespace MobiusEditor.RedAlert
                 Unit newAir = new Unit()
                 {
                     Type = aircraftType,
-                    House = Map.HouseTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault(),
+                    House = Map.HouseTypes.FirstOrDefault(t => t.Equals(tokens[0])),
                     Strength = strength,
                     Direction = dirType,
-                    Mission = Map.MissionTypes.Where(t => t.Equals(tokens[5])).FirstOrDefault(),
+                    Mission = Map.MissionTypes.FirstOrDefault(t => t.Equals(tokens[5])),
                 };
                 if (newAir.House == null)
                 {
@@ -2044,7 +2044,7 @@ namespace MobiusEditor.RedAlert
                 }
                 if (newAir.Mission == null)
                 {
-                    string badOrder = Map.MissionTypesBad.Where(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    string badOrder = Map.MissionTypesBad.FirstOrDefault(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase));
                     string deforders = Map.GetDefaultMission(aircraftType);
                     string message = badOrder != null ? IniParseConstants.ParseOrdersUnsupported : IniParseConstants.ParseOrdersUnknown;
                     warnings.Add(String.Format(message, curType, kvp.Key, name, cell, badOrder ?? tokens[5], deforders));
@@ -2111,7 +2111,7 @@ namespace MobiusEditor.RedAlert
                     modified = true;
                     continue;
                 }
-                UnitType vesselType = ships.Where(t => t.Equals(tokens[1])).FirstOrDefault();
+                UnitType vesselType = ships.FirstOrDefault(t => t.Equals(tokens[1]));
                 if (vesselType == null)
                 {
                     errors.Add(String.Format("Ship '{0}' references unknown ship.", tokens[1]));
@@ -2173,10 +2173,10 @@ namespace MobiusEditor.RedAlert
                 Unit newShip = new Unit()
                 {
                     Type = vesselType,
-                    House = Map.HouseTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault(),
+                    House = Map.HouseTypes.FirstOrDefault(t => t.Equals(tokens[0])),
                     Strength = strength,
                     Direction = dirType,
-                    Mission = Map.MissionTypes.Where(t => t.Equals(tokens[5])).FirstOrDefault(),
+                    Mission = Map.MissionTypes.FirstOrDefault(t => t.Equals(tokens[5])),
                 };
                 if (newShip.House == null)
                 {
@@ -2198,7 +2198,7 @@ namespace MobiusEditor.RedAlert
                 }
                 if (newShip.Mission == null)
                 {
-                    string badOrder = Map.MissionTypesBad.Where(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    string badOrder = Map.MissionTypesBad.FirstOrDefault(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase));
                     string deforders = Map.GetDefaultMission(vesselType);
                     string reason = badOrder != null ? "unsupported" : "unknown";
                     errors.Add(String.Format("{0} entry '{1}': {2} on cell {3} references {4} orders '{5}'; changing to '{6}'.",
@@ -2285,7 +2285,7 @@ namespace MobiusEditor.RedAlert
                     modified = true;
                     continue;
                 }
-                InfantryType infantryType = Map.AllInfantryTypes.Where(t => t.Equals(tokens[1])).FirstOrDefault();
+                InfantryType infantryType = Map.AllInfantryTypes.FirstOrDefault(t => t.Equals(tokens[1]));
                 if (infantryType == null)
                 {
                     errors.Add(String.Format(IniParseConstants.ParseTypeUnknown,
@@ -2425,10 +2425,10 @@ namespace MobiusEditor.RedAlert
                 Infantry inf = new Infantry(infantryGroup)
                 {
                     Type = infantryType,
-                    House = Map.HouseTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault(),
+                    House = Map.HouseTypes.FirstOrDefault(t => t.Equals(tokens[0])),
                     Strength = strength,
                     Direction = dirType,
-                    Mission = Map.MissionTypes.Where(t => t.Equals(tokens[5])).FirstOrDefault(),
+                    Mission = Map.MissionTypes.FirstOrDefault(t => t.Equals(tokens[5])),
                     Trigger = tokens[7]
                 };
                 infantryGroup.Infantry[stoppingPos] = inf;
@@ -2452,7 +2452,7 @@ namespace MobiusEditor.RedAlert
                 }
                 if (inf.Mission == null)
                 {
-                    string badOrder = Map.MissionTypesBad.Where(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    string badOrder = Map.MissionTypesBad.FirstOrDefault(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase));
                     string deforders = Map.GetDefaultMission(infantryType);
                     string message = badOrder != null ? IniParseConstants.ParseOrdersUnsupported : IniParseConstants.ParseOrdersUnknown;
                     errors.Add(String.Format(message, curType, kvp.Key, name, cellpos, badOrder ?? tokens[5], deforders));
@@ -2482,14 +2482,14 @@ namespace MobiusEditor.RedAlert
                     modified = true;
                     continue;
                 }
-                BuildingType buildingType = Map.BuildingTypes.Where(t => t.Equals(tokens[1])).FirstOrDefault();
+                BuildingType buildingType = Map.BuildingTypes.FirstOrDefault(t => t.Equals(tokens[1]));
                 OverlayType wall = null;
                 if (buildingType == null)
                 {
                     BuildingType wallType = allBuildings.FirstOrDefault(bt => String.Equals(bt.Name, tokens[1], StringComparison.OrdinalIgnoreCase));
                     if (wallType != null && wallType.IsWall)
                     {
-                        wall = Map.OverlayTypes.Where(t => t.Equals(wallType.Name)).FirstOrDefault();
+                        wall = Map.OverlayTypes.FirstOrDefault(t => t.Equals(wallType.Name));
                     }
                     else
                     {
@@ -2567,7 +2567,7 @@ namespace MobiusEditor.RedAlert
                 Building newBld = new Building()
                 {
                     Type = buildingType,
-                    House = Map.HouseTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault(),
+                    House = Map.HouseTypes.FirstOrDefault(t => t.Equals(tokens[0])),
                     Strength = strength,
                     Direction = dirType,
                     Sellable = sellable,
@@ -2632,7 +2632,7 @@ namespace MobiusEditor.RedAlert
                 baseSection.Remove("Player");
                 if (basePlayerStr != null)
                 {
-                    HouseType basePlayerLookup = Map.HouseTypes.Where(t => t.Equals(basePlayerStr)).FirstOrDefault();
+                    HouseType basePlayerLookup = Map.HouseTypes.FirstOrDefault(t => t.Equals(basePlayerStr));
                     if (basePlayerLookup != null)
                     {
                         basePlayer = basePlayerLookup;
@@ -2693,7 +2693,7 @@ namespace MobiusEditor.RedAlert
                     modified = true;
                     continue;
                 }
-                BuildingType buildingType = buildings.Where(t => t.Equals(tokens[0])).FirstOrDefault();
+                BuildingType buildingType = buildings.FirstOrDefault(t => t.Equals(tokens[0]));
                 bool cellparsed = Int32.TryParse(tokens[1], out int cell);
                 bool canPlace = Map.Metrics.Contains(cell);
 
@@ -2757,7 +2757,7 @@ namespace MobiusEditor.RedAlert
                     continue;
                 }
                 Map.Metrics.GetLocation(cell, out Point location);
-                if (Map.Buildings.OfType<Building>().Where(x => x.Location == location && x.Occupier.Type.ID == buildingType.ID).FirstOrDefault().Occupier is Building building)
+                if (Map.Buildings.OfType<Building>().FirstOrDefault(x => x.Location == location && x.Occupier.Type.ID == buildingType.ID).Occupier is Building building)
                 {
                     // Building found: set priority and continue.
                     if (building.BasePriority == -1)
@@ -2840,7 +2840,7 @@ namespace MobiusEditor.RedAlert
                     continue;
                 }
                 string type = kvp.Value.Split(',')[0];
-                TerrainType terrainType = Map.TerrainTypes.Where(t => t.Equals(type)).FirstOrDefault();
+                TerrainType terrainType = Map.TerrainTypes.FirstOrDefault(t => t.Equals(type));
                 if (terrainType == null)
                 {
                     errors.Add(String.Format(IniParseConstants.ParseTypeUnknownCell,
@@ -2914,7 +2914,7 @@ namespace MobiusEditor.RedAlert
                 }
                 // Can't fail; we're literally looping over Metrics
                 Map.Metrics.GetLocation(i, out Point point);
-                OverlayType overlayType = Map.OverlayTypes.Where(t => t.Equals(overlayId)).FirstOrDefault();
+                OverlayType overlayType = Map.OverlayTypes.FirstOrDefault(t => t.Equals(overlayId));
                 if (overlayType == null)
                 {
                     if (point.Y == 0 || point.Y == lastLine)
@@ -2986,7 +2986,7 @@ namespace MobiusEditor.RedAlert
                     modified = true;
                     continue;
                 }
-                OverlayType overlayType = Map.OverlayTypes.Where(t => t.Equals(kvp.Value)).FirstOrDefault();
+                OverlayType overlayType = Map.OverlayTypes.FirstOrDefault(t => t.Equals(kvp.Value));
                 if (overlayType == null)
                 {
                     errors.Add(String.Format("Overlay '{0}' references unknown overlay.", kvp.Value));
@@ -3167,7 +3167,7 @@ namespace MobiusEditor.RedAlert
                 ParseHouseSection(ini, gameHouse, gameHouse.Type.Name, correctedEdges, defaultEdge, errors, ref modified);
             }
             // Special case: old maps might contain Italy instead of Ukraine.
-            if (Map.Houses.Where(h => h.Type == HouseTypes.Ukraine).FirstOrDefault() is House ukr && !ukr.Enabled && ini.Sections.Contains(HouseNameItaly))
+            if (Map.Houses.FirstOrDefault(h => h.Type == HouseTypes.Ukraine) is House ukr && !ukr.Enabled && ini.Sections.Contains(HouseNameItaly))
             {
                 List<string> itaErrors = new List<string>();
                 bool itaMod = false;
@@ -3431,19 +3431,22 @@ namespace MobiusEditor.RedAlert
         /// <param name="map">Current map; used for ini parsing.</param>
         /// <param name="forFootprintTest">Run in test mode, where bibs are changed but nothing is actually updated on the map.</param>
         /// <param name="allowImage">True to allow image reads from this rules file.</param>
+        /// <param name="callInit">True to call the type's Init() function when changing the Image.
+        ///     This is not useful when initialising the plugin since the theater load will redo it anyway.</param>
         /// <param name="refreshPoints">Set in which to add points to refresh. Can be null.</param>
         /// <returns>Any errors returned by the parsing process.</returns>
-        private List<string> UpdateRules(INI ini, string iniName, bool cumulative, Map map, bool forFootprintTest, bool allowImage, HashSet<Point> refreshPoints)
+        private List<string> UpdateRules(INI ini, string iniName, bool cumulative, Map map, bool forFootprintTest,
+            bool allowImage, bool callInit, HashSet<Point> refreshPoints)
         {
             List<string> errors = new List<string>();
             if (!forFootprintTest)
             {
                 errors.AddRange(UpdateLandTypeRules(ini, iniName, cumulative, map));
                 errors.AddRange(UpdateGeneralRules(ini, iniName, cumulative, map));
-                errors.AddRange(UpdateUnitRules(ini, iniName, cumulative, map, gameTypeInfo, allowImage, refreshPoints));
-                errors.AddRange(UpdateInfantryRules(ini, iniName, cumulative, map, gameTypeInfo, allowImage, refreshPoints));
+                errors.AddRange(UpdateUnitRules(ini, iniName, cumulative, map, gameTypeInfo, allowImage, callInit, refreshPoints));
+                errors.AddRange(UpdateInfantryRules(ini, iniName, cumulative, map, gameTypeInfo, allowImage, callInit, refreshPoints));
             }
-            errors.AddRange(UpdateBuildingRules(ini, iniName, cumulative, map, gameTypeInfo, forFootprintTest, allowImage, refreshPoints));
+            errors.AddRange(UpdateBuildingRules(ini, iniName, cumulative, map, gameTypeInfo, forFootprintTest, allowImage, callInit, refreshPoints));
             if (ini == null)
             {
                 // ignore actual errors.
@@ -3456,13 +3459,13 @@ namespace MobiusEditor.RedAlert
         private List<string> UpdateLandTypeRules(INI ini, string iniName, bool cumulative, Map map)
         {
             List<string> errors = new List<string>();
-            this.ReadLandType(ini, iniName, map, "Clear", LandClear, cumulative ? null : BaseLandClear, errors);
-            this.ReadLandType(ini, iniName, map, "Rough", LandRough, cumulative ? null : BaseLandRough, errors);
-            this.ReadLandType(ini, iniName, map, "Road", LandRoad, cumulative ? null : BaseLandRoad, errors);
-            this.ReadLandType(ini, iniName, map, "Water", LandWater, cumulative ? null : BaseLandWater, errors);
-            this.ReadLandType(ini, iniName, map, "Rock", LandRock, cumulative ? null : BaseLandRock, errors);
-            this.ReadLandType(ini, iniName, map, "Beach", LandBeach, cumulative ? null : BaseLandBeach, errors);
-            this.ReadLandType(ini, iniName, map, "River", LandRiver, cumulative ? null : BaseLandRiver, errors);
+            ReadLandType(ini, iniName, map, "Clear", LandClear, cumulative ? null : BaseLandClear, errors);
+            ReadLandType(ini, iniName, map, "Rough", LandRough, cumulative ? null : BaseLandRough, errors);
+            ReadLandType(ini, iniName, map, "Road", LandRoad, cumulative ? null : BaseLandRoad, errors);
+            ReadLandType(ini, iniName, map, "Water", LandWater, cumulative ? null : BaseLandWater, errors);
+            ReadLandType(ini, iniName, map, "Rock", LandRock, cumulative ? null : BaseLandRock, errors);
+            ReadLandType(ini, iniName, map, "Beach", LandBeach, cumulative ? null : BaseLandBeach, errors);
+            ReadLandType(ini, iniName, map, "River", LandRiver, cumulative ? null : BaseLandRiver, errors);
             return errors;
         }
 
@@ -3548,7 +3551,8 @@ namespace MobiusEditor.RedAlert
             return null;
         }
 
-        private static IEnumerable<string> UpdateUnitRules(INI ini, string iniName, bool cumulative, Map map, GameInfo gi, bool allowImage, HashSet<Point> refreshPoints)
+        private static IEnumerable<string> UpdateUnitRules(INI ini, string iniName, bool cumulative, Map map, GameInfo gi,
+            bool allowImage, bool initImage, HashSet<Point> refreshPoints)
         {
             List<string> errors = new List<string>();
             List<UnitType> units = map.AllUnitTypes.OfType<UnitType>().ToList();
@@ -3603,12 +3607,12 @@ namespace MobiusEditor.RedAlert
                             uType.ImageOverride = image;
                         }
                     }
-                    if (!String.Equals(oldImage, uTechnoType.ImageOverride ?? unitName, StringComparison.OrdinalIgnoreCase))
+                    if (initImage && !String.Equals(oldImage, uTechnoType.ImageOverride ?? unitName, StringComparison.OrdinalIgnoreCase))
                     {
                         if (uType != null)
                         {
-                            DirectionType unitDir = map.UnitDirectionTypes.Where(d => d.Facing == FacingType.SouthWest).First();
-                            uType.Init(gi, map.HouseTypesIncludingSpecials.Where(h => h.Equals(uType.OwnerHouse)).FirstOrDefault(), unitDir);
+                            DirectionType unitDir = map.UnitDirectionTypes.First(d => d.Facing == FacingType.SouthWest);
+                            uType.Init(gi, map.HouseTypesIncludingSpecials.FirstOrDefault(h => h.Equals(uType.OwnerHouse)), unitDir);
                             Globals.TheShapeCacheManager.RemoveAllShapesFor("outline_" + uType.GetType().Name + "_" + uType.Name + "_");
                         }
                         // Add all affected units to refresh points.
@@ -3621,7 +3625,8 @@ namespace MobiusEditor.RedAlert
             return errors;
         }
 
-        private static IEnumerable<string> UpdateInfantryRules(INI ini, string iniName, bool cumulative, Map map, GameInfo gi, bool allowImage, HashSet<Point> refreshPoints)
+        private static IEnumerable<string> UpdateInfantryRules(INI ini, string iniName, bool cumulative, Map map, GameInfo gi,
+            bool allowImage, bool initImage, HashSet<Point> refreshPoints)
         {
             List<string> errors = new List<string>();
             foreach (InfantryType iTechnoType in map.AllTeamTechnoTypes.OfType<InfantryType>())
@@ -3680,12 +3685,12 @@ namespace MobiusEditor.RedAlert
                         }
                     }
                     string newImage = iTechnoType.ImageOverride ?? iTechnoType.Name;
-                    if (hasImage || !String.Equals(oldImage, newImage, StringComparison.OrdinalIgnoreCase))
+                    if (initImage && (hasImage || !String.Equals(oldImage, newImage, StringComparison.OrdinalIgnoreCase)))
                     {
                         if (iType != null)
                         {
-                            DirectionType unitDir = map.UnitDirectionTypes.Where(d => d.Facing == FacingType.South).First();
-                            iType.Init(map.HouseTypesIncludingSpecials.Where(h => h.Equals(iType.OwnerHouse)).FirstOrDefault(), unitDir);
+                            DirectionType unitDir = map.UnitDirectionTypes.First(d => d.Facing == FacingType.South);
+                            iType.Init(map.HouseTypesIncludingSpecials.FirstOrDefault(h => h.Equals(iType.OwnerHouse)), unitDir);
                             Globals.TheShapeCacheManager.RemoveAllShapesFor("outline_" + typeof(InfantryType).Name + "_" + iType.Name + "_");
                         }
                         // Add all affected infantry units to refresh points.
@@ -3698,7 +3703,8 @@ namespace MobiusEditor.RedAlert
             return errors;
         }
 
-        private static IEnumerable<string> UpdateBuildingRules(INI ini, string iniName, bool cumulative, Map map, GameInfo gi, bool forFootPrintTest, bool allowImage, HashSet<Point> refreshPoints)
+        private static IEnumerable<string> UpdateBuildingRules(INI ini, string iniName, bool cumulative, Map map, GameInfo gi,
+            bool forFootPrintTest, bool allowImage, bool initImage, HashSet<Point> refreshPoints)
         {
             List<string> errors = new List<string>();
             IEnumerable<BuildingType> origs = cumulative ? map.BuildingTypes.Select(b => b.Clone()) : BuildingTypes.GetTypes(true);
@@ -3796,10 +3802,10 @@ namespace MobiusEditor.RedAlert
                         {
                             bType.ImageOverride = bld.Image;
                         }
-                        if (!String.Equals(oldImage, bType.ImageOverride ?? bType.GraphicsSource, StringComparison.OrdinalIgnoreCase))
+                        if (initImage && !String.Equals(oldImage, bType.ImageOverride ?? bType.GraphicsSource, StringComparison.OrdinalIgnoreCase))
                         {
-                            DirectionType bldDir = map.UnitDirectionTypes.Where(d => d.Facing == FacingType.North).First();
-                            bType.Init(gi, map.HouseTypesIncludingSpecials.Where(h => h.Equals(bType.OwnerHouse)).FirstOrDefault(), bldDir);
+                            DirectionType bldDir = map.UnitDirectionTypes.First(d => d.Facing == FacingType.North);
+                            bType.Init(gi, map.HouseTypesIncludingSpecials.FirstOrDefault(h => h.Equals(bType.OwnerHouse)), bldDir);
                             Globals.TheShapeCacheManager.RemoveAllShapesFor("outline_" + bType.GetType().Name + "_" + bType.Name + "_");
                             // Add all affected units to refresh points.
                             refreshPoints?.UnionWith(map.Buildings
@@ -4132,7 +4138,7 @@ namespace MobiusEditor.RedAlert
             Dictionary<int, Smudge> resolvedSmudge = new Dictionary<int, Smudge>();
             foreach (var (cell, smudge) in Map.Smudge.Where(item => !item.Value.IsAutoBib).OrderBy(s => s.Cell))
             {
-                int actualCell = smudge.GetPlacementOrigin(cell, this.Map.Metrics);
+                int actualCell = smudge.GetPlacementOrigin(cell, Map.Metrics);
                 if (!resolvedSmudge.ContainsKey(actualCell))
                 {
                     resolvedSmudge[actualCell] = smudge;
@@ -4387,7 +4393,7 @@ namespace MobiusEditor.RedAlert
                 List<string> tokens = new List<string>
                 {
                     ((int)trigger.PersistentType).ToString(),
-                    !String.IsNullOrEmpty(trigger.House) ? (Map.HouseTypes.Where(h => h.Equals(trigger.House)).FirstOrDefault()?.ID.ToString() ?? "-1") : "-1",
+                    !String.IsNullOrEmpty(trigger.House) ? (Map.HouseTypes.FirstOrDefault(h => h.Equals(trigger.House))?.ID.ToString() ?? "-1") : "-1",
                     ((int)trigger.EventControl).ToString(),
                     ((int)actionControl).ToString(),
                     NameToIndexString(Map.EventTypes, trigger.Event1.EventType),
@@ -4701,12 +4707,12 @@ namespace MobiusEditor.RedAlert
                 && Map.Metrics.GetLocation(w.Cell.Value, out Point pt) && !Map.Bounds.Contains(pt));
             if (Globals.EnforceObjectMaximums)
             {
-                int numAircraft = Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsAircraft).Count();
-                int numBuildings = Map.Buildings.OfType<Building>().Where(x => x.Occupier.IsPrebuilt).Count();
+                int numAircraft = Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsAircraft);
+                int numBuildings = Map.Buildings.OfType<Building>().Count(x => x.Occupier.IsPrebuilt);
                 int numInfantry = Map.Technos.OfType<InfantryGroup>().Sum(item => item.Occupier.Infantry.Count(i => i != null));
                 int numTerrain = Map.Technos.OfType<Terrain>().Count();
-                int numUnits = Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsGroundUnit).Count();
-                int numVessels = Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsVessel).Count();
+                int numUnits = Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsGroundUnit);
+                int numVessels = Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsVessel);
                 if (!Globals.DisableAirUnits && numAircraft > gi.MaxAircraft)
                 {
                     errors.Add(String.Format("Maximum number of aircraft exceeded ({0} > {1})", numAircraft, gi.MaxAircraft));
@@ -4753,13 +4759,13 @@ namespace MobiusEditor.RedAlert
             }
             else
             {
-                Waypoint homeWaypoint = Map.Waypoints.Where(w => w.Flags.HasFlag(WaypointFlag.Home)).FirstOrDefault();
+                Waypoint homeWaypoint = Map.Waypoints.FirstOrDefault(w => w.Flags.HasFlag(WaypointFlag.Home));
                 if ((!homeWaypoint.Cell.HasValue || !Map.Metrics.GetLocation(homeWaypoint.Cell.Value, out Point p) || !Map.Bounds.Contains(p)))
                 {
                     errors.Add("Single-player maps need the Home waypoint to be placed, inside the map bounds.");
                 }
             }
-            IEnumerable<string> triggerErr = CheckTriggers(this.Map.Triggers, true, true, out bool fatal, false, out bool _);
+            IEnumerable<string> triggerErr = CheckTriggers(Map.Triggers, true, true, out bool fatal, false, out bool _);
             if (fatal)
             {
                 errors.AddRange(triggerErr);
@@ -4776,7 +4782,7 @@ namespace MobiusEditor.RedAlert
         {
             List<string> errors = new List<string>();
             // Check if map has name
-            if (this.GameInfo.MapNameIsEmpty(this.Map.BasicSection.Name))
+            if (GameInfo.MapNameIsEmpty(Map.BasicSection.Name))
             {
                 errors.Add("Map name is empty. If you continue, the filename will be filled in as map name.\n");
             }
@@ -4812,7 +4818,7 @@ namespace MobiusEditor.RedAlert
             if (checkUnitTypes != null && checkUnitTypes.Length > 0)
             {
                 // Resolve potential clones to their local equivalents.
-                UnitType[] testUnitTypes = this.Map.UnitTypes.Where(ut => checkUnitTypes.Any(ct => ct.ID == ut.ID)).ToArray();
+                UnitType[] testUnitTypes = Map.UnitTypes.Where(ut => checkUnitTypes.Any(ct => ct.ID == ut.ID)).ToArray();
                 Dictionary<int, UnitType> testUnitsById = testUnitTypes.ToDictionary(ct => ct.ID);
                 // Find on map
                 List<UnitType> mapUsedUnits = Map.Technos.OfType<Unit>().Where(u => testUnitTypes.Contains(u.Occupier.Type)).Select(lb => lb.Occupier.Type).ToList();
@@ -4836,7 +4842,7 @@ namespace MobiusEditor.RedAlert
             if (checkInfantryTypes != null && checkInfantryTypes.Length > 0)
             {
                 // Resolve potential clones to their local equivalents.
-                InfantryType[] testInfantryTypes = this.Map.InfantryTypes.Where(it => checkInfantryTypes.Any(ct => ct.ID == it.ID)).ToArray();
+                InfantryType[] testInfantryTypes = Map.InfantryTypes.Where(it => checkInfantryTypes.Any(ct => ct.ID == it.ID)).ToArray();
                 Dictionary<int, InfantryType> testInfantryById = testInfantryTypes.ToDictionary(ct => ct.ID);
                 // Find on map
                 List<InfantryType> mapUsedInfantry = Map.Technos.OfType<InfantryGroup>().SelectMany(ig => ig.Occupier.Infantry).Where(i => i != null && testInfantryTypes.Contains(i.Type)).Select(i => i.Type).ToList();
@@ -4861,7 +4867,7 @@ namespace MobiusEditor.RedAlert
             if (checkBuildingTypes != null && checkBuildingTypes.Length > 0)
             {
                 // Resolve potential clones to their local equivalents.
-                BuildingType[] testBuildingTypes = this.Map.BuildingTypes.Where(bt => checkBuildingTypes.Any(ct => ct.ID == bt.ID)).ToArray();
+                BuildingType[] testBuildingTypes = Map.BuildingTypes.Where(bt => checkBuildingTypes.Any(ct => ct.ID == bt.ID)).ToArray();
                 Dictionary<int, BuildingType> testBuildingsById = testBuildingTypes.ToDictionary(ct => ct.ID);
                 // Find on map
                 List<BuildingType> mapUsedBuildings = Map.Buildings.OfType<Building>().Where(x => testBuildingTypes.Contains(x.Occupier.Type)).Select(lb => lb.Occupier.Type).ToList();
@@ -5010,12 +5016,12 @@ namespace MobiusEditor.RedAlert
         {
             ExplorerComparer cmp = new ExplorerComparer();
             List<string> info = new List<string>();
-            int numAircraft = Globals.DisableAirUnits ? 0 : Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsAircraft).Count();
-            int numBuildings = Map.Buildings.OfType<Building>().Where(x => x.Occupier.IsPrebuilt).Count();
+            int numAircraft = Globals.DisableAirUnits ? 0 : Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsAircraft);
+            int numBuildings = Map.Buildings.OfType<Building>().Count(x => x.Occupier.IsPrebuilt);
             int numInfantry = Map.Technos.OfType<InfantryGroup>().Sum(item => item.Occupier.Infantry.Count(i => i != null));
             int numTerrain = Map.Technos.OfType<Terrain>().Count();
-            int numUnits = Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsGroundUnit).Count();
-            int numVessels = Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsVessel).Count();
+            int numUnits = Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsGroundUnit);
+            int numVessels = Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsVessel);
             info.Add("Objects overview:");
 
             const string maximums = "Number of {0}: {1}. Maximum: {2}.";
@@ -5275,7 +5281,7 @@ namespace MobiusEditor.RedAlert
             {
                 Map.BasicSection.BasePlayer = HouseTypes.GetClassicOpposingPlayer(Map.BasicSection.Player);
             }
-            HouseType rebuildHouse = Map.HouseTypes.Where(h => h.Name == Map.BasicSection.BasePlayer).FirstOrDefault();
+            HouseType rebuildHouse = Map.HouseTypes.FirstOrDefault(h => h.Name == Map.BasicSection.BasePlayer);
             housesWithProd.Add(rebuildHouse.Name);
             return housesWithProd;
         }
@@ -5305,8 +5311,8 @@ namespace MobiusEditor.RedAlert
         public IEnumerable<string> CheckTriggers(IEnumerable<Trigger> triggers, bool prefixNames, bool fatalOnly, out bool fatal, bool fix, out bool wasFixed)
         {
             Dictionary<long, int> fixedGlobals = new Dictionary<long, int>();
-            string setHouse = this.Map.BasicSection.Player;
-            HouseType house = String.IsNullOrEmpty(setHouse) ? null : Map.HouseTypes.Where(h => h.Equals(setHouse)).FirstOrDefault();
+            string setHouse = Map.BasicSection.Player;
+            HouseType house = String.IsNullOrEmpty(setHouse) ? null : Map.HouseTypes.FirstOrDefault(h => h.Equals(setHouse));
             return CheckTriggers(triggers, prefixNames, fatalOnly, out fatal, fix, out wasFixed, null, out _, ref fixedGlobals, house);
         }
 
@@ -5428,7 +5434,7 @@ namespace MobiusEditor.RedAlert
         private void CheckTriggerHouse(string prefix, Trigger trigger, List<string> errors, ref bool fatal, bool fatalOnly,
             bool fix, ref bool wasFixed, HouseType defaultHouse)
         {
-            int house = !String.IsNullOrEmpty(trigger.House) ? (Map.HouseTypes.Where(h => h.Equals(trigger.House)).FirstOrDefault()?.ID ?? -1) : -1;
+            int house = !String.IsNullOrEmpty(trigger.House) ? (Map.HouseTypes.FirstOrDefault(h => h.Equals(trigger.House))?.ID ?? -1) : -1;
             string fixHouse = defaultHouse?.Name ?? House.None;
             if (house != -1)
             {
@@ -6005,13 +6011,13 @@ namespace MobiusEditor.RedAlert
         {
             switch (landType)
             {
-                case LandType.Clear: return this.LandClear;
-                case LandType.Beach: return this.LandBeach;
-                case LandType.Road: return this.LandRoad;
-                case LandType.Rough: return this.LandRough;
-                case LandType.Rock: return this.LandRock;
-                case LandType.River: return this.LandRiver;
-                case LandType.Water: return this.LandWater;
+                case LandType.Clear: return LandClear;
+                case LandType.Beach: return LandBeach;
+                case LandType.Road: return LandRoad;
+                case LandType.Rough: return LandRough;
+                case LandType.Rock: return LandRock;
+                case LandType.River: return LandRiver;
+                case LandType.Water: return LandWater;
             }
             return null;
         }
@@ -6092,7 +6098,7 @@ namespace MobiusEditor.RedAlert
                 // Updating BasePlayer will trigger PropertyChanged and re-call this function, so no need to continue here.
                 return;
             }
-            HouseType basePlayer = Map.HouseTypesIncludingSpecials.Where(h => h.Equals(Map.BasicSection.BasePlayer)).FirstOrDefault() ?? Map.HouseTypes.First();
+            HouseType basePlayer = Map.HouseTypesIncludingSpecials.FirstOrDefault(h => h.Equals(Map.BasicSection.BasePlayer)) ?? Map.HouseTypes.First();
             foreach (var (_, building) in Map.Buildings.OfType<Building>())
             {
                 if (!building.IsPrebuilt)

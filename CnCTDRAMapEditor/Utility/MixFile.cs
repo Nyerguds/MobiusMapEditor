@@ -765,7 +765,7 @@ namespace MobiusEditor.Utility
         public string DisplayName => (Name ?? IdString) + (Duplicate == 0 ? String.Empty : " (" + Duplicate.ToString() + ")");
         public string SortName => Name ?? ("zzzzzzzzzzzz " + IdString);
         public string IdString => '[' + IdStringBare + ']';
-        public string IdStringBare => Id.ToString("X4");
+        public string IdStringBare => Id.ToString("X8");
 
         public MixEntry()
         { }

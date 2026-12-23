@@ -159,11 +159,11 @@ namespace MobiusEditor.Model
             switch (width)
             {
                 case 2:
-                    return SmudgeTypes.Where(t => t.Flags == SmudgeTypeFlag.Bib3).FirstOrDefault();
+                    return SmudgeTypes.FirstOrDefault(t => t.Flags == SmudgeTypeFlag.Bib3);
                 case 3:
-                    return SmudgeTypes.Where(t => t.Flags == SmudgeTypeFlag.Bib2).FirstOrDefault();
+                    return SmudgeTypes.FirstOrDefault(t => t.Flags == SmudgeTypeFlag.Bib2);
                 case 4:
-                    return SmudgeTypes.Where(t => t.Flags == SmudgeTypeFlag.Bib1).FirstOrDefault();
+                    return SmudgeTypes.FirstOrDefault(t => t.Flags == SmudgeTypeFlag.Bib1);
                 default:
                     return null;
             }

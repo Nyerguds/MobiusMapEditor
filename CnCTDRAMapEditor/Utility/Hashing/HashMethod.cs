@@ -67,12 +67,12 @@ namespace MobiusEditor.Utility.Hashing
 
         public string GetNameIdHexString(string name)
         {
-            return this.GetNameId(name).ToString("X4").PadLeft(8, '0');
+            return this.GetNameId(name).ToString("X8");
         }
 
         public string GetNameIdHexString(string name, bool assumeCorrectCase)
         {
-            return (assumeCorrectCase ? this.GetNameIdCorrectCase(name) : GetNameId(name)).ToString("X4").PadLeft(8, '0');
+            return (assumeCorrectCase ? this.GetNameIdCorrectCase(name) : GetNameId(name)).ToString("X8");
         }
 
         public override string ToString()

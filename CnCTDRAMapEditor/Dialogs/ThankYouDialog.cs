@@ -32,22 +32,22 @@ namespace MobiusEditor.Dialogs
         {
             InitializeComponent();
             // Compensate for scrollbar so text is still centered.
-            this.txtEditorInfo.Width -= SystemInformation.VerticalScrollBarWidth;
-            this.txtEditorInfo.Left += SystemInformation.VerticalScrollBarWidth;
+            txtEditorInfo.Width -= SystemInformation.VerticalScrollBarWidth;
+            txtEditorInfo.Left += SystemInformation.VerticalScrollBarWidth;
             // Init randomizer on current clock ticks.
-            this.random = new Random((int)(DateTime.Now.Ticks & 0xFFFFFFF));
-            this.Text = "About " + Program.ProgramVersionTitle;
-            this.txtEditorInfo.Text = Program.ProgramInfo.Replace("\n", Environment.NewLine);
+            random = new Random((int)(DateTime.Now.Ticks & 0xFFFFFFF));
+            Text = "About " + Program.ProgramVersionTitle;
+            txtEditorInfo.Text = Program.ProgramInfo.Replace("\n", Environment.NewLine);
             // Is re-centered for its new contents in the "shown" event.
-            this.lblLink.Text = GeneralUtils.DoubleAmpersands(Program.GithubUrl);
+            lblLink.Text = Program.GithubUrl.DoubleAmpersands();
         }
 
         private void lblImage_Click(object sender, EventArgs e)
         {
-            this.PlaySound(this.clicks);
-            if (this.clicks < maxclicks)
+            PlaySound(clicks);
+            if (clicks < maxclicks)
             {
-                this.clicks++;
+                clicks++;
             }
         }
 
@@ -97,7 +97,7 @@ namespace MobiusEditor.Dialogs
                 return GetClip(maxclicks - clicks - 1);
             }
             // After reaching maxclicks: take random sound.
-            int randomNr = this.random.Next(maxclicks);
+            int randomNr = random.Next(maxclicks);
             return GetClip(randomNr);
         }
 
@@ -120,22 +120,22 @@ namespace MobiusEditor.Dialogs
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (this.components != null))
+            if (disposing && (components != null))
             {
-                this.components.Dispose();
-                this.StopSound();
+                components.Dispose();
+                StopSound();
             }
             base.Dispose(disposing);
         }
 
         private void ThankYou_FormClosing(object sender, FormClosingEventArgs e)
         {
-            this.StopSound();
+            StopSound();
         }
 
         private void ThankYouDialog_Shown(object sender, EventArgs e)
         {
-            this.lblLink.Left = (this.ClientSize.Width - this.lblLink.Width) / 2;
+            lblLink.Left = (ClientSize.Width - lblLink.Width) / 2;
         }
 
         private void lblLink_Click(object sender, EventArgs e)

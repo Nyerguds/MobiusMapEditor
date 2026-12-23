@@ -638,7 +638,7 @@ namespace MobiusEditor.Dialogs
                 e.CancelEdit = true;
                 MessageBox.Show(this, String.Format("Team Type name '{0}' contains illegal characters. This format only supports simple ASCII, and cannot contain '=', '[' or ']'.", curName.ToUpperInvariant()), "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            else if (teamTypes.Where(t => (t != SelectedTeamType) && t.Name.Equals(curName, StringComparison.OrdinalIgnoreCase)).Any())
+            else if (teamTypes.Any(t => (t != SelectedTeamType) && t.Name.Equals(curName, StringComparison.OrdinalIgnoreCase)))
             {
                 e.CancelEdit = true;
                 MessageBox.Show(this, String.Format("Team Type with name '{0}' already exists.", curName.ToUpperInvariant()), "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);

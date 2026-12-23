@@ -66,12 +66,12 @@ namespace MobiusEditor.Utility
         public TilesetManagerClassic(IArchiveManager archiveManager)
         {
             this.archiveManager = archiveManager;
-            this.Reset(GameType.None, null);
+            Reset(GameType.None, null);
         }
 
         public void Reset(GameType gameType, TheaterType theater)
         {
-            foreach (Dictionary<int, ShapeFrameData> tiles in this.tileData.Values)
+            foreach (Dictionary<int, ShapeFrameData> tiles in tileData.Values)
             {
                 foreach (ShapeFrameData shapeFrame in tiles.Values)
                 {
@@ -85,12 +85,12 @@ namespace MobiusEditor.Utility
             }
             tileData.Clear();
             this.theater = null;
-            if (gameType != GameType.None && theater != null && (this.archiveManager.CurrentGameType != gameType || this.archiveManager.CurrentTheater != theater))
+            if (gameType != GameType.None && theater != null && (archiveManager.CurrentGameType != gameType || archiveManager.CurrentTheater != theater))
             {
                 throw new InvalidOperationException("The archive manager is not reset to the given game; cannot load the correct files.");
             }
             this.theater = theater;
-            Color[] pal = TeamRemapManager.GetPaletteForTheater(this.archiveManager, theater);
+            Color[] pal = TeamRemapManager.GetPaletteForTheater(archiveManager, theater);
             int palLength = 0x100;
             currentlyLoadedPaletteOrig = new Color[0x100];
             currentlyLoadedPaletteBare = new Color[0x100];
@@ -103,8 +103,8 @@ namespace MobiusEditor.Utility
             }
             Color shadowCol = theater == null || theater.ClassicShadow == 0 ? Color.Black : pal[((theater.ClassicShadow & 0x0F)-1) | 0xF0];
             currentlyLoadedTransparent = Color.FromArgb(0x80, shadowCol);
-            ApplySpecialColors(this.currentlyLoadedPaletteBare, true, false);
-            ApplySpecialColors(this.currentlyLoadedPalette, true, true);
+            ApplySpecialColors(currentlyLoadedPaletteBare, true, false);
+            ApplySpecialColors(currentlyLoadedPalette, true, true);
         }
 
         protected void ApplySpecialColors(Color[] colors, bool adjustTrans, bool adjustShadow)
@@ -146,7 +146,7 @@ namespace MobiusEditor.Utility
                 actualColor = Color.Transparent;
                 return 0;
             }
-            Color[] palette = includeShadowFilterColor ? this.currentlyLoadedPaletteBare : this.currentlyLoadedPalette;
+            Color[] palette = includeShadowFilterColor ? currentlyLoadedPaletteBare : currentlyLoadedPalette;
             int index = ImageUtils.GetClosestPaletteIndexMatch(color, palette, 0.Yield());
             actualColor = palette[index];
             return index;
@@ -166,9 +166,7 @@ namespace MobiusEditor.Utility
         {
             tile = null;
             string teamColorName = teamColor == null ? String.Empty : (teamColor.Name ?? String.Empty);
-            Dictionary<int, ShapeFrameData> shapeFile;
-            ShapeFrameData shapeFrame;
-            bool cached = tileData.TryGetValue(name, out shapeFile);
+            bool cached = tileData.TryGetValue(name, out Dictionary<int, ShapeFrameData> shapeFile);
             // Deliberately fetch clean version
             if (cached && clearCachedVersion)
             {
@@ -187,7 +185,7 @@ namespace MobiusEditor.Utility
                 cached = false;
             }
             if (cached
-                && shapeFile.TryGetValue(shape, out shapeFrame)
+                && shapeFile.TryGetValue(shape, out ShapeFrameData shapeFrame)
                 && shapeFrame.TeamColorTiles.TryGetValue(teamColorName, out tile))
             {
                 return !shapeFrame.IsDummy;
@@ -195,7 +193,7 @@ namespace MobiusEditor.Utility
             if (shapeFile == null)
             {
                 // If there's a remap graphics source, prefer that.
-                shapeFile = this.GetShapeFile(remapGraphicsSource ?? name);
+                shapeFile = GetShapeFile(remapGraphicsSource ?? name);
                 if (shapeFile == null)
                 {
                     if (!generateFallback)
@@ -222,7 +220,7 @@ namespace MobiusEditor.Utility
                 }
             }
             // Remaps the tile, and takes care of caching it and possibly generating dummies.
-            tile = this.RemapShapeFile(shapeFile, shape, teamColor, teamColorName, generateFallback, withShadow, customPalette, out shapeFrame);
+            tile = RemapShapeFile(shapeFile, shape, teamColor, teamColorName, generateFallback, withShadow, customPalette, out shapeFrame);
             // shapeFrame is ALWAYS filled in if tile isn't null;
             return tile != null && !shapeFrame.IsDummy;
         }
@@ -259,11 +257,11 @@ namespace MobiusEditor.Utility
 
         public int GetTileDataLength(string name)
         {
-            if (name == null || this.theater == null)
+            if (name == null || theater == null)
             {
                 return -1;
             }
-            if (!this.tileData.TryGetValue(name, out Dictionary<int, ShapeFrameData> shapes))
+            if (!tileData.TryGetValue(name, out Dictionary<int, ShapeFrameData> shapes))
             {
                 // If it's not cached yet, fetch without caching. This avoids issues with the special remap system.
                 // These ShapeFrameData objects don't need to be disposed since they can't contain Bitmap objects yet.
@@ -273,7 +271,7 @@ namespace MobiusEditor.Utility
                     return -1;
                 }
             }
-            if (shapes.Where(kv => !kv.Value.IsDummy).Count() == 0)
+            if (shapes.Count(kv => !kv.Value.IsDummy) == 0)
             {
                 return -1;
             }
@@ -478,10 +476,12 @@ namespace MobiusEditor.Utility
                 {
                     continue;
                 }
-                ShapeFrameData frData = new ShapeFrameData();
-                frData.FrameData = frameData;
-                frData.Width = width;
-                frData.Height = height;
+                ShapeFrameData frData = new ShapeFrameData
+                {
+                    FrameData = frameData,
+                    Width = width,
+                    Height = height
+                };
                 // Don't add any remapping yet; it'll be done automatically afterwards anyway. Since the data
                 // is saved as bytes, it's perfectly possible that no non-remapped version is cached as image.
                 shapeFile.Add(i, frData);
@@ -644,7 +644,7 @@ namespace MobiusEditor.Utility
             {
                 if (disposing)
                 {
-                    this.Reset(GameType.None, null);
+                    Reset(GameType.None, null);
                 }
                 disposedValue = true;
             }

@@ -46,8 +46,8 @@ namespace MobiusEditor.Tools
             {
                 if (value is Infantry inf)
                 {
-                    InfantryType it = infantryTypeListBox.Types.Where(i => i is InfantryType inft && inft.ID == inf.Type.ID
-                        && String.Equals(inft.Name, inf.Type.Name, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() as InfantryType;
+                    InfantryType it = infantryTypeListBox.Types.FirstOrDefault(i => i is InfantryType inft && inft.ID == inf.Type.ID
+                        && String.Equals(inft.Name, inf.Type.Name, StringComparison.OrdinalIgnoreCase)) as InfantryType;
                     if (it != null)
                     {
                         SelectedInfantryType = it;
@@ -116,7 +116,7 @@ namespace MobiusEditor.Tools
                 Type = infType,
                 House = map.Houses.First().Type,
                 Strength = 256,
-                Direction = map.UnitDirectionTypes.Where(d => d.Equals(FacingType.South)).First(),
+                Direction = map.UnitDirectionTypes.First(d => d.Equals(FacingType.South)),
                 Mission = map.GetDefaultMission(infType)
             };
             this.infantryTypeListBox = infantryTypeListBox;

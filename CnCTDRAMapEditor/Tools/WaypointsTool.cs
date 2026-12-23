@@ -417,16 +417,16 @@ namespace MobiusEditor.Tools
                 switch (e.KeyCode)
                 {
                     case Keys.F:
-                        newVal = Enumerable.Range(0, map.Waypoints.Length).Cast<int?>().Where(i => (map.Waypoints[i.Value].Flags & WaypointFlag.Flare) == WaypointFlag.Flare).FirstOrDefault();
+                        newVal = Enumerable.Range(0, map.Waypoints.Length).Cast<int?>().FirstOrDefault(i => (map.Waypoints[i.Value].Flags & WaypointFlag.Flare) == WaypointFlag.Flare);
                         break;
                     case Keys.H:
-                        newVal = Enumerable.Range(0, map.Waypoints.Length).Cast<int?>().Where(i => (map.Waypoints[i.Value].Flags & WaypointFlag.Home) == WaypointFlag.Home).FirstOrDefault();
+                        newVal = Enumerable.Range(0, map.Waypoints.Length).Cast<int?>().FirstOrDefault(i => (map.Waypoints[i.Value].Flags & WaypointFlag.Home) == WaypointFlag.Home);
                         break;
                     case Keys.R:
-                        newVal = Enumerable.Range(0, map.Waypoints.Length).Cast<int?>().Where(i => (map.Waypoints[i.Value].Flags & WaypointFlag.Reinforce) == WaypointFlag.Reinforce).FirstOrDefault();
+                        newVal = Enumerable.Range(0, map.Waypoints.Length).Cast<int?>().FirstOrDefault(i => (map.Waypoints[i.Value].Flags & WaypointFlag.Reinforce) == WaypointFlag.Reinforce);
                         break;
                     case Keys.S:
-                        newVal = Enumerable.Range(0, map.Waypoints.Length).Cast<int?>().Where(i => (map.Waypoints[i.Value].Flags & WaypointFlag.Special) == WaypointFlag.Special).FirstOrDefault();
+                        newVal = Enumerable.Range(0, map.Waypoints.Length).Cast<int?>().FirstOrDefault(i => (map.Waypoints[i.Value].Flags & WaypointFlag.Special) == WaypointFlag.Special);
                         break;
                     case Keys.M:
                         ModeSwitchButton_Click(null, EventArgs.Empty);

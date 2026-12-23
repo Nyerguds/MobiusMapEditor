@@ -823,16 +823,16 @@ namespace MobiusEditor.Utility
             int actualOutlineY = (int)Math.Max(1, outline * tileSize.Height);
             Rectangle imageBounds = new Rectangle(Point.Empty, image.Size);
 
-            bool isOpaque(byte[] mapdata, int yVal, int xVal, bool checkBlack)
+            bool isOpaque(byte[] mapdata, int yVal, int xVal, bool blackIsTransparent)
             {
                 int address = yVal * stride + xVal * 4;
                 // Check alpha
                 byte alpha = mapdata[address + 3];
-                if (mapdata[address + 3] <= alphaThreshold)
+                if (alpha <= alphaThreshold)
                 {
                     return false;
                 }
-                if (alpha == 255 || !checkBlack)
+                if (alpha == 255 || !blackIsTransparent)
                 {
                     return true;
                 }
@@ -851,7 +851,7 @@ namespace MobiusEditor.Utility
             };
 
             //Func<byte[], int, int, bool> isOpaque_ = (mapdata, yVal, xVal) => mapdata[yVal * stride + xVal * 4 + 3] >= alphaThreshold;
-            List<List<Point>> blobs = BlobDetection.FindBlobs(imgData, image.Width, image.Height, (d, y, x) => isOpaque(d, y, x, !includeBlack), true, false);
+            List<List<Point>> blobs = BlobDetection.FindBlobs(imgData, image.Width, image.Height, (d, y, x) => isOpaque(d, y, x, includeBlack), true, false);
             HashSet<Point> allblobs = new HashSet<Point>();
             foreach (List<Point> blob in blobs)
             {

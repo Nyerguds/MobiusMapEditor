@@ -100,7 +100,7 @@ namespace MobiusEditor.Utility
         public ITeamColor this[string key] => GetItem(key);
         public Color GetBaseColor(string key)
         {
-            if (this.currentlyLoadedPalette == null)
+            if (currentlyLoadedPalette == null)
             {
                 // Standard yellow. Identical in TD and RA, so give this as hardcoded default.
                 return Color.FromArgb(246, 214, 121);
@@ -108,24 +108,24 @@ namespace MobiusEditor.Utility
             TeamRemap tc = GetItem(key);
             if (tc == null)
             {
-                return this.currentlyLoadedPalette[this.currentRemapBaseIndex];
+                return currentlyLoadedPalette[currentRemapBaseIndex];
             }
-            byte[] b = new byte[1] { this.currentRemapBaseIndex };
+            byte[] b = new byte[1] { currentRemapBaseIndex };
             tc.ApplyToImage(b, 1, 1, 1, 1, null);
-            return this.currentlyLoadedPalette[b[0]];
+            return currentlyLoadedPalette[b[0]];
         }
 
-        public Color BaseColorSource => this.GetBaseColor(null);
+        public Color BaseColorSource => GetBaseColor(null);
 
         public void Load(string path)
         {
             currentRemaps.Clear();
-            if (this.currentlyLoadedGameType != GameType.RedAlert)
+            if (currentlyLoadedGameType != GameType.RedAlert)
             {
                 currentRemaps.MergeWith(RemapsTd);
                 return;
             }
-            byte[] cpsFileBytes = this.mixfileManager.ReadFile(path);
+            byte[] cpsFileBytes = mixfileManager.ReadFile(path);
             if (cpsFileBytes == null)
             {
                 // Not found; ignore and do nothing. Don't reset the current remaps unless a valid cps file is actually
@@ -139,8 +139,8 @@ namespace MobiusEditor.Utility
                 return;
             }
             // CPS file found and decoded successfully; re-initialise RA remap data.
-            this.remapsRa.Clear();
-            int height = Math.Min(200, this.remapsColorsRa.Length);
+            remapsRa.Clear();
+            int height = Math.Min(200, remapsColorsRa.Length);
             Dictionary<string, TeamRemap> raRemapColors = new Dictionary<string, TeamRemap>();
             byte[] remapSource = new byte[16];
             Array.Copy(cpsData, 0, remapSource, 0, 16);
@@ -167,35 +167,35 @@ namespace MobiusEditor.Utility
                     {
                         string actualName = usedRemaps[i];
                         TeamRemap actualCol = new TeamRemap(usedRemaps[i], remapColor);
-                        this.remapsRa.Add(actualName, actualCol);
+                        remapsRa.Add(actualName, actualCol);
                     }
                 }
             }
-            currentRemaps.MergeWith(this.remapsRa);
+            currentRemaps.MergeWith(remapsRa);
         }
 
         public TeamRemapManager(IArchiveManager fileManager)
         {
-            this.mixfileManager = fileManager;
-            this.Reset(GameType.None, null);
+            mixfileManager = fileManager;
+            Reset(GameType.None, null);
         }
 
         public void Reset(GameType gameType, TheaterType theater)
         {
-            this.currentlyLoadedGameType = gameType;
-            this.currentRemaps.Clear();
-            this.currentlyLoadedPalette = GetPaletteForTheater(this.mixfileManager, theater);
-            this.currentRemapBaseIndex = 0;
-            switch (this.currentlyLoadedGameType)
+            currentlyLoadedGameType = gameType;
+            currentRemaps.Clear();
+            currentlyLoadedPalette = GetPaletteForTheater(mixfileManager, theater);
+            currentRemapBaseIndex = 0;
+            switch (currentlyLoadedGameType)
             {
                 case GameType.TiberianDawn:
                 case GameType.SoleSurvivor:
-                    this.currentRemapBaseIndex = RemapTdGood.UnitRadarColor;
-                    this.currentRemaps.MergeWith(RemapsTd);
+                    currentRemapBaseIndex = RemapTdGood.UnitRadarColor;
+                    currentRemaps.MergeWith(RemapsTd);
                     break;
                 case GameType.RedAlert:
-                    this.currentRemapBaseIndex = (byte)(80 + RA_BASE_INDEX);
-                    this.currentRemaps.MergeWith(remapsRa);
+                    currentRemapBaseIndex = (byte)(80 + RA_BASE_INDEX);
+                    currentRemaps.MergeWith(remapsRa);
                     break;
             }
         }

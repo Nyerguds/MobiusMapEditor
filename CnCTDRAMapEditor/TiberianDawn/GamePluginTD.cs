@@ -577,7 +577,7 @@ namespace MobiusEditor.TiberianDawn
             BasicSection basicSection = new BasicSection();
             basicSection.SetDefault();
             IEnumerable<HouseType> houseTypes = HouseTypes.GetTypes();
-            basicSection.Player = houseTypes.Where(h => !h.IsSpecial).First().Name;
+            basicSection.Player = houseTypes.First(h => !h.IsSpecial).Name;
             basicSection.BasePlayer = HouseTypes.None.Name;
             string[] cellEventTypes = new[]
             {
@@ -651,7 +651,7 @@ namespace MobiusEditor.TiberianDawn
             {
                 isLoading = true;
                 LoadedFileType = FileType.INI;
-                Map.Theater = Map.TheaterTypes.Where(t => t.Equals(theater)).FirstOrDefault() ?? Map.TheaterTypes.FirstOrDefault() ?? TheaterTypes.Desert;
+                Map.Theater = Map.TheaterTypes.FirstOrDefault(t => t.Equals(theater)) ?? Map.TheaterTypes.FirstOrDefault() ?? TheaterTypes.Desert;
                 Map.TopLeft = new Point(1, 1);
                 Map.Size = Map.Metrics.Size - new Size(2, 2);
                 Map.BasicSection.Name = Constants.EmptyMapName;
@@ -1145,7 +1145,7 @@ namespace MobiusEditor.TiberianDawn
                 basic.Lose = AddVideoRemarks(basic.Lose);
             }
             string plName = Map.BasicSection.Player;
-            HouseType player = Map.HouseTypes.Where(t => t.Equals(plName)).FirstOrDefault() ?? Map.HouseTypes.First();
+            HouseType player = Map.HouseTypes.FirstOrDefault(t => t.Equals(plName)) ?? Map.HouseTypes.First();
             plName = player.Name;
             Map.BasicSection.Player = plName;
             return player;
@@ -1267,7 +1267,7 @@ namespace MobiusEditor.TiberianDawn
                     TeamType teamType = new TeamType { Name = kvp.Key };
                     string[] tokens = kvp.Value.Split(',');
                     string houseStr = tokens[(int)TeamTypeOptions.House];
-                    teamType.House = Map.HouseTypes.Where(t => t.Equals(houseStr)).FirstOrDefault();
+                    teamType.House = Map.HouseTypes.FirstOrDefault(t => t.Equals(houseStr));
                     if (teamType.House == null)
                     {
                         HouseType defHouse = Map.HouseTypes.First();
@@ -1305,8 +1305,7 @@ namespace MobiusEditor.TiberianDawn
                             modified = true;
                             continue;
                         }
-                        ITechnoType type = fullTechnoTypes.Where(t => t.Name.Equals(classTokens[0], StringComparison.InvariantCultureIgnoreCase))
-                            .FirstOrDefault();
+                        ITechnoType type = fullTechnoTypes.FirstOrDefault(t => t.Name.Equals(classTokens[0], StringComparison.InvariantCultureIgnoreCase));
 
                         if (!Byte.TryParse(classTokens[1], out byte count))
                         {
@@ -1606,7 +1605,7 @@ namespace MobiusEditor.TiberianDawn
                 }
                 // Craters other than cr1 don't work right in the game. Replace them by stage-0 cr1.
                 bool badCrater = Globals.ConvertCraters && SmudgeTypes.BadCraters.IsMatch(tokens[0]);
-                SmudgeType smudgeType = badCrater ? SmudgeTypes.Crater1 : Map.SmudgeTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault();
+                SmudgeType smudgeType = badCrater ? SmudgeTypes.Crater1 : Map.SmudgeTypes.FirstOrDefault(t => t.Equals(tokens[0]));
                 if (smudgeType == null)
                 {
                     errors.Add(String.Format(IniParseConstants.ParseTypeUnknownCell,
@@ -1689,7 +1688,7 @@ namespace MobiusEditor.TiberianDawn
                     warnings.Add(String.Format(IniParseConstants.ParseTokensHighNr,
                         curType, kvp.Key, kvp.Value, tokens.Length, 8));
                 }
-                InfantryType infantryType = Map.InfantryTypes.Where(t => t.Equals(tokens[1])).FirstOrDefault();
+                InfantryType infantryType = Map.InfantryTypes.FirstOrDefault(t => t.Equals(tokens[1]));
                 if (infantryType == null)
                 {
                     errors.Add(String.Format(IniParseConstants.ParseTypeUnknown,
@@ -1822,10 +1821,10 @@ namespace MobiusEditor.TiberianDawn
                 Infantry inf = new Infantry(infantryGroup)
                 {
                     Type = infantryType,
-                    House = Map.HouseTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault(),
+                    House = Map.HouseTypes.FirstOrDefault(t => t.Equals(tokens[0])),
                     Strength = strength,
                     Direction = dirType,
-                    Mission = Map.MissionTypes.Where(t => t.Equals(tokens[5])).FirstOrDefault(),
+                    Mission = Map.MissionTypes.FirstOrDefault(t => t.Equals(tokens[5])),
                     Trigger = tokens[7]
                 };
                 infantryGroup.Infantry[stoppingPos] = inf;
@@ -1839,7 +1838,7 @@ namespace MobiusEditor.TiberianDawn
                 }
                 if (inf.Mission == null)
                 {
-                    string badOrder = Map.MissionTypesBad.Where(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    string badOrder = Map.MissionTypesBad.FirstOrDefault(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase));
                     string deforders = Map.GetDefaultMission(infantryType);
                     string message = badOrder != null ? IniParseConstants.ParseOrdersUnsupported : IniParseConstants.ParseOrdersUnknown;
                     errors.Add(String.Format(message, curType, kvp.Key, name, cellpos, badOrder ?? tokens[5], deforders));
@@ -1884,7 +1883,7 @@ namespace MobiusEditor.TiberianDawn
                     warnings.Add(String.Format(IniParseConstants.ParseTokensHighNr,
                         curType, kvp.Key, kvp.Value, tokens.Length, 7));
                 }
-                UnitType unitType = units.Where(t => t.Equals(tokens[1])).FirstOrDefault();
+                UnitType unitType = units.FirstOrDefault(t => t.Equals(tokens[1]));
                 if (unitType == null)
                 {
                     errors.Add(String.Format(IniParseConstants.ParseTypeUnknown,
@@ -1942,10 +1941,10 @@ namespace MobiusEditor.TiberianDawn
                 Unit newUnit = new Unit()
                 {
                     Type = unitType,
-                    House = Map.HouseTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault(),
+                    House = Map.HouseTypes.FirstOrDefault(t => t.Equals(tokens[0])),
                     Strength = strength,
                     Direction = dirType,
-                    Mission = Map.MissionTypes.Where(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault(),
+                    Mission = Map.MissionTypes.FirstOrDefault(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase)),
                 };
                 if (newUnit.House == null)
                 {
@@ -1957,7 +1956,7 @@ namespace MobiusEditor.TiberianDawn
                 }
                 if (newUnit.Mission == null)
                 {
-                    string badOrder = Map.MissionTypesBad.Where(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    string badOrder = Map.MissionTypesBad.FirstOrDefault(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase));
                     string deforders = Map.GetDefaultMission(unitType);
                     if (newUnit.Type.Equals(UnitTypes.MCV) && badOrder == MissionTypes.MISSION_RESCUE)
                     {
@@ -2067,7 +2066,7 @@ namespace MobiusEditor.TiberianDawn
                     warnings.Add(String.Format(IniParseConstants.ParseTokensHighNr,
                         curType, kvp.Key, kvp.Value, tokens.Length, 6));
                 }
-                UnitType aircraftType = aircraft.Where(t => t.Equals(tokens[1])).FirstOrDefault();
+                UnitType aircraftType = aircraft.FirstOrDefault(t => t.Equals(tokens[1]));
                 if (aircraftType == null)
                 {
                     errors.Add(String.Format(IniParseConstants.ParseTypeUnknown,
@@ -2125,10 +2124,10 @@ namespace MobiusEditor.TiberianDawn
                 Unit newAir = new Unit()
                 {
                     Type = aircraftType,
-                    House = Map.HouseTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault(),
+                    House = Map.HouseTypes.FirstOrDefault(t => t.Equals(tokens[0])),
                     Strength = strength,
                     Direction = dirType,
-                    Mission = Map.MissionTypes.Where(t => t.Equals(tokens[5])).FirstOrDefault()
+                    Mission = Map.MissionTypes.FirstOrDefault(t => t.Equals(tokens[5]))
                 };
                 if (newAir.House == null)
                 {
@@ -2140,7 +2139,7 @@ namespace MobiusEditor.TiberianDawn
                 }
                 if (newAir.Mission == null)
                 {
-                    string badOrder = Map.MissionTypesBad.Where(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase)).FirstOrDefault();
+                    string badOrder = Map.MissionTypesBad.FirstOrDefault(t => t.Equals(tokens[5], StringComparison.InvariantCultureIgnoreCase));
                     string deforders = Map.GetDefaultMission(aircraftType);
                     string message = badOrder != null ? IniParseConstants.ParseOrdersUnsupported : IniParseConstants.ParseOrdersUnknown;
                     warnings.Add(String.Format(message, curType, kvp.Key, name, cell, badOrder ?? tokens[5], deforders));
@@ -2219,7 +2218,7 @@ namespace MobiusEditor.TiberianDawn
                     warnings.Add(String.Format(IniParseConstants.ParseTokensHighNr,
                         curType, kvp.Key, kvp.Value, tokens.Length, 6));
                 }
-                BuildingType buildingType = Map.AllBuildingTypes.Where(t => t.Equals(tokens[1])).FirstOrDefault();
+                BuildingType buildingType = Map.AllBuildingTypes.FirstOrDefault(t => t.Equals(tokens[1]));
                 if (buildingType == null)
                 {
                     errors.Add(String.Format(IniParseConstants.ParseTypeUnknown,
@@ -2267,7 +2266,7 @@ namespace MobiusEditor.TiberianDawn
                 // Do this here, before House or Trigger, since those get ignored if it's a wall type.
                 if (buildingType.IsWall && !Globals.AllowWallBuildings)
                 {
-                    OverlayType wall = Map.OverlayTypes.Where(t => t.Equals(buildingType.Name)).FirstOrDefault();
+                    OverlayType wall = Map.OverlayTypes.FirstOrDefault(t => t.Equals(buildingType.Name));
                     if (wall != null)
                     {
                         errors.Add(String.Format(IniParseConstants.ParseHandleWallStruct,
@@ -2309,7 +2308,7 @@ namespace MobiusEditor.TiberianDawn
                 Building newBld = new Building()
                     {
                         Type = buildingType,
-                        House = Map.HouseTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault(),
+                        House = Map.HouseTypes.FirstOrDefault(t => t.Equals(tokens[0])),
                         Strength = strength,
                         Direction = dirType,
                     };
@@ -2371,7 +2370,7 @@ namespace MobiusEditor.TiberianDawn
                 string basePlayer = baseSection.TryGetValue("Player");
                 if (basePlayer != null)
                 {
-                    baseHouse = Map.HouseTypes.Where(t => t.Equals(basePlayer)).FirstOrDefault();
+                    baseHouse = Map.HouseTypes.FirstOrDefault(t => t.Equals(basePlayer));
                 }
                 Map.BasicSection.BasePlayer = baseHouse.Name;
             }
@@ -2438,7 +2437,7 @@ namespace MobiusEditor.TiberianDawn
                     warnings.Add(String.Format(IniParseConstants.ParseTokensHighNr,
                         curType, key, value, tokens.Length, 2));
                 }
-                BuildingType buildingType = Map.AllBuildingTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault();
+                BuildingType buildingType = Map.AllBuildingTypes.FirstOrDefault(t => t.Equals(tokens[0]));
                 bool foundCoord = Int32.TryParse(tokens[1], out int coord);
                 Point location = new Point((coord >> 8) & 0x7F, (coord >> 24) & 0x7F);
                 bool canPlace = Map.Metrics.GetCell(location, out int cell);
@@ -2510,13 +2509,13 @@ namespace MobiusEditor.TiberianDawn
                 HouseType nodeHouse = Map.HouseNone.Type;
                 if (!forSole && Globals.UpgradeTdBaseNodes && tokens.Length > 2)
                 {
-                    HouseType nodeHs = allHouses.Where(t => t.Equals(tokens[2])).FirstOrDefault();
+                    HouseType nodeHs = allHouses.FirstOrDefault(t => t.Equals(tokens[2]));
                     if (nodeHs != null)
                     {
                         nodeHouse = nodeHs;
                     }
                 }
-                if (Map.Buildings.OfType<Building>().Where(x => x.Location == location && x.Occupier.Type.ID == buildingType.ID).FirstOrDefault().Occupier is Building building)
+                if (Map.Buildings.OfType<Building>().FirstOrDefault(x => x.Location == location && x.Occupier.Type.ID == buildingType.ID).Occupier is Building building)
                 {
                     // Building found: set priority and continue.
                     if (building.BasePriority == -1)
@@ -2605,7 +2604,7 @@ namespace MobiusEditor.TiberianDawn
                     continue;
                 }
                 string[] tokens = kvp.Value.Split(',');
-                TerrainType terrainType = Map.TerrainTypes.Where(t => t.Equals(tokens[0])).FirstOrDefault();
+                TerrainType terrainType = Map.TerrainTypes.FirstOrDefault(t => t.Equals(tokens[0]));
                 if (terrainType == null)
                 {
                     errors.Add(String.Format(IniParseConstants.ParseTypeUnknownCell,
@@ -2716,7 +2715,7 @@ namespace MobiusEditor.TiberianDawn
                     modified = true;
                     continue;
                 }
-                OverlayType overlayType = Map.OverlayTypes.Where(t => t.Equals(kvp.Value)).FirstOrDefault();
+                OverlayType overlayType = Map.OverlayTypes.FirstOrDefault(t => t.Equals(kvp.Value));
                 if (overlayType == null)
                 {
                         errors.Add(String.Format(IniParseConstants.ParseTypeUnknown,
@@ -4299,11 +4298,11 @@ namespace MobiusEditor.TiberianDawn
                 && Map.Metrics.GetLocation(w.Cell.Value, out Point pt) && !Map.Bounds.Contains(pt));
             if (Globals.EnforceObjectMaximums)
             {
-                int numAircraft = Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsAircraft).Count();
-                int numBuildings = Map.Buildings.OfType<Building>().Where(x => x.Occupier.IsPrebuilt).Count();
+                int numAircraft = Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsAircraft);
+                int numBuildings = Map.Buildings.OfType<Building>().Count(x => x.Occupier.IsPrebuilt);
                 int numInfantry = Map.Technos.OfType<InfantryGroup>().Sum(item => item.Occupier.Infantry.Count(i => i != null));
                 int numTerrain = Map.Technos.OfType<Terrain>().Count();
-                int numUnits = Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsGroundUnit).Count();
+                int numUnits = Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsGroundUnit);
                 bool noSoleSkip = !forSole || !Globals.NoOwnedObjectsInSole;
                 if (!Globals.DisableAirUnits && numAircraft > gi.MaxAircraft && noSoleSkip)
                 {
@@ -4353,7 +4352,7 @@ namespace MobiusEditor.TiberianDawn
                 }
                 else
                 {
-                    Waypoint homeWaypoint = Map.Waypoints.Where(w => w.Flags.HasFlag(WaypointFlag.Home)).FirstOrDefault();
+                    Waypoint homeWaypoint = Map.Waypoints.FirstOrDefault(w => w.Flags.HasFlag(WaypointFlag.Home));
                     if ((!homeWaypoint.Cell.HasValue || !Map.Metrics.GetLocation(homeWaypoint.Cell.Value, out Point p) || !Map.Bounds.Contains(p)))
                     {
                         errors.Add("Single-player maps need the Home waypoint to be placed, inside the map bounds.");
@@ -4526,11 +4525,11 @@ namespace MobiusEditor.TiberianDawn
         {
             ExplorerComparer cmp = new ExplorerComparer();
             List<string> info = new List<string>();
-            int numAircraft = Globals.DisableAirUnits ? 0 : Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsAircraft).Count();
-            int numBuildings = Map.Buildings.OfType<Building>().Where(x => x.Occupier.IsPrebuilt).Count();
+            int numAircraft = Globals.DisableAirUnits ? 0 : Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsAircraft);
+            int numBuildings = Map.Buildings.OfType<Building>().Count(x => x.Occupier.IsPrebuilt);
             int numInfantry = Map.Technos.OfType<InfantryGroup>().Sum(item => item.Occupier.Infantry.Count(i => i != null));
             int numTerrain = Map.Technos.OfType<Terrain>().Count();
-            int numUnits = Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsGroundUnit).Count();
+            int numUnits = Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsGroundUnit);
             info.Add("Objects overview:");
             const string maximums = "Number of {0}: {1}. Maximum: {2}. Classic maximum: {3}.";
             if (!Globals.DisableAirUnits)
@@ -4594,7 +4593,7 @@ namespace MobiusEditor.TiberianDawn
                 foreach (Trigger tr in Map.Triggers)
                 {
                     if (tr.Action1.ActionType == ActionTypes.ACTION_DZ)
-                        usedWaypoints.Add(Enumerable.Range(0, Map.Waypoints.Length).Where(i => Map.Waypoints[i].Flags.HasFlag(WaypointFlag.Flare)).First());
+                        usedWaypoints.Add(Enumerable.Range(0, Map.Waypoints.Length).First(i => Map.Waypoints[i].Flags.HasFlag(WaypointFlag.Flare)));
                 }
                 WaypointFlag toIgnore = WaypointFlag.Home | WaypointFlag.Reinforce;
                 string unusedWaypointsStr = String.Join(", ", setWaypoints.OrderBy(w => w)
@@ -4792,7 +4791,7 @@ namespace MobiusEditor.TiberianDawn
                 mapUnitTriggers.Concat(mapTerrainTriggers).Concat(mapBuildingTriggers)
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
             HashSet<string> mapCellTriggers = Map.GetTriggersOnCells();
-            HouseType player = Map.HouseTypes.Where(t => t.Equals(Map.BasicSection.Player)).FirstOrDefault() ?? Map.HouseTypes.First();
+            HouseType player = Map.HouseTypes.FirstOrDefault(t => t.Equals(Map.BasicSection.Player)) ?? Map.HouseTypes.First();
             List<(string Trigger, string Action)> destroyables = new List<(string, string)>();
             bool[] destroyableExists = new bool[0];
             bool[] destroyerExists = new bool[0];
@@ -4880,7 +4879,7 @@ namespace MobiusEditor.TiberianDawn
                     }
                 }
                 // If this is null but hasTeam is true, something went wrong internally. Should never happen.
-                TeamType teamObj = !hasTeam ? null : Map.TeamTypes.Where(tt => tt.Name == team).FirstOrDefault();
+                TeamType teamObj = !hasTeam ? null : Map.TeamTypes.FirstOrDefault(tt => tt.Name == team);
                 if (eventType == EventTypes.EVENT_PLAYER_ENTERED && Model.House.IsEmpty(trigger.House))
                 {
                     curErrors.Add(prefix + (fatalOnly ? String.Empty : "[FATAL] - ") + "A \"Player Enters\" trigger without a House set will cause a game crash.");

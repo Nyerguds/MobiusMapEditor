@@ -79,7 +79,7 @@ namespace MobiusEditor.Utility
             }
         }
 
-        public static string DoubleAmpersands(string input)
+        public static string DoubleAmpersands(this string input)
         {
             if (input == null)
             {
@@ -90,6 +90,11 @@ namespace MobiusEditor.Utility
                 return input;
             }
             return Regex.Replace(input, "&", "&&");
+        }
+
+        public static int ToColorAlpha(this float fraction)
+        {
+            return (int)Math.Round(fraction * 256).Restrict(0, 255);
         }
 
         /// <summary>

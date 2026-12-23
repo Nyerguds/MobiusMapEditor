@@ -280,7 +280,7 @@ namespace MobiusEditor.Tools
 
         protected virtual void PostRenderMap(Graphics graphics, Rectangle visibleCells)
         {
-            RenderIndicators(graphics, this.plugin, this.map, Globals.MapTileScale, Layers, ManuallyHandledLayers, this.InPlacementMode, visibleCells);
+            RenderIndicators(graphics, plugin, map, Globals.MapTileScale, Layers, ManuallyHandledLayers, InPlacementMode, visibleCells);
         }
 
         /// <summary>
@@ -321,17 +321,17 @@ namespace MobiusEditor.Tools
                 layersToRender.HasFlag(MapLayerFlag.MapGrid)
                 && !manuallyHandledLayers.HasFlag(MapLayerFlag.MapGrid))
             {
-                MapRenderer.RenderMapGrid(graphics, visibleCells, map.Bounds, layersToRender.HasFlag(MapLayerFlag.Boundaries), tileSize, Globals.MapGridColor);
+                MapRenderer.RenderMapGrid(graphics, visibleCells, map.Bounds, layersToRender.HasFlag(MapLayerFlag.Boundaries), tileSize, Globals.LineColorMapGrid);
             }
             if (layersToRender.HasFlag(MapLayerFlag.MapSymmetry)
                 && !manuallyHandledLayers.HasFlag(MapLayerFlag.MapSymmetry))
             {
-                MapRenderer.RenderMapSymmetry(graphics, map.Bounds, tileSize, Color.Cyan);
+                MapRenderer.RenderMapSymmetry(graphics, map.Bounds, tileSize, Globals.LineColorMap);
             }
             if (layersToRender.HasFlag(MapLayerFlag.Boundaries)
                 && !manuallyHandledLayers.HasFlag(MapLayerFlag.Boundaries))
             {
-                MapRenderer.RenderMapBoundaries(graphics, map, visibleCells, tileSize);
+                MapRenderer.RenderMapBoundaries(graphics, map.Bounds, visibleCells, tileSize, Globals.LineColorMap);
             }
             bool autoHandleOutlines = !manuallyHandledLayers.HasFlag(MapLayerFlag.OverlapOutlines);
             bool renderOverlay = layersToRender.HasFlag(MapLayerFlag.Overlay);
@@ -383,12 +383,12 @@ namespace MobiusEditor.Tools
             if (layersToRender.HasFlag(MapLayerFlag.Buildings | MapLayerFlag.EffectRadius)
                 && !manuallyHandledLayers.HasFlag(MapLayerFlag.EffectRadius) && gameInfo.SupportsMapLayer(MapLayerFlag.EffectRadius))
             {
-                MapRenderer.RenderAllBuildingEffectRadiuses(graphics, map, visibleCells, tileSize, map.GapRadius, null);
+                MapRenderer.RenderAllBuildingEffectRadiuses(graphics, map, visibleCells, tileSize, null);
             }
             if (layersToRender.HasFlag(MapLayerFlag.Units | MapLayerFlag.EffectRadius)
                 && !manuallyHandledLayers.HasFlag(MapLayerFlag.EffectRadius) && gameInfo.SupportsMapLayer(MapLayerFlag.EffectRadius))
             {
-                MapRenderer.RenderAllUnitEffectRadiuses(graphics, map, visibleCells, tileSize, map.RadarJamRadius, null);
+                MapRenderer.RenderAllUnitEffectRadiuses(graphics, map, visibleCells, tileSize, null);
             }
             if (layersToRender.HasFlag(MapLayerFlag.Waypoints | MapLayerFlag.WaypointRadius)
                 && !manuallyHandledLayers.HasFlag(MapLayerFlag.WaypointRadius))
@@ -464,11 +464,11 @@ namespace MobiusEditor.Tools
         /// </summary>
         public virtual void Activate()
         {
-            this.navigationWidget.Activate();
-            this.mapPanel.PreRender += MapPanel_PreRender;
-            this.mapPanel.PostRender += MapPanel_PostRender;
-            this.map.RulesChanged += this.Map_RulesChanged;
-            this.map.MapContentsChanged += this.Map_MapContentsChanged;
+            navigationWidget.Activate();
+            mapPanel.PreRender += MapPanel_PreRender;
+            mapPanel.PostRender += MapPanel_PostRender;
+            map.RulesChanged += Map_RulesChanged;
+            map.MapContentsChanged += Map_MapContentsChanged;
             isActive = true;
         }
 
@@ -481,14 +481,14 @@ namespace MobiusEditor.Tools
         public virtual void Deactivate()
         {
             isActive = false;
-            this.navigationWidget.Deactivate();
+            navigationWidget.Deactivate();
             // Force applying pending updates before unhooking the PreRender and PostRender functions.
             // This removes preview ghost images.
-            this.mapPanel.Refresh();
-            this.mapPanel.PreRender -= MapPanel_PreRender;
-            this.mapPanel.PostRender -= MapPanel_PostRender;
-            this.map.RulesChanged -= this.Map_RulesChanged;
-            this.map.MapContentsChanged -= this.Map_MapContentsChanged;
+            mapPanel.Refresh();
+            mapPanel.PreRender -= MapPanel_PreRender;
+            mapPanel.PostRender -= MapPanel_PostRender;
+            map.RulesChanged -= Map_RulesChanged;
+            map.MapContentsChanged -= Map_MapContentsChanged;
         }
 
         #region IDisposable Support

@@ -535,19 +535,19 @@ namespace MobiusEditor.Model
             ActionTypes = actionTypes.ToArray();
             MissionTypes = missionTypes.ToArray();
             MissionTypesBad = missionTypesBad.ToArray();
-            string defMission = MissionTypes.Where(m => m.Equals(defaultMission, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? MissionTypes.First();
+            string defMission = MissionTypes.FirstOrDefault(m => m.Equals(defaultMission, StringComparison.OrdinalIgnoreCase)) ?? MissionTypes.First();
             // Unfiltered originals, to ensure this remains correct when cloning.
             inputMissionArmed = armedMission;
             inputMissionUnarmed = unarmedMission;
             inputMissionAircraft = harvestMission;
             inputMissionHarvest = aircraftMission;
 
-            DefaultMissionArmed = MissionTypes.Where(m => m.Equals(armedMission, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? defMission;
-            DefaultMissionUnarmed = MissionTypes.Where(m => m.Equals(unarmedMission, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? defMission;
+            DefaultMissionArmed = MissionTypes.FirstOrDefault(m => m.Equals(armedMission, StringComparison.OrdinalIgnoreCase)) ?? defMission;
+            DefaultMissionUnarmed = MissionTypes.FirstOrDefault(m => m.Equals(unarmedMission, StringComparison.OrdinalIgnoreCase)) ?? defMission;
             // Reverts to "Stop" if there are no resources (RA indoor)
-            DefaultMissionHarvest = OverlayTypes.Any(ov => ov.IsResource) ? MissionTypes.Where(m => m.Equals(harvestMission, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? DefaultMissionUnarmed : DefaultMissionUnarmed;
+            DefaultMissionHarvest = OverlayTypes.Any(ov => ov.IsResource) ? MissionTypes.FirstOrDefault(m => m.Equals(harvestMission, StringComparison.OrdinalIgnoreCase)) ?? DefaultMissionUnarmed : DefaultMissionUnarmed;
             // Only "Unload" will make them stay on the spot as expected.
-            DefaultMissionAircraft = MissionTypes.Where(m => m.Equals(aircraftMission, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? defMission;
+            DefaultMissionAircraft = MissionTypes.FirstOrDefault(m => m.Equals(aircraftMission, StringComparison.OrdinalIgnoreCase)) ?? defMission;
             UnitDirectionTypes = new List<DirectionType>(unitDirectionTypes);
             BuildingDirectionTypes = new List<DirectionType>(buildingDirectionTypes);
             AllInfantryTypes = new List<InfantryType>(infantryTypes);
@@ -580,7 +580,7 @@ namespace MobiusEditor.Model
             List<House> housesAllyNormal = housesAlly.Where(h => !h.Type.IsSpecial).OrderBy(h => h.Type.ID).ToList();
             // put special types at the start.
             HousesForAlliances = housesAllySpecial.Concat(housesAllyNormal).ToArray();
-            HouseNone = allHouses.Where(h => h.Type.IsSpecial && h.Type.IsBaseHouse).FirstOrDefault();
+            HouseNone = allHouses.FirstOrDefault(h => h.Type.IsSpecial && h.Type.IsBaseHouse);
             Waypoint[] wp = waypoints.ToArray();
             Waypoints = new Waypoint[wp.Length];
             for (int i = 0; i < wp.Length; ++i)
@@ -664,26 +664,26 @@ namespace MobiusEditor.Model
                     terrainType.Init();
                 }
                 // Ignore expansion status for these; they can still be enabled later.
-                DirectionType infDir = UnitDirectionTypes.Where(d => d.Facing == FacingType.South).First();
+                DirectionType infDir = UnitDirectionTypes.First(d => d.Facing == FacingType.South);
                 foreach (InfantryType infantryType in AllInfantryTypes)
                 {
-                    infantryType.Init(HouseTypesIncludingSpecials.Where(h => h.Equals(infantryType.OwnerHouse)).FirstOrDefault(), infDir);
+                    infantryType.Init(HouseTypesIncludingSpecials.FirstOrDefault(h => h.Equals(infantryType.OwnerHouse)), infDir);
                 }
-                DirectionType unitDir = UnitDirectionTypes.Where(d => d.Facing == FacingType.SouthWest).First();
+                DirectionType unitDir = UnitDirectionTypes.First(d => d.Facing == FacingType.SouthWest);
                 foreach (UnitType unitType in AllUnitTypes)
                 {
-                    unitType.Init(gameInfo, HouseTypesIncludingSpecials.Where(h => h.Equals(unitType.OwnerHouse)).FirstOrDefault(), unitDir);
+                    unitType.Init(gameInfo, HouseTypesIncludingSpecials.FirstOrDefault(h => h.Equals(unitType.OwnerHouse)), unitDir);
                 }
                 // Required for initialising air unit names for teamtypes if DisableAirUnits is true.
                 foreach (ITechnoType techno in AllTeamTechnoTypes)
                 {
                     techno.InitDisplayName();
                 }
-                DirectionType bldDir = UnitDirectionTypes.Where(d => d.Facing == FacingType.North).First();
+                DirectionType bldDir = UnitDirectionTypes.First(d => d.Facing == FacingType.North);
                 // No restriction. All get attempted and dummies are all filled in.
                 foreach (BuildingType buildingType in AllBuildingTypes)
                 {
-                    buildingType.Init(gameInfo, HouseTypesIncludingSpecials.Where(h => h.Equals(buildingType.OwnerHouse)).FirstOrDefault(), bldDir);
+                    buildingType.Init(gameInfo, HouseTypesIncludingSpecials.FirstOrDefault(h => h.Equals(buildingType.OwnerHouse)), bldDir);
                 }
             }
             catch (Exception ex)
@@ -885,7 +885,7 @@ namespace MobiusEditor.Model
         {
             // This is the new logic also implemented in the game itself. It is vastly simplified compared to the old fixed logic,
             // and always tries to fill in full isometric squares.
-            OverlayType conc = OverlayTypes.Where(o => o.IsConcrete).FirstOrDefault();
+            OverlayType conc = OverlayTypes.FirstOrDefault(o => o.IsConcrete);
             if (conc == null)
             {
                 return;
@@ -1151,7 +1151,7 @@ namespace MobiusEditor.Model
                     if (tile.Flags.HasFlag(TemplateTypeFlag.Group))
                     {
                         tile = tileIcon >= tile.GroupTiles.Length ?
-                            null : TemplateTypes.Where(t => t.Name == tile.GroupTiles[tileIcon]).FirstOrDefault();
+                            null : TemplateTypes.FirstOrDefault(t => t.Name == tile.GroupTiles[tileIcon]);
                         replaceTypes[kvp.Key] = tile;
                         tileIcon = 0;
                     }
@@ -1209,7 +1209,7 @@ namespace MobiusEditor.Model
                 tileType = m.Groups[1].Value;
                 tileIcon = Int32.Parse(m.Groups[2].Value);
             }
-            tile = TemplateTypes.Where(t => String.Equals(tileType, t.Name, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+            tile = TemplateTypes.FirstOrDefault(t => String.Equals(tileType, t.Name, StringComparison.OrdinalIgnoreCase));
             string th = Theater.Name;
             if (tile == null)
             {
@@ -1305,7 +1305,7 @@ namespace MobiusEditor.Model
             if (HouseNone != null)
                 houses.Insert(0, HouseNone.Type);
             string toSearch = gameInfo.AllowSelectBaseHouse ? BasicSection.BasePlayer : HouseNone?.Type?.Name ?? gameInfo.GetClassicOpposingPlayer(BasicSection.Player);
-            HouseType ht = houses.Where(h => h.Equals(toSearch)).FirstOrDefault();
+            HouseType ht = houses.FirstOrDefault(h => h.Equals(toSearch));
             return  ht ?? houses.First();
         }
 
@@ -2808,7 +2808,7 @@ namespace MobiusEditor.Model
             List<Point> points = null;
             if (focusPlayerUnits)
             {
-                HouseType player = HouseTypes.Where(t => t.Equals(BasicSection.Player)).FirstOrDefault() ?? HouseTypes.First();
+                HouseType player = HouseTypes.FirstOrDefault(t => t.Equals(BasicSection.Player)) ?? HouseTypes.First();
                 points = Technos
                     .Where(t => viewportRectScan.Contains(t.Location)
                     && ((t.Occupier as Unit)?.House == player || ((t.Occupier as InfantryGroup)?.Infantry.Any(i => i != null && i.House == player) ?? false)))

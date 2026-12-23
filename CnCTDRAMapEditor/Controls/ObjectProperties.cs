@@ -498,7 +498,7 @@ namespace MobiusEditor.Controls
                     if (selected.IsSpecial)
                     {
                         string opposing = Plugin.GameInfo.GetClassicOpposingPlayer(Plugin.Map.BasicSection.Player);
-                        HouseType restoredHouse = Plugin.Map.Houses.Where(h => h.Type.Equals(opposing)).FirstOrDefault()?.Type ?? houses.First().Value;
+                        HouseType restoredHouse = Plugin.Map.Houses.FirstOrDefault(h => h.Type.Equals(opposing))?.Type ?? houses.First().Value;
                         building.House = restoredHouse;
                     }
                     houseComboBox.DataBindings.Add("SelectedValue", obj, "House", false, DataSourceUpdateMode.OnPropertyChanged);
@@ -507,7 +507,7 @@ namespace MobiusEditor.Controls
             if (!building.IsPrebuilt)
             {
                 building.Strength = 256;
-                building.Direction = Plugin.Map.BuildingDirectionTypes.Where(d => d.Equals(FacingType.North)).First();
+                building.Direction = Plugin.Map.BuildingDirectionTypes.First(d => d.Equals(FacingType.North));
                 building.Trigger = Trigger.None;
                 building.Sellable = false;
                 building.Rebuild = false;
