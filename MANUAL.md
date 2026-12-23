@@ -32,9 +32,10 @@ The triggers dialog contains a "Check" button that will check if any configurati
 
 Under the Tools menu, the following items are available:
 
-* Statistics → Map Objects: Shows how close you are getting to the object limits for each object type. It also gives some info on scripting objects that are currently not used or not used correctly.
-* Statistics → Power Balance: Shows the produced and consumed power for all Houses. This takes damaged and unbuilt buildings into account, and will give extra information on the situation with the affected buildings repaired / built.
-* Statistics → Silo Storage: Shows how much silo space is available for each House.
+* Statistics: Contains a number of options that generate summaries related to what is present on the map:
+    * Map Objects: Shows how close you are getting to the object limits for each object type. It also gives some info on scripting objects that are currently not used or not used correctly.
+    * Power Balance: Shows the produced and consumed power for all Houses. This takes damaged and unbuilt buildings into account, and will give extra information on the situation with the affected buildings repaired / built.
+    * Silo Storage: Shows how much silo space is available for each House.
 * Options: Has a number of usability options that can be enabled and disabled. These options are not saved, but their defaults can be preset in the configuration file (see [Defaults](#defaults) below). The options themselves are fairly self-explanatory:
     * Flood fill is obstructed by map bounds: when using flood fill, the map border indicating the usable map area will stop flood fill from propagating. This works at both sides of the border. Note that flood fill *erasing* (using right click), which takes the entire area of the selected tile into account, can be positioned to cross over the border, which *will* make it clear on both sides.
     * Drag-place map tiles without smearing: When placing down large map tiles such as cliffs and dragging the mouse while placing, a new object will only be placed down once the mouse is completely moved off the previously placed tiles.
@@ -103,7 +104,7 @@ If, for some reason, the Steam game folder detection fails, you can get the prom
 
 ### Map land types and object occupancy.
 
-Land types indicate which cells of the map tilesets are passable to different types of units, and which cells can be built on. They will be showm as hashed pattern when placing down a Map object, and can be permanently enabled under "View" → "Extra indicators" → "Map land types hashing", or simply by pressing F3. Once enabled, the hashing will be shown both on the map and on the map tool window preview.
+Land types indicate which cells of the map tilesets are passable to different types of units, and which cells can be built on. They will be shown as hashed pattern when placing down a Map object, and can be permanently enabled under "View" → "Extra indicators" → "Map land types hashing", or simply by pressing F3. Once enabled, the hashing will be shown both on the map and on the map tool window preview.
 
 The colors for the different land types can be configured in the config file; see [Colors and transparency](#colors-and-transparency) below. These land types exist in the games:
 
@@ -161,7 +162,9 @@ Note that for Red Alert, the editor uses the DOS versions of the infantry sprite
 
 * **ModsToLoadTD** / **ModsToLoadRA** / **ModsToLoadSS**: semicolon (or comma) separated list of Remaster mod entries for each supported game.
 
-These refer to mods in the format defined by the Command & Conquer Remastered Collection. A mod entry can be either a Steam workshop ID, or a folder name. Steam workshop IDs are looked up in the game's downloaded Workshop items. Folder names will initially be looked up in the mods folder of the respective game in the **CnCRemastered\\mods\\** folder under your Documents folder, but if nothing is found there, the loading system will also check the Steam workshop files for a matching mod. Sole Survivor will use Tiberian Dawn mods. Note that mods can only apply graphical changes from the tilesets and house colors xml files; the editor can't read any data from compiled dll files. This mods system is mostly meant to apply graphical fixes to the editor.
+These refer to mods in the format defined by the Command & Conquer Remastered Collection. A mod entry can be either a Steam workshop ID, or a folder name. Steam workshop IDs are looked up in the game's downloaded Workshop items. Folder names will initially be looked up in the mods folder of the respective game in the **CnCRemastered\\mods\\** folder under your Documents folder, but if nothing is found there, the loading system will also check the Steam workshop files for a matching mod. Sole Survivor will use Tiberian Dawn mods.
+
+Note that mods can only apply graphical changes from the tilesets and house colors xml files; the editor can't read any data from compiled dll files. This mods system is mostly meant to apply graphical fixes to the editor.
 
 The **ModsToLoadTD** and **ModsToLoadSS** settings will have the `GraphicsFixesTD` mod set by default, to complete the incomplete TD Remastered graphics set, meaning the mod will automatically be loaded if found. Similarly, the **ModsToLoadRA** setting will have the `GraphicsFixesRA` mod set. Note that the editor has no way to check whether mods are enabled in the Remastered Collection games, so that makes no difference.
 
@@ -173,7 +176,7 @@ In classic graphics mode, the editor can still use mods, if they contain classic
 
 Starting from v1.6.0.0, the editor has the ability to open the original games' .mix archives to open the missions inside it. However, the names of the files inside those archives are only stored as hashed numeric values created with a one-way hashing algorithm. This means that, to identify these files, lists of all the original file names are needed. The system to generate these names and their hash values is controlled by a set of ini files, of which the main definitions file is configured in the settings:
 
-* **MixContentInfoFile**: Contains the definitions of the supported games for which mix file content analysis can be done, and any additional files to be loaded to get all information for each game. By default, this is set to "Data\\mixcontent.ini".
+* **MixContentInfoFile**: Contains the definitions of the supported games for which mix file content analysis can be done, and any additional files to be loaded to get all information for each game. By default, this is set to "Data\\mixcontent.ini". Note that there are also specific ini files for each game in that folder. These are not configured in the settings file, but are referenced from the primary "mixcontent.ini" file.
 
 ### Defaults
 
@@ -206,15 +209,25 @@ These are the default states for several options that can be changed in the edit
 
 ### Colors and transparency
 
+Colors can be given as "R,G,B" or "A,R,G,B". Setting the alpha component to 0 will make the lines not show at all.
+
 #### General
 
-* **MapBackColor**: Background color for the map screen, as "R,G,B". This defaults to dark grey, so users can see the actual map outline on Red Alert Interior maps.
-* **MapGridColor**: Color for drawing the map grid, as "A,R,G,B". This includes the alpha value, because the grid is semitransparent by default. Defaults to a 15% visible blue.
+* **FillColorBackground**: Background color for the map screen. This defaults to dark grey, so users can see the actual map outline on Red Alert Interior maps. If alpha is added to this, it is ignored.
+* **LineColorMapGrid**: Color for drawing the map grid. Defaults to a 15% visible blue.
+* **LineColorMap**: Color for drawing the map border outline. Defaults to opaque cyan.
+* **LineColorMapEdit**: Color for drawing the map border outline in editing mode. Defaults to opaque red.
+* **LineColorBounds**: Color for drawing the bounds around placed objects. Defaults to opaque green.
+* **LineColorCells**: Color for drawing the occupied cells of placed multi-cell objects. Defaults to opaque red.
+* **LineColorPlace**: Color for drawing the bounds and occupied cells in placement mode. Defaults to opaque blue.
+* **LineColorConflict**: Color for highlighting conflicting cells in placement mode. Defaults to opaque red.
 
 #### For the option "Extra indicators" → "Map land types hashing"
 
-If the alpha transparency factor in these is set to 0, hashing on that type will be suppressed when showing the full map land types, but the color information will be used to show which cells have this land type on the placement previews.
+The alpha transparency on these colors is ignored, however, if an alpha factor of 0 is added, hashing on that type will be suppressed when drawing the full map land types. The color information will still be used to show which cells have this land type on the placement previews.
 
+* **HashAlpha**: The alpha factor used for drawing cell hashing. Defaults to 0.5 (50%).
+* **HashAlphaPreview**: The alpha factor used for drawing cell hashing in tile preview mode. If hashing is enabled, the preview uses the main HashAlpha. Defaults to 0.25 (25%).
 * **HashColorLandClear**: The color for cells of the 'Clear' land type. Defaults to transparent white.
 * **HashColorLandBeach**: The color for cells of the 'Beach' land type. Defaults to yellow.
 * **HashColorLandRock**: The color for cells of the 'Rock' land type. Defaults to dark red.
@@ -228,26 +241,26 @@ If the alpha transparency factor in these is set to 0, hashing on that type will
 * **HashColorTechnoPart**: The color for cells partially filled with map objects. This is only used for infantry.
 * **HashColorTechnoFull**: The color for cells fully filled with map objects; either cells of buildings, terrain or units, or cells fully filled with five infantry units.
 
-#### Outline colors for unowned objects
+#### Outline generation options
 
 An outline will be shown around objects that are partially or fully behind other objects. For owned objects, these outlines are given the color of their owners, but for unowned objects, they are editable here. An outline type can be disabled by adding an alpha factor of 0 in front of the R,G,B color values.
 
 Note that crates are always outlined if the "Outlines on crates" option is enabled, regardless of any overlap options or rules.
 
+* **OutlineAlpha**: The alpha factor used for drawing outlines of objects. Defaults to 0.7 (70%).
 * **OutlineColorCrateWood**: The outline color for wooden crates. Defaults to brown.
 * **OutlineColorCrateSteel**: The outline color for steel crates. Defaults to silver.
 * **OutlineColorTerrain**: The outline color for Terrain objects (trees and rocks). Defaults to green.
 * **OutlineColorSolidOverlay**: The outline color for impassable overlay. Pavement-type overlay is never outlined. Defaults to gray.
 * **OutlineColorWall**: The outline color for walls. Defaults to purple. Note that this one is disabled by default (by setting its alpha to 0) because they are very common to have overlaps on, and it is rarely useful to show them.
-
-#### Extra options related to outlines
-
 * **IgnoreShadowOverlap**: Don't show overlap outlines on objects that are only overlapped by shadows. This is enabled by default, but can be disabled if you want to increase the visibility of e.g. infantry under trees.
 
 #### Alpha transparency factors used
 
-* **PreviewAlpha**: The alpha factor used when previewing an object to place down on the map. Defaults to 0.5 (50%)
-* **UnbuiltAlpha**: The alpha factor used for buildings that are placed on the map, but configured to only be built later by an AI. Defaults to 0.6 (60%)
+* **RangeAlpha**: The alpha factor used for special range indicators such as the gap generator and radar jammer. Defaults to 0.8 (80%).
+* **RangeEditAlpha**: The alpha factor used for special range indicators such as the gap generator and radar jammer while editing/moving the object. Defaults to 1.0 (100% opaque).
+* **PreviewAlpha**: The alpha factor used when previewing an object to place down on the map. Defaults to 0.5 (50%).
+* **UnbuiltAlpha**: The alpha factor used for buildings that are placed on the map, but configured to only be built later by an AI. Defaults to 0.6 (60%).
 
 These two factors will be multiplied for the placement preview of an unbuilt building, meaning, by default, the result will be 30% visible.
 
@@ -285,6 +298,7 @@ These don't affect any real behavior, but change some graphics to look more corr
 * **TdHelisSpawnOnGround** / **RaHelisSpawnOnGround**: If aircraft are enabled (see **DisableAirUnits** above), these options will make the helicopter / VTOL type aircraft for the mentioned game appear as landed on the ground. In the Remasters, they normally spawn in the air, but in case this is fixed, this can make the editor reflect that change. This is disabled by default.
 * **AllowImageModsInMaps**: Allow "Image=" ini rule tweaks in Red Alert maps to load custom graphics. This is enabled by default, but can be disabled to better emulate the classic game behavior.
 * **FixConcretePavement**: The connection logic of the "CONC" pavement in Tiberian Dawn is seriously bugged in-game. The editor contains a fixed logic, showing the concrete how it was intended to be, filling in side gaps with filler cells. However, be advised that this new logic does not match the actual game. For this reason, it is disabled by default.
+* **FixOctagonRange**: Ranges in the game are calculated as octagonal, but the octagon is not regular because the calculation is simplified. This option fixes range indicators to become truly regularly octagonal, in case the game has this corrected.
 * **DrawSoleTeleports**: On Sole Survivor maps, draw a black area with a blue border over the loaded ROAD graphics to emulate the look of the in-game teleporters.
 
 ## Classic files listing

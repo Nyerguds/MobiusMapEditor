@@ -73,7 +73,7 @@ namespace MobiusEditor.SoleSurvivor
         public GamePluginSS(bool mapImage, bool megaMap)
             : base()
         {
-            this.isMegaMap = megaMap;
+            isMegaMap = megaMap;
             IEnumerable<Waypoint> crateWaypoints = Enumerable.Range(0, cratePoints).Select(i => new Waypoint(String.Format("CR{0}", i), WaypointFlag.CrateSpawn));
             IEnumerable<Waypoint> teamWaypoints = Enumerable.Range(cratePoints, teamStartPoints).Select(i => new Waypoint(String.Format("TM{0}", i - cratePoints), WaypointFlag.FootballField | Waypoint.GetFlagForMpId(i - cratePoints)));
             IEnumerable<Waypoint> generalWaypoints = Enumerable.Range(cratePoints + teamStartPoints, totalNumberedPoints - cratePoints - teamStartPoints).Select(i => new Waypoint(i.ToString()));
@@ -83,7 +83,7 @@ namespace MobiusEditor.SoleSurvivor
             basicSection.SetDefault();
             basicSection.Player = HouseTypes.Admin.Name;
             // Irrelevant for Sole. Rebuilding options will be disabled in the editor.
-            basicSection.BasePlayer = HouseTypes.Admin.Name;
+            basicSection.BasePlayer = HouseTypes.None.Name;
             basicSection.SoloMission = false;
             // Specific to Sole.
             cratesSection = new CratesSection();
@@ -109,11 +109,26 @@ namespace MobiusEditor.SoleSurvivor
                 EventTypes.EVENT_ANY,
                 EventTypes.EVENT_NONE
             };
+            string[] houseEventTypes =
+            {
+                EventTypes.EVENT_ATTACKED,
+                EventTypes.EVENT_HOUSE_DISCOVERED,
+                EventTypes.EVENT_UNITS_DESTROYED,
+                EventTypes.EVENT_BUILDINGS_DESTROYED,
+                EventTypes.EVENT_ALL_DESTROYED,
+                EventTypes.EVENT_CREDITS,
+                EventTypes.EVENT_NBUILDINGS_DESTROYED,
+                EventTypes.EVENT_NUNITS_DESTROYED,
+                EventTypes.EVENT_NOFACTORIES,
+                EventTypes.EVENT_EVAC_CIVILIAN,
+                EventTypes.EVENT_BUILD,
+            };
             string[] cellActionTypes = { };
             string[] unitActionTypes = { };
             string[] structureActionTypes = { };
             string[] terrainActionTypes = { };
-            BuildingType[] buildings = Globals.NoOwnedObjectsInSole ? new BuildingType[0] : BuildingTypes.GetTypes().ToArray();
+            string[] houseActionTypes = { };
+            BuildingType[] buildings = Globals.NoOwnedObjectsInSole ? new BuildingType[0] : BuildingTypes.GetTypes(true).ToArray();
             UnitType[] units = Globals.NoOwnedObjectsInSole ? new UnitType[0] : UnitTypes.GetTypes(Globals.DisableAirUnits).ToArray();
             InfantryType[] infantry = Globals.NoOwnedObjectsInSole ? new InfantryType[0] : InfantryTypes.GetTypes().ToArray();
             foreach (BuildingType bld in buildings)
@@ -125,17 +140,17 @@ namespace MobiusEditor.SoleSurvivor
             List<string> movies = movieTypesTD.Concat(movieTypesSole).ToList();
             ExplorerComparer sorter = new ExplorerComparer();
             movies.Sort(sorter);
-            Size mapSize = !megaMap ? Constants.MaxSize : Constants.MaxSizeMega;
+            Size mapSize = !megaMap ? gameTypeInfo.MapSize : gameTypeInfo.MapSizeMega;
             Map = new Map(basicSection, null, mapSize, typeof(TiberianDawn.House), HouseTypes.GetTypes(),
                 null, TheaterTypes.GetTypes(), TemplateTypes.GetTypes(),
                 TerrainTypes.GetTypes(), OverlayTypes.GetTypes(), SmudgeTypes.GetTypes(Globals.ConvertCraters),
-                EventTypes.GetTypes(), cellEventTypes, unitEventTypes, structureEventTypes, terrainEventTypes,
-                ActionTypes.GetTypes(), cellActionTypes, unitActionTypes, structureActionTypes, terrainActionTypes,
-                MissionTypes.GetTypes(), MissionTypes.GetUnassignableTypes(), MissionTypes.MISSION_GUARD, MissionTypes.MISSION_STOP,
+                EventTypes.GetTypes(), cellEventTypes, unitEventTypes, structureEventTypes, terrainEventTypes, houseEventTypes,
+                ActionTypes.GetTypes(), cellActionTypes, unitActionTypes, structureActionTypes, terrainActionTypes, houseActionTypes,
+                MissionTypes.GetTypes(), MissionTypes.GetUnassignableTypes(), MissionTypes.MISSION_GUARD, MissionTypes.MISSION_GUARD,
                 MissionTypes.MISSION_HARVEST, MissionTypes.MISSION_UNLOAD, DirectionTypes.GetMainTypes(),
-                DirectionTypes.GetAllTypes(), infantry, units, buildings, TeamMissionTypes.GetTypes(), fullTechnoTypes,
-                waypoints, movies, movieEmpty, themeEmpty.Yield().Concat(themeTypesSole), themeEmpty,
-                4, 0, 0, Constants.TiberiumValue, 0);
+                DirectionTypes.GetAllTypes(), infantry, units, buildings, TeamMissionTypes.GetTypes(), TeamMissionTypes.DefaultMission,
+                fullTechnoTypes, waypoints, movies, MovieEmpty, themeEmpty.Yield().Concat(themeTypesSole), themeEmpty,
+                4, 0, 0, Constants.DefaultResourceValue, 0);
             Map.MapSection.PropertyChanged += MapSection_PropertyChanged;
             // Clean up this mess.
             foreach (Model.House house in Map.Houses)
@@ -186,7 +201,7 @@ namespace MobiusEditor.SoleSurvivor
             {
                 try
                 {
-                    INI.ParseSection(new MapContext(Map, false), cratesIniSection, this.cratesSection);
+                    INI.ParseSection(new MapContext(Map, false), cratesIniSection, cratesSection);
                 }
                 catch (Exception ex)
                 {
@@ -235,7 +250,7 @@ namespace MobiusEditor.SoleSurvivor
             {
                 ini.Sections.Add(waypointBackup);
             }
-            INI.WriteSection(new MapContext(Map, false), cratesIniSection, this.cratesSection);
+            INI.WriteSection(new MapContext(Map, false), cratesIniSection, cratesSection);
             SaveIniCellTriggers(ini, true);
             SaveIniTeamTypes(ini, true);
             SaveIniTriggers(ini, true);
@@ -258,9 +273,9 @@ namespace MobiusEditor.SoleSurvivor
             SaveIniSmudge(ini);
         }
 
-        public override string Validate(FileType saveType, bool forResave, bool forWarnings)
+        public override string Validate(FileType saveType, FileType oldType, bool forResave, bool forWarnings)
         {
-            return Validate(saveType, forResave, forWarnings, true);
+            return Validate(saveType, oldType, forResave, forWarnings, true);
         }
 
         protected override List<string> ResetMissionRules(INI extraIniText, bool forFootprintTest, out bool footPrintsChanged, HashSet<Point> refreshPoints)
@@ -279,11 +294,11 @@ namespace MobiusEditor.SoleSurvivor
         {
             ExplorerComparer cmp = new ExplorerComparer();
             List<string> info = new List<string>();
-            int numAircraft = Globals.DisableAirUnits ? 0 : Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsAircraft).Count();
-            int numBuildings = Map.Buildings.OfType<Building>().Where(x => x.Occupier.IsPrebuilt).Count();
+            int numAircraft = Globals.DisableAirUnits ? 0 : Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsAircraft);
+            int numBuildings = Map.Buildings.OfType<Building>().Count(x => x.Occupier.IsPrebuilt);
             int numInfantry = Map.Technos.OfType<InfantryGroup>().Sum(item => item.Occupier.Infantry.Count(i => i != null));
             int numTerrain = Map.Technos.OfType<Terrain>().Count();
-            int numUnits = Map.Technos.OfType<Unit>().Where(u => u.Occupier.Type.IsGroundUnit).Count();
+            int numUnits = Map.Technos.OfType<Unit>().Count(u => u.Occupier.Type.IsGroundUnit);
             const string maximums = "Number of {0}: {1}. Maximum: {2}.";
             GameInfo gi = GameInfo;
             if (!Globals.NoOwnedObjectsInSole)

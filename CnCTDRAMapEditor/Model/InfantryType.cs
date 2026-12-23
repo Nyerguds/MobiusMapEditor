@@ -26,6 +26,7 @@ namespace MobiusEditor.Model
     {
         public int ID { get; private set; }
         public string Name { get; private set; }
+        public string TypeName => "Infantry";
         public bool Ownable => true;
         public string GraphicsSource { get; set; }
         public string DisplayName { get; private set; }
@@ -40,6 +41,7 @@ namespace MobiusEditor.Model
         public bool CanRemap => !Flags.HasFlag(UnitTypeFlag.NoRemap);
         /// <summary>Uses the buildings remap of the owning House.</summary>
         public bool BuildingRemap => Flags.HasFlag(UnitTypeFlag.BuildingRemap);
+        /// <summary>Image override found in rules.ini. The real GraphicsSource is kept separate from this due to the weird civilian remap system.</summary>
         public string ImageOverride { get; set; }
         /// <summary>Indicates that the Image tag is not allowed to be read from rules.ini for this type.</summary>
         public bool NoImageRuleInRemaster { get; set; }
@@ -49,16 +51,21 @@ namespace MobiusEditor.Model
         public Bitmap Thumbnail { get; set; }
         private string nameId;
 
-        public InfantryType(int id, string name, string textId, string ownerHouse, bool noImageRuleInRemaster, byte[] remapTable, UnitTypeFlag flags)
+        public InfantryType(int id, string name, string image, string textId, string ownerHouse, bool noImageRuleInRemaster, byte[] remapTable, UnitTypeFlag flags)
         {
             ID = id;
             Name = name;
-            GraphicsSource = name;
+            ImageOverride = image;
             nameId = textId;
             OwnerHouse = ownerHouse;
             Flags = flags;
             NoImageRuleInRemaster = noImageRuleInRemaster;
             ClassicGraphicsRemap = remapTable;
+        }
+
+        public InfantryType(int id, string name, string textId, string ownerHouse, bool noImageRuleInRemaster, byte[] remapTable, UnitTypeFlag flags)
+            : this(id, name, null, textId, ownerHouse, noImageRuleInRemaster, remapTable, flags)
+        {
         }
 
         public InfantryType(int id, string name, string textId, string ownerHouse, UnitTypeFlag flags)

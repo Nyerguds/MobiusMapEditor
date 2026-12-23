@@ -92,32 +92,35 @@ namespace MobiusEditor.TiberianDawn
                 return null;
             }
 
+            /// <summary>
+            /// The custom House colours implemented in the 1.06 patch and the CCPP project.
+            /// </summary>
             public static PlayerColorType[] PlayerColors =
             {
                 new PlayerColorType("Yellow",     "MULTI1",     null,            "MULTI1"), // REMAP_YELLOW
-	            new PlayerColorType("Red",        "MULTI3",     null,            "MULTI3"), // REMAP_RED
-	            new PlayerColorType("BlueGreen",  "MULTI2",     null,            "MULTI2"), // REMAP_BLUEGREEN
-	            new PlayerColorType("Orange",     "MULTI5",     null,            "MULTI5"), // REMAP_ORANGE
-	            new PlayerColorType("Green",      "MULTI4",     null,            "MULTI4"), // REMAP_GREEN
-	            new PlayerColorType("Blue",       "MULTI6",     null,            "MULTI6"), // REMAP_BLUE
-	            // Singleplayer House colors
+                new PlayerColorType("Red",        "MULTI3",     null,            "MULTI3"), // REMAP_RED
+                new PlayerColorType("BlueGreen",  "MULTI2",     null,            "MULTI2"), // REMAP_BLUEGREEN
+                new PlayerColorType("Orange",     "MULTI5",     null,            "MULTI5"), // REMAP_ORANGE
+                new PlayerColorType("Green",      "MULTI4",     null,            "MULTI4"), // REMAP_GREEN
+                new PlayerColorType("Blue",       "MULTI6",     null,            "MULTI6"), // REMAP_BLUE
+                // Singleplayer House colors
                 new PlayerColorType("GDI",        "GOOD",       null,            "GOOD"), // REMAP_GDI
-	            new PlayerColorType("Nod",        "BAD_UNIT",   "BAD_STRUCTURE", "BAD_STRUCTURE"), // REMAP_NOD
-	            new PlayerColorType("Neutral",    "GOOD",       null,            "BAD_UNIT"), // REMAP_NEUTRAL
-	            new PlayerColorType("Jurassic",   "GOOD",       null,            "BAD_STRUCTURE"), // REMAP_JP
-	            // New remap colors
+                new PlayerColorType("Nod",        "BAD_UNIT",   "BAD_STRUCTURE", "BAD_STRUCTURE"), // REMAP_NOD
+                new PlayerColorType("Neutral",    "GOOD",       null,            "BAD_UNIT"), // REMAP_NEUTRAL
+                new PlayerColorType("Jurassic",   "GOOD",       null,            "BAD_STRUCTURE"), // REMAP_JP
+                // New remap colors
                 new PlayerColorType("DarkGrey",   "DARKGREY",   null,            "DARKGREY"), // REMAP_DARK_GREY
-	            new PlayerColorType("Brown",      "MULTI7",     null,            "MULTI7"), // REMAP_BROWN
+                new PlayerColorType("Brown",      "MULTI7",     null,            "MULTI7"), // REMAP_BROWN
                 new PlayerColorType("Burgundy",   "MULTI8",     null,            "MULTI8"), // REMAP_BURGUNDY
-	            new PlayerColorType("Fire",       "FIRE",       null,            "FIRE"), // REMAP_FIRE
+                new PlayerColorType("Fire",       "FIRE",       null,            "FIRE"), // REMAP_FIRE
                 new PlayerColorType("Pink",       "PINK",       null,            "PINK"), // REMAP_PINK
-	            new PlayerColorType("WarmSilver", "WARMSILVER", null,            "WARMSILVER"), // REMAP_WARM_SILVER
-	            // Alternate names for some of the colors
-	            new PlayerColorType("Aqua",       "MULTI2",     null,            "MULTI2"), // REMAP_AQUA
-	            new PlayerColorType("Grey",       "MULTI6",     null,            "MULTI6"), // REMAP_GREY
-	            new PlayerColorType("Gray",       "MULTI6",     null,            "MULTI6"), // REMAP_GRAY
-	            new PlayerColorType("Teal",       "MULTI2",     null,            "MULTI2"), // REMAP_TEAL
-	            new PlayerColorType("DarkGray",   "DARKGREY",   null,            "DARKGREY"), // REMAP_DARK_GRAY
+                new PlayerColorType("WarmSilver", "WARMSILVER", null,            "WARMSILVER"), // REMAP_WARM_SILVER
+                // Alternate names for some of the colors
+                new PlayerColorType("Aqua",       "MULTI2",     null,            "MULTI2"), // REMAP_AQUA
+                new PlayerColorType("Grey",       "MULTI6",     null,            "MULTI6"), // REMAP_GREY
+                new PlayerColorType("Gray",       "MULTI6",     null,            "MULTI6"), // REMAP_GRAY
+                new PlayerColorType("Teal",       "MULTI2",     null,            "MULTI2"), // REMAP_TEAL
+                new PlayerColorType("DarkGray",   "DARKGREY",   null,            "DARKGREY"), // REMAP_DARK_GRAY
             };
         }
     }

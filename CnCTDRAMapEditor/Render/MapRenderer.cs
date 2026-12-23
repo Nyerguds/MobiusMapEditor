@@ -41,11 +41,11 @@ namespace MobiusEditor.Render
 
         public RenderInfo(Point renderPosition, Action<Graphics> paintAction, int zOrder, ITechno paintedObject, bool isDummy)
         {
-            this.RenderBasePoint = renderPosition;
-            this.RenderAction = paintAction;
-            this.ZOrder = zOrder;
-            this.RenderedObject = paintedObject;
-            this.IsDummy = isDummy;
+            RenderBasePoint = renderPosition;
+            RenderAction = paintAction;
+            ZOrder = zOrder;
+            RenderedObject = paintedObject;
+            IsDummy = isDummy;
         }
 
         public RenderInfo(Point renderPosition, Action<Graphics> paintAction, ITechno paintedObject, bool isDummy)
@@ -56,6 +56,9 @@ namespace MobiusEditor.Render
 
     public static class MapRenderer
     {
+        private const double MinOvlContent = 0.5;
+        private const double MinOvlCells = 0.75;
+
         private static readonly int[] Facing16 = new int[256]
         {
             0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,
@@ -237,23 +240,23 @@ namespace MobiusEditor.Render
             // required size, and if isSmooth is false, the settings were already on pixel resize.
             if ((layers & MapLayerFlag.Template) != MapLayerFlag.None)
             {
-                TemplateType clear = map.TemplateTypes.Where(t => t.Flags == TemplateTypeFlag.Clear).FirstOrDefault();
+                TemplateType clear = map.TemplateTypes.FirstOrDefault(t => t.Flags == TemplateTypeFlag.Clear);
                 foreach (Point topLeft in renderLocations())
                 {
                     Template template = map.Templates[topLeft];
                     TemplateType ttype = template?.Type ?? clear;
                     string name = ttype.Name;
-                    // Old code; produces incorrect tiling on megmaps. Retained for testing purposes.
+                    // Old code; produces incorrect tiling on megamaps. Retained for research purposes since it appears in some prerelease screenshots.
                     //map.Metrics.GetCell(topLeft, out int cell);
                     //int icon = template?.Icon ?? ((cell & 0x03) | ((cell >> 4) & 0x0C));
                     // For clear terrain, calculate icon from 0-15 using map position.
                     int icon = template?.Icon ?? ((topLeft.X & 0x03) | (topLeft.Y & 0x03) << 2);
-                    // If something is actually placed on the map, show it, even if it has no graphics.
                     string tileName = "template_" + name + "_" + icon.ToString("D4") + "_" + tileSize.Width + "x" + tileSize.Height + (isSmooth ? "_smooth" : String.Empty);
                     Bitmap tileImg = cacheManager.GetImage(tileName);
                     Rectangle renderBounds = new Rectangle(topLeft.X * tileSize.Width, topLeft.Y * tileSize.Height, tileSize.Width, tileSize.Height);
                     if (tileImg == null)
                     {
+                        // If something is actually placed on the map, show it, even if it has no graphics.
                         bool success = Globals.TheTilesetManager.GetTileData(name, icon, out Tile tile, true, false);
                         if (tile != null && tile.Image != null)
                         {
@@ -475,16 +478,16 @@ namespace MobiusEditor.Render
             {
                 if (bld.IsPreview)
                 {
-                    alphaFactor = Globals.PreviewAlphaFloat;
+                    alphaFactor = Globals.PreviewAlpha;
                 }
                 if (!bld.IsPrebuilt)
                 {
-                    alphaFactor *= Globals.UnbuiltAlphaFloat;
+                    alphaFactor *= Globals.UnbuiltAlpha;
                 }
             }
             else if (smudge.IsPreview)
             {
-                alphaFactor = Globals.PreviewAlphaFloat;
+                alphaFactor = Globals.PreviewAlpha;
             }
             alphaFactor = alphaFactor.Restrict(0, 1);
             string tileName = "smudge_" + smudge.Type.Name + "_" + smudge.Icon.ToString("D4") + "_" + tileSize.Width + "x" + tileSize.Height + (isSmoothRendering ? "_smooth" : String.Empty);
@@ -557,7 +560,7 @@ namespace MobiusEditor.Render
                 float alphaFactor = 1.0f;
                 if (!fullOpaque && overlay.IsPreview)
                 {
-                    alphaFactor = Globals.PreviewAlphaFloat;
+                    alphaFactor = Globals.PreviewAlpha;
                 }
                 Color tint = Color.White;
                 if (overlay.Type.IsResource && mapBounds.HasValue && !mapBounds.Value.Contains(topLeft))
@@ -620,7 +623,7 @@ namespace MobiusEditor.Render
             {
                 if (terrain.IsPreview)
                 {
-                    alphaFactor *= Globals.PreviewAlphaFloat;
+                    alphaFactor *= Globals.PreviewAlpha;
                 }
                 alphaFactor = alphaFactor.Restrict(0, 1);
             }
@@ -660,11 +663,11 @@ namespace MobiusEditor.Render
             {
                 if (building.IsPreview)
                 {
-                    alphaFactor *= Globals.PreviewAlphaFloat;
+                    alphaFactor *= Globals.PreviewAlpha;
                 }
                 if (!building.IsPrebuilt)
                 {
-                    alphaFactor *= Globals.UnbuiltAlphaFloat;
+                    alphaFactor *= Globals.UnbuiltAlpha;
                 }
                 alphaFactor = alphaFactor.Restrict(0, 1);
             }
@@ -856,7 +859,7 @@ namespace MobiusEditor.Render
             ITeamColor teamColor = color == null ? null : Globals.TheTeamColorManager[color];
             Tile tile = null;
             // InfantryType.Init() should have taken care of RA's classic civilian remap mess at this point, and remapped all cached source graphics.
-            // This code does not use GraphicsOverride; Init also takes care of that.
+            // This code does not use ImageOverride; Init also takes care of that.
             string image = infType.GraphicsSource ?? infType.Name;
             bool success = Globals.TheTilesetManager.GetTeamColorTileData(image, icon, teamColor, out tile, true, false);
             Size imSize = tile.Image.Size;
@@ -889,7 +892,7 @@ namespace MobiusEditor.Render
             {
                 if (infantry.IsPreview)
                 {
-                    alphaFactor *= Globals.PreviewAlphaFloat;
+                    alphaFactor *= Globals.PreviewAlpha;
                 }
                 alphaFactor = alphaFactor.Restrict(0, 1);
             }
@@ -1138,7 +1141,7 @@ namespace MobiusEditor.Render
             {
                 if (unit.IsPreview)
                 {
-                    alphaFactor *= Globals.PreviewAlphaFloat;
+                    alphaFactor *= Globals.PreviewAlpha;
                 }
                 alphaFactor = alphaFactor.Restrict(0, 1);
             }
@@ -1293,7 +1296,7 @@ namespace MobiusEditor.Render
             double sizeMultiplier = 1;
             if (waypoint.IsPreview)
             {
-                alphaFactor *= Globals.PreviewAlphaFloat;
+                alphaFactor *= Globals.PreviewAlpha;
             }
             alphaFactor = alphaFactor.Restrict(0, 1);
             int mpId = soloMission ? -1 : Waypoint.GetMpIdFromFlag(waypoint.Flags);
@@ -1496,7 +1499,7 @@ namespace MobiusEditor.Render
 
         public static void RenderAllBoundsFromPoint<T>(Graphics graphics, Rectangle visibleCells, Size tileSize, IEnumerable<(Point, T)> renderList)
         {
-            RenderAllBoundsFromPoint(graphics, visibleCells, tileSize, renderList.Select(tp => tp.Item1), Color.Green);
+            RenderAllBoundsFromPoint(graphics, visibleCells, tileSize, renderList.Select(tp => tp.Item1), Globals.LineColorBounds);
         }
 
         public static void RenderAllBoundsFromPoint(Graphics graphics, Rectangle visibleCells, Size tileSize, IEnumerable<Point> renderList, Color boundsColor)
@@ -1523,19 +1526,19 @@ namespace MobiusEditor.Render
             }
         }
 
-        public static void RenderAllOccupierBoundsGreen<T>(Graphics graphics, Rectangle visibleCells, Size tileSize, IEnumerable<(Point, T)> occupiers) where T : ICellOccupier, ICellOverlapper
+        public static void RenderAllOccupierBoundBoxes<T>(Graphics graphics, Rectangle visibleCells, Size tileSize, IEnumerable<(Point, T)> occupiers) where T : ICellOccupier, ICellOverlapper
         {
-            RenderAllOccupierBounds(graphics, visibleCells, tileSize, occupiers, Color.Green, Color.Transparent);
+            RenderAllOccupierBounds(graphics, visibleCells, tileSize, occupiers, Globals.LineColorBounds, Color.Transparent);
         }
 
-        public static void RenderAllOccupierCellsRed<T>(Graphics graphics, Rectangle visibleCells, Size tileSize, IEnumerable<(Point, T)> occupiers) where T : ICellOccupier, ICellOverlapper
+        public static void RenderAllOccupierCells<T>(Graphics graphics, Rectangle visibleCells, Size tileSize, IEnumerable<(Point, T)> occupiers) where T : ICellOccupier, ICellOverlapper
         {
-            RenderAllOccupierBounds(graphics, visibleCells, tileSize, occupiers, Color.Transparent, Color.Red);
+            RenderAllOccupierBounds(graphics, visibleCells, tileSize, occupiers, Color.Transparent, Globals.LineColorCells);
         }
 
         public static void RenderAllOccupierBounds<T>(Graphics graphics, Rectangle visibleCells, Size tileSize, IEnumerable<(Point, T)> occupiers) where T : ICellOccupier, ICellOverlapper
         {
-            RenderAllOccupierBounds(graphics, visibleCells, tileSize, occupiers, Color.Green, Color.Red);
+            RenderAllOccupierBounds(graphics, visibleCells, tileSize, occupiers, Globals.LineColorBounds, Globals.LineColorCells);
         }
 
         public static void RenderAllOccupierBounds<T>(Graphics graphics, Rectangle visibleCells, Size tileSize, IEnumerable<(Point, T)> occupiers, Color boundsColor, Color occupierColor) where T : ICellOccupier, ICellOverlapper
@@ -1615,7 +1618,8 @@ namespace MobiusEditor.Render
             }
             // To show an outline, something needs to be overlapped, and the total overlapped sub-cells must be at least half of the visible content.
             // The "at least 3/4th of the graphics-occupied cells" check isn't useful on Overlay since they're 1-cell objects.
-            overlay.IsOverlapped = overlappedSubPositions > 0 && overlappedSubPositions * 2 >= occupiedSubPositions;
+            overlay.IsOverlapped = overlappedSubPositions > 0
+                && overlappedSubPositions >= (occupiedSubPositions * MinOvlContent);
         }
 
         public static void CheckInfantryOverlap(Map map, InfantryGroup group, Point location)
@@ -1682,7 +1686,9 @@ namespace MobiusEditor.Render
             }
             // To show an outline, something needs to be overlapped, the total overlapped sub-cells must be at least half of the visible content,
             // and at least 3/4th of the graphics-occupied cells need to be at least partially overlapped.
-            techno.IsOverlapped = overlappedSubPositions > 0 && overlappedSubPositions * 2 >= occupiedSubPositions && overlappedCells * 4 / 3 >= opaquePoints.Length;
+            techno.IsOverlapped = overlappedSubPositions > 0
+                && overlappedSubPositions >= (occupiedSubPositions * MinOvlContent)
+                && overlappedCells >= (opaquePoints.Length * MinOvlCells);
         }
 
         public static void RenderAllCrateOutlines(Graphics g, GameInfo gameInfo, Map map, Rectangle visibleCells, Size tileSize, double tileScale, bool onlyIfBehindObjects)
@@ -1707,6 +1713,8 @@ namespace MobiusEditor.Render
             Dictionary<Point, Overlay> includedPoints = new Dictionary<Point, Overlay>();
             List<int> includedCells = new List<int>();
             float outlineThickness = 0.05f;
+            // This is unrelated to rendering. This gives the alpha threshold for considering something transparent
+            // to generate the outline. This needs to be the midway point for classic, but much lower for remastered.
             byte alphaThreshold = (byte)(Globals.UseClassicFiles ? 0x80 : 0x40);
             // Get all included points in an initial sweep so they're all available in the second processing step.
             foreach ((int cell, Overlay overlay) in map.Overlay)
@@ -1732,7 +1740,7 @@ namespace MobiusEditor.Render
                 }
                 OverlayType ovlt = overlay.Type;
                 Size cellSize = new Size(1, 1);
-                Color outlineCol = Color.FromArgb(0xA0, outlineColor);
+                Color outlineCol = Color.FromArgb(Globals.OutlineAlpha.ToColorAlpha(), outlineColor);
                 Overlay tstOvl;
                 // If this is a wall, exclude edge cells on sides that are the same type of wall, so they connect properly.
                 bool includeAbove = !ovlt.IsWall || !includedPoints.TryGetValue(p.OffsetPoint(0, -1), out tstOvl) || tstOvl.Type.ID != ovlt.ID;
@@ -1754,7 +1762,7 @@ namespace MobiusEditor.Render
                                 ri.RenderAction(ig);
                             }
                         }
-                        paintAreaRel = ImageUtils.GetOutline(tileSize, bm, outlineThickness, alphaThreshold, Globals.UseClassicFiles);
+                        paintAreaRel = ImageUtils.GetOutline(tileSize, bm, outlineThickness, alphaThreshold, !Globals.UseClassicFiles);
                         // Wall connecting: if any side cells should be excluded so they connect to neighbouring cells,
                         // intersect the region with another region containing only the desired side cells.
                         if (ovlt.IsWall && aroundMask != (1 | 2 | 4 | 8))
@@ -1798,6 +1806,8 @@ namespace MobiusEditor.Render
         public static void RenderAllInfantryOutlines(Graphics g, Map map, Rectangle visibleCells, Size tileSize, bool onlyIfBehindObjects)
         {
             float outlineThickness = 0.05f;
+            // This is unrelated to rendering. This gives the alpha threshold for considering something transparent
+            // to generate the outline. This needs to be the midway point for classic, but much lower for remastered.
             byte alphaThreshold = (byte)(Globals.UseClassicFiles ? 0x80 : 0x40);
             //double lumThreshold = 0.01d;
             visibleCells.Inflate(1, 1);
@@ -1820,7 +1830,7 @@ namespace MobiusEditor.Render
                         continue;
                     }
                     string color = GetOutlineColor(infantry.House, map);
-                    Color outlineCol = Color.FromArgb(0x80, Globals.TheTeamColorManager.GetBaseColor(color));
+                    Color outlineCol = Color.FromArgb(Globals.OutlineAlpha.ToColorAlpha(), Globals.TheTeamColorManager.GetBaseColor(color));
                     string infId = "outline_" + typeof(InfantryType).Name + "_" + infantry.Type.Name + '_' + ((int)ist) + '_' + infantry.Direction.ID + "_" + tileSize.Width + "x" + tileSize.Height;
                     RegionData paintAreaRel = Globals.TheShapeCacheManager.GetShape(infId);
                     if (paintAreaRel == null)
@@ -1831,7 +1841,7 @@ namespace MobiusEditor.Render
                             {
                                 RenderInfantry(null, new Point(1, 1), tileSize, infantry, ist, true).RenderAction(ig);
                             }
-                            paintAreaRel = ImageUtils.GetOutline(tileSize, bm, outlineThickness, alphaThreshold, Globals.UseClassicFiles);
+                            paintAreaRel = ImageUtils.GetOutline(tileSize, bm, outlineThickness, alphaThreshold, !Globals.UseClassicFiles);
                             Globals.TheShapeCacheManager.AddShape(infId, paintAreaRel);
                         }
                     }
@@ -1907,6 +1917,8 @@ namespace MobiusEditor.Render
             where T: ITechno, ICellOverlapper, ICellOccupier, ICloneable
         {
             float outlineThickness = 0.05f;
+            // This is unrelated to rendering. This gives the alpha threshold for considering something transparent
+            // to generate the outline. This needs to be the midway point for classic, but much lower for remastered.
             byte alphaThreshold = (byte)(Globals.UseClassicFiles ? 0x80 : 0x40);
             //double lumThreshold = 0.01d;
             visibleCells.Inflate(1, 1);
@@ -1927,10 +1939,10 @@ namespace MobiusEditor.Render
                 int maskX = opaqueMask == null ? 0 : opaqueMask.GetLength(1);
                 // If not in currently viewed area, ignore.
                 Size cellSize = new Size(maskX + 2, maskY + 2);
-                Color houseCol = fallbackColor;
+                Color houseCol = Color.FromArgb(Globals.OutlineAlpha.ToColorAlpha(), fallbackColor);
                 if (placedObj.House != null && colorPick != null)
                 {
-                    houseCol = Color.FromArgb(0x80, Globals.TheTeamColorManager.GetBaseColor(colorPick(placedObj.House)));
+                    houseCol = Color.FromArgb(Globals.OutlineAlpha.ToColorAlpha(), Globals.TheTeamColorManager.GetBaseColor(colorPick(placedObj.House)));
                 }
                 string id = "outline_" + placedObj.TechnoType.GetType().Name + "_" + placedObj.TechnoType.Name + "_fr" + placedObj.DrawFrameCache + "_" + tileSize.Width + "x" + tileSize.Height;
                 RegionData paintAreaRel = Globals.TheShapeCacheManager.GetShape(id);
@@ -1943,7 +1955,7 @@ namespace MobiusEditor.Render
                         {
                             RenderAction(ig, new Point(1, 1), toRender);
                         }
-                        paintAreaRel = ImageUtils.GetOutline(tileSize, bm, outlineThickness, alphaThreshold, Globals.UseClassicFiles);
+                        paintAreaRel = ImageUtils.GetOutline(tileSize, bm, outlineThickness, alphaThreshold, !Globals.UseClassicFiles);
                         Globals.TheShapeCacheManager.AddShape(id, paintAreaRel);
                     }
                 }
@@ -2044,7 +2056,7 @@ namespace MobiusEditor.Render
             {
                 return renderInfo;
             }
-            OverlayType type = map.OverlayTypes.Where(ov => ov.IsFootballField).FirstOrDefault();
+            OverlayType type = map.OverlayTypes.FirstOrDefault(ov => ov.IsFootballField);
             if (type == null)
             {
                 return renderInfo;
@@ -2303,7 +2315,7 @@ namespace MobiusEditor.Render
                             new Point(topLeft.X * tileSize.Width, topLeft.Y * tileSize.Height),
                             new Size(maxSize.Width * tileSize.Width, maxSize.Height * tileSize.Height)
                         );
-                        using (SolidBrush fakeTextBrush = new SolidBrush(Color.FromArgb(forPreview ? Globals.PreviewAlphaInt : 255, textColor)))
+                        using (SolidBrush fakeTextBrush = new SolidBrush(Color.FromArgb(forPreview ? Globals.PreviewAlpha.ToColorAlpha() : 255, textColor)))
                         using (Font font = graphics.GetAdjustedFont(fakeText, SystemFonts.DefaultFont, buildingBounds.Width, buildingBounds.Height,
                             Math.Max(1, (int)Math.Round(12 * tileScaleHorFont)), Math.Max(1, (int)Math.Round(24 * tileScaleHorFont)), stringFormat, true))
                         {
@@ -2460,7 +2472,7 @@ namespace MobiusEditor.Render
                             {
                                 Size size = new Size(terrain.Type.Size.Width * Globals.OriginalTileWidth, terrain.Type.Size.Height * Globals.OriginalTileHeight);
                                 triggers = new (string, Rectangle, int)[] { (terrain.Trigger, new Rectangle(location, size),
-                                    terrain.IsPreview ? Globals.PreviewAlphaInt : 256) };
+                                    terrain.IsPreview ? Globals.PreviewAlpha.ToColorAlpha() : 256) };
                             }
                         }
                     }
@@ -2471,7 +2483,7 @@ namespace MobiusEditor.Render
                             if (visibleCells.Contains(topLeft))
                             {
                                 triggers = new (string, Rectangle, int)[] { (unit.Trigger, new Rectangle(location, Globals.OriginalTileSize),
-                                    unit.IsPreview ? Globals.PreviewAlphaInt : 256) };
+                                    unit.IsPreview ? Globals.PreviewAlpha.ToColorAlpha() : 256) };
                             }
                         }
                     }
@@ -2514,7 +2526,7 @@ namespace MobiusEditor.Render
                                         break;
                                 }
                                 Rectangle bounds = new Rectangle(location + offset, boundSize);
-                                infantryTriggers.Add((infantry.Trigger, bounds, infantry.IsPreview ? Globals.PreviewAlphaInt : 256));
+                                infantryTriggers.Add((infantry.Trigger, bounds, infantry.IsPreview ? Globals.PreviewAlpha.ToColorAlpha() : 256));
                             }
                             triggers = infantryTriggers.ToArray();
                         }
@@ -2538,7 +2550,7 @@ namespace MobiusEditor.Render
                             {
                                 Size size = new Size(building.Type.Size.Width * Globals.OriginalTileWidth, building.Type.Size.Height * Globals.OriginalTileHeight);
                                 allTriggers.Add((building.Trigger, new Rectangle(location, size),
-                                    building.IsPreview ? Globals.PreviewAlphaInt : 256));
+                                    building.IsPreview ? Globals.PreviewAlpha.ToColorAlpha() : 256));
                             }
                         }
                     }
@@ -2701,6 +2713,10 @@ namespace MobiusEditor.Render
         public static void RenderHomeWayPointBox(Graphics graphics, IGamePlugin plugin, Map map, Rectangle? visibleCells, Size tileSize,
             Waypoint homePoint, Color Color)
         {
+            if (Color.A == 0)
+            {
+                return;
+            }
             if (homePoint == null)
             {
                 homePoint = map.Waypoints.FirstOrDefault(w => w.Flags.HasFlag(WaypointFlag.Home) && !w.IsPreview);
@@ -2751,9 +2767,9 @@ namespace MobiusEditor.Render
         /// <param name="graphics">Graphics to paint on.</param>
         /// <param name="map">Map to read metrics from.</param>
         /// <param name="visibleCells">If given, only draw inside this area.</param>
-        /// <param name="tileSize"></param>
-        /// <param name="cellRoute"></param>
-        /// <param name="validWayPoints"></param>
+        /// <param name="tileSize">Tile size</param>
+        /// <param name="cellRoute">Waypoint route, in cells, generated by <see cref="Map.GetTeamTypeRoute(List{TeamTypeMission}, out List{int?})"/>.</param>
+        /// <param name="validWayPoints">List of extra info for <paramref name="cellRoute"/> indicating which ones are known waypoints. Non-waypoint entries are -1 for raw cells, or null to indicate a loop order.</param>
         public static void RenderWaypointsPath(Graphics graphics, Map map, Rectangle? visibleCells, Size tileSize, List<int?> cellRoute, List<int?> validWayPoints)
         {
             if (cellRoute == null || validWayPoints == null || cellRoute.Count != validWayPoints.Count)
@@ -2773,11 +2789,11 @@ namespace MobiusEditor.Render
                 points.Add(pt);
             }
             // Can't draw lines without at least two points.
-            if (points.Where(p => p.HasValue).Count() < 2)
+            if (points.Count(p => p.HasValue) < 2)
             {
                 return;
             }
-            Rectangle? rect = visibleCells.Value.AdjustToScale(tileSize);
+            Rectangle? rect = visibleCells.HasValue ? (Rectangle?)visibleCells.Value.AdjustToScale(tileSize) : null;
             // will always succeed; we already tested that at least two exist.
             int first = Enumerable.Range(0, points.Count).FirstOrDefault(i => points[i].HasValue);
             PointF? beforePrevious = null;
@@ -2811,109 +2827,159 @@ namespace MobiusEditor.Render
             }
         }
 
-        public static void RenderAllBuildingEffectRadiuses(Graphics graphics, Map map, Rectangle visibleCells, Size tileSize, int effectRadius, Building selected)
+        public static void RenderAllBuildingEffectRadiuses(Graphics graphics, Map map, Rectangle visibleCells, Size tileSize, Building selected)
         {
-            foreach ((Point topLeft, Building building) in map.Buildings.OfType<Building>()
-                .Where(b => b.Occupier.Type.IsGapGenerator))
+            // This might technically be used for more effects. For now, it's just gap generation.
+            foreach ((Point topLeft, Building building) in map.Buildings.OfType<Building>())
             {
-                RenderBuildingEffectRadius(graphics, visibleCells, tileSize, effectRadius, building, topLeft, selected);
+                RenderBuildingEffectRadius(graphics, map, visibleCells, tileSize, building, topLeft, selected);
             }
         }
 
-        public static void RenderBuildingEffectRadius(Graphics graphics, Rectangle visibleCells, Size tileSize, int effectRadius, Building building, Point topLeft, Building selected)
+        public static void RenderBuildingEffectRadius(Graphics graphics, Map map, Rectangle visibleCells, Size tileSize, Building building, Point topLeft, Building selected)
         {
-            if (!building.Type.IsGapGenerator)
+            // This might technically be used for more effects. For now, it's just gap generation.
+            if (building.Type.IsGapGenerator)
+            {
+                RenderBuildingRangeRadius(graphics, visibleCells, tileSize, map.GapRadius, building, topLeft, selected, false);
+            }
+        }
+
+        public static void RenderBuildingRangeRadius(Graphics graphics, Rectangle visibleCells, Size tileSize, int radius, Building building, Point topLeft, Building selected, bool octagonal)
+        {
+            if (radius == 0)
+            {
+                return;
+            }
+            bool[,] cells = building.Type.BaseOccupyMask;
+            int maskY = cells.GetLength(0);
+            int maskX = cells.GetLength(1);
+            Rectangle circleCellBounds = GeneralUtils.GetBoxFromCenterCell(topLeft, maskX, maskY, radius, radius, new Size(1,1), out _);
+            Rectangle circleBounds = GeneralUtils.GetBoxFromCenterCell(topLeft, maskX, maskY, radius, radius, tileSize, out Point center);
+            if (!visibleCells.IntersectsWith(circleCellBounds))
             {
                 return;
             }
             ITeamColor tc = Globals.TheTeamColorManager[building.House?.BuildingTeamColor];
             Color circleColor = Globals.TheTeamColorManager.GetBaseColor(tc?.Name);
-            bool[,] cells = building.Type.BaseOccupyMask;
-            int maskY = cells.GetLength(0);
-            int maskX = cells.GetLength(1);
-            Rectangle circleCellBounds = GeneralUtils.GetBoxFromCenterCell(topLeft, maskX, maskY, effectRadius, effectRadius, new Size(1,1), out _);
-            Rectangle circleBounds = GeneralUtils.GetBoxFromCenterCell(topLeft, maskX, maskY, effectRadius, effectRadius, tileSize, out Point center);
-            if (visibleCells.IntersectsWith(circleCellBounds))
+            float alphaFactor = building == selected ? Globals.RangeEditAlpha : Globals.RangeAlpha;
+            if (alphaFactor == 0) 
             {
-                float alphaFactor = 1.0f;
-                if (building.IsPreview)
-                {
-                    alphaFactor *= Globals.PreviewAlphaFloat;
-                }
-                if (!building.IsPrebuilt)
-                {
-                    alphaFactor *= Globals.UnbuiltAlphaFloat;
-                }
-                int alphaFactorInt = (int)Math.Round(alphaFactor * 256).Restrict(0, 255);
-                Color alphacorr = Color.FromArgb(alphaFactorInt, circleColor);
-                Point[] points = GetEightCirclePoints(circleBounds, center);
-                RenderCircleDiagonals(graphics, tileSize, alphacorr, center, points);
+                return;
+            }
+            if (building.IsPreview)
+            {
+                alphaFactor *= Globals.PreviewAlpha;
+            }
+            if (!building.IsPrebuilt)
+            {
+                alphaFactor *= Globals.UnbuiltAlpha;
+            }
+            int alphaFactorInt = alphaFactor.ToColorAlpha();
+            Color alphacorr = Color.FromArgb(alphaFactorInt, circleColor);
+            Point[] points = GetEightCirclePoints(circleBounds, center, !octagonal || Globals.FixOctagonRange);
+            RenderCircleDiagonals(graphics, tileSize, alphacorr, center, points);
+            if (octagonal)
+            {
+                DrawDashesPolygon(graphics, circleBounds, tileSize, alphacorr, true, points);
+            }
+            else
+            {
                 DrawDashesCircle(graphics, circleBounds, tileSize, alphacorr, true, -1.25f, 2.5f);
             }
         }
 
-        public static void RenderAllUnitEffectRadiuses(Graphics graphics, Map map, Rectangle visibleCells, Size tileSize, int jamRadius, Unit selected)
+        public static void RenderAllUnitEffectRadiuses(Graphics graphics, Map map, Rectangle visibleCells, Size tileSize, Unit selected)
         {
-            foreach ((Point topLeft, Unit unit) in map.Technos.OfType<Unit>()
-                .Where(b => b.Occupier.Type.IsGapGenerator || b.Occupier.Type.IsJammer))
+            foreach ((Point cell, Unit unit) in map.Technos.OfType<Unit>())
             {
-                RenderUnitEffectRadius(graphics, tileSize, jamRadius, unit, topLeft, visibleCells, selected);
+                RenderUnitEffectRadius(graphics, map, tileSize, unit, cell, visibleCells, selected);
             }
         }
 
-        public static void RenderUnitEffectRadius(Graphics graphics, Size tileSize, int jamRadius, Unit unit, Point cell, Rectangle visibleCells, Unit selected)
+        public static void RenderUnitEffectRadius(Graphics graphics, Map map, Size tileSize, Unit unit, Point cell, Rectangle visibleCells, Unit selected)
         {
-            bool isJammer = unit.Type.IsJammer;
-            bool isGapGen = unit.Type.IsGapGenerator;
-            if (!isJammer && !isGapGen)
+            if (unit.Type.IsJammer)
+            {
+                // Uses the radar jammer range from the rules.
+                RenderUnitRangeRadius(graphics, tileSize, map.RadarJamRadius, unit, cell, visibleCells, selected, true);
+            }
+            if (unit.Type.IsGapGenerator)
+            {
+                RenderMobileGapEffectRadius(graphics, tileSize, unit, cell, visibleCells, selected);
+            }
+        }
+
+        public static void RenderUnitRangeRadius(Graphics graphics, Size tileSize, int radius, Unit unit, Point cell, Rectangle visibleCells, Unit selected, bool octagonal)
+        {
+            if (radius == 0)
+            {
+                return;
+            }
+            Rectangle circleCellBounds = GeneralUtils.GetBoxFromCenterCell(cell, 1, 1, radius, radius, new Size(1, 1), out _);
+            Rectangle circleBounds = GeneralUtils.GetBoxFromCenterCell(cell, 1, 1, radius, radius, tileSize, out Point center);
+            if (!visibleCells.IntersectsWith(circleCellBounds))
             {
                 return;
             }
             ITeamColor tc = Globals.TheTeamColorManager[unit.House?.BuildingTeamColor];
             Color circleColor = Globals.TheTeamColorManager.GetBaseColor(tc?.Name);
-            float alphaFactor = 1.0f;
+            float alphaFactor = unit == selected ? Globals.RangeEditAlpha : Globals.RangeAlpha;
+            if (alphaFactor == 0)
+            {
+                return;
+            }
             if (unit.IsPreview)
             {
-                alphaFactor *= Globals.PreviewAlphaFloat;
+                alphaFactor *= Globals.PreviewAlpha;
             }
             int alphaFactorInt = (int)Math.Round(alphaFactor * 256).Restrict(0, 255);
             Color alphacorr = Color.FromArgb(alphaFactorInt, circleColor);
-            if (isJammer)
+            // Westwood simplified Distance() to an octagonal shape, which is a bit wonky on large ranges like this.
+            Point[] points = GetEightCirclePoints(circleBounds, center, !octagonal || Globals.FixOctagonRange);
+            RenderCircleDiagonals(graphics, tileSize, alphacorr, center, points);
+            if (octagonal)
             {
-                // uses the radar jammer range from the rules.
-                if (jamRadius > 0)
-                {
-                    Rectangle circleCellBounds = GeneralUtils.GetBoxFromCenterCell(cell, 1, 1, jamRadius, jamRadius, new Size(1, 1), out _);
-                    Rectangle circleBounds = GeneralUtils.GetBoxFromCenterCell(cell, 1, 1, jamRadius, jamRadius, tileSize, out Point center);
-                    if (visibleCells.IntersectsWith(circleCellBounds))
-                    {
-                        Point[] points = GetEightCirclePoints(circleBounds, center);
-                        RenderCircleDiagonals(graphics, tileSize, alphacorr, center, points);
-                        // Westwood simplified Distance() to an octagonal shape, which is a bit wonky on large ranges like this.
-                        //DrawDashesCircle(graphics, circleBounds, tileSize, alphacorr, true, -1.25f, 2.5f);
-                        DrawDashesPolygon(graphics, circleBounds, tileSize, alphacorr, true, points);
-                    }
-                }
+                DrawDashesPolygon(graphics, circleBounds, tileSize, alphacorr, true, points);
             }
-            if (isGapGen)
+            else
             {
-                // uses specific 5x7 circle around the unit cell
-                double radiusX = 2.5;
-                double radiusY = 3.5;
-                Rectangle circleCellBounds = GeneralUtils.GetBoxFromCenterCell(cell, 1, 1, radiusX, radiusY, new Size(1, 1), out _);
-                Rectangle circleBounds = GeneralUtils.GetBoxFromCenterCell(cell, 1, 1, radiusX, radiusY, tileSize, out Point center);
-                if (visibleCells.IntersectsWith(circleCellBounds))
-                {
-                    Point[] points = GetEightCirclePoints(circleBounds, center);
-                    RenderCircleDiagonals(graphics, tileSize, alphacorr, center, points);
-                    DrawDashesCircle(graphics, circleBounds, tileSize, alphacorr, true, -1.25f, 2.5f);
-                }
+                DrawDashesCircle(graphics, circleBounds, tileSize, alphacorr, true, -1.25f, 2.5f);
             }
+
+        }
+
+        public static void RenderMobileGapEffectRadius(Graphics graphics, Size tileSize, Unit unit, Point cell, Rectangle visibleCells, Unit selected)
+        {
+            // uses specific 5x7 circle around the unit cell
+            double radiusX = 2.5;
+            double radiusY = 3.5;
+            Rectangle circleCellBounds = GeneralUtils.GetBoxFromCenterCell(cell, 1, 1, radiusX, radiusY, new Size(1, 1), out _);
+            Rectangle circleBounds = GeneralUtils.GetBoxFromCenterCell(cell, 1, 1, radiusX, radiusY, tileSize, out Point center);
+            if (!visibleCells.IntersectsWith(circleCellBounds))
+            {
+                return;
+            }
+            ITeamColor tc = Globals.TheTeamColorManager[unit.House?.BuildingTeamColor];
+            Color circleColor = Globals.TheTeamColorManager.GetBaseColor(tc?.Name);
+            float alphaFactor = unit == selected ? Globals.RangeEditAlpha : Globals.RangeAlpha;
+            if (alphaFactor == 0)
+            {
+                return;
+            }
+            if (unit.IsPreview)
+            {
+                alphaFactor *= Globals.PreviewAlpha;
+            }
+            int alphaFactorInt = alphaFactor.ToColorAlpha();
+            Color alphacorr = Color.FromArgb(alphaFactorInt, circleColor);
+            Point[] points = GetEightCirclePoints(circleBounds, center, true);
+            RenderCircleDiagonals(graphics, tileSize, alphacorr, center, points);
+            DrawDashesCircle(graphics, circleBounds, tileSize, alphacorr, true, -1.25f, 2.5f);
         }
 
         private static void RenderCircleDiagonals(Graphics graphics, Size tileSize, Color paintColor, Point center, Point[] circlepoints)
         {
-
             float penSize = Math.Max(1.0f, tileSize.Width / 16.0f);
             using (Pen linePen = new Pen(paintColor, penSize))
             {
@@ -2926,13 +2992,14 @@ namespace MobiusEditor.Render
             }
         }
 
-        private static Point[] GetEightCirclePoints(Rectangle circleBounds, Point center)
+        private static Point[] GetEightCirclePoints(Rectangle circleBounds, Point center, bool regular)
         {
             int diamX = circleBounds.Width;
             int radX = diamX / 2;
             int diamY = circleBounds.Height;
             int radY = diamY / 2;
-            double sinDistance = Math.Sin(Math.PI * 45 / 180.0);
+            // Non-regular is the simplified "Dragon Strike" distance approximation used in the games.
+            double sinDistance = regular ? Math.Sin(Math.PI * 45.0 / 180.0) : (2.0 / 3.0);
             int sinX = (int)Math.Round(radX * sinDistance);
             int sinY = (int)Math.Round(radY * sinDistance);
             // These need to be in order to form a nice octagon for the radar jammer range.
@@ -2940,7 +3007,7 @@ namespace MobiusEditor.Render
                 /* N  */ new Point(center.X, center.Y - radY),
                 /* NE */ new Point(center.X + sinX, center.Y - sinY),
                 /* E  */ new Point(center.X + radX, center.Y),
-                /* SE */ new Point(center.X + sinX, center.Y + sinX),
+                /* SE */ new Point(center.X + sinX, center.Y + sinY),
                 /* S  */ new Point(center.X, center.Y + radY),
                 /* SW */ new Point(center.X - sinX, center.Y + sinY),
                 /* W  */ new Point(center.X - radX, center.Y),
@@ -3143,8 +3210,8 @@ namespace MobiusEditor.Render
                     Color textCol = isPreview ? previewTextColor : textColor;
                     Color fillCol = isPreview ? previewFillColor : fillColor;
                     Rectangle textBounds = new Rectangle(Point.Empty, tileBounds.Size);
-                    string trId = "trigger_" + trigger + "_" + ((uint)textCol.ToArgb()).ToString("X4");
-                    string bgId = "trig_bg_" + trigger + "_" + ((uint)fillCol.ToArgb()).ToString("X4");
+                    string trId = "trigger_" + trigger + "_" + ((uint)textCol.ToArgb()).ToString("X8");
+                    string bgId = "trig_bg_" + trigger + "_" + ((uint)fillCol.ToArgb()).ToString("X8");
 
                     Bitmap trigbm = Globals.TheShapeCacheManager.GetImage(trId);
                     if (trigbm == null)
@@ -3207,7 +3274,6 @@ namespace MobiusEditor.Render
                             {
                                 fillctg.CompositingMode = CompositingMode.SourceCopy;
                                 fillctg.FillRegion(clear, clearArea);
-                                fillctg.CompositingMode = CompositingMode.SourceOver;
                             }
                         }
                         Globals.TheShapeCacheManager.AddImage(bgId, fillbm);
@@ -3260,13 +3326,12 @@ namespace MobiusEditor.Render
             graphics.PixelOffsetMode = backupPixelOffsetMode;
         }
 
-        public static void RenderMapBoundaries(Graphics graphics, Map map, Rectangle visibleCells, Size tileSize)
-        {
-            RenderMapBoundaries(graphics, map.Bounds, visibleCells, tileSize, Color.Cyan);
-        }
-
         public static void RenderMapBoundaries(Graphics graphics, Rectangle bounds, Rectangle visibleCells, Size tileSize, Color color)
         {
+            if (color.A == 0)
+            {
+                return;
+            }
             // Inflate so you'd see the indicator if it's at the edge.
             visibleCells.Inflate(1, 1);
             Rectangle cropped = bounds;
@@ -3290,6 +3355,10 @@ namespace MobiusEditor.Render
 
         public static void RenderMapSymmetry(Graphics graphics, Rectangle bounds, Size tileSize, Color color)
         {
+            if (color.A == 0)
+            {
+                return;
+            }
             Rectangle boundsRect = Rectangle.FromLTRB(
                 bounds.Left * tileSize.Width,
                 bounds.Top * tileSize.Height,
@@ -3310,6 +3379,10 @@ namespace MobiusEditor.Render
 
         public static void RenderMapGrid(Graphics graphics, Rectangle renderBounds, Rectangle mapBounds, bool mapBoundsRendered, Size tileSize, Color color)
         {
+            if (color.A == 0)
+            {
+                return;
+            }
             Rectangle boundvisibleCells = mapBounds;
             boundvisibleCells.Intersect(renderBounds);
             int startY = boundvisibleCells.Y;
@@ -3369,13 +3442,18 @@ namespace MobiusEditor.Render
         /// <param name="ignoreCells">Cells to completely ignore during the drawing operation.</param>
         /// <param name="forPreview">Indicates this is painted for placement preview purposes, meaning colours with their alpha set to 0 are restored and also handled.</param>
         /// <param name="soft">True to paint the hashing with only 25% alpha instead of the usual 50%.</param>
-        public static void RenderHashAreas(Graphics graphics, IGamePlugin plugin, CellGrid<Template> templates, OccupierSet<ICellOccupier> technos, OccupierSet<ICellOccupier> buildings, Size tileSize, Rectangle visibleCells, HashSet<Point> ignoreCells, bool forPreview, bool soft)
+        public static void RenderHashAreas(Graphics graphics, IGamePlugin plugin, CellGrid<Template> templates, OccupierSet<ICellOccupier> technos, OccupierSet<ICellOccupier> buildings, Size tileSize, Rectangle visibleCells, HashSet<Point> ignoreCells, bool forPreview, bool usePreviewAlpha)
         {
+            float alpha = usePreviewAlpha ? Globals.HashAlphaPreview : Globals.HashAlpha;
+            if (alpha == 0)
+            {
+                return;
+            }
             // Check which cells need to be marked.
             LandType clearLand = LandType.Clear;
             // Fetch the terrain type for clear terrain on this theater.
             IEnumerable<Point> points = visibleCells.Points();
-            TemplateType clear = plugin.Map.TemplateTypes.Where(t => t.Flags.HasFlag(TemplateTypeFlag.Clear)).FirstOrDefault();
+            TemplateType clear = plugin.Map.TemplateTypes.FirstOrDefault(t => t.Flags.HasFlag(TemplateTypeFlag.Clear));
             clearLand = clear.LandTypes.Length > 0 ? clear.LandTypes[0] : LandType.Clear;
             HashSet<LandType> usedLandTypes = plugin.Map.UsedLandTypes;
             Dictionary<LandType, Color> landColorsMapping = GetLandColorsMapping();
@@ -3441,7 +3519,7 @@ namespace MobiusEditor.Render
                     continue;
                 }
                 curCol = Color.FromArgb(255, curCol);
-                string hashId = "hashing_" + tileWidth + "x" + tileHeight + "_" + ((uint)curCol.ToArgb()).ToString("X4");
+                string hashId = "hashing_" + tileWidth + "x" + tileHeight + "_" + ((uint)curCol.ToArgb()).ToString("X8");
                 Bitmap hashBmp = Globals.TheShapeCacheManager.GetImage(hashId);
                 if (hashBmp == null)
                 {
@@ -3450,7 +3528,7 @@ namespace MobiusEditor.Render
                 }
                 using (ImageAttributes imageAttributes = new ImageAttributes())
                 {
-                    imageAttributes.SetColorMatrix(GetColorMatrix(Color.White, 1.0f, soft ? 0.25f : 0.50f));
+                    imageAttributes.SetColorMatrix(GetColorMatrix(Color.White, 1.0f, alpha));
                     for (int y = visibleCells.Y; y < visibleCells.Bottom; ++y)
                     {
                         for (int x = visibleCells.X; x < visibleCells.Right; ++x)

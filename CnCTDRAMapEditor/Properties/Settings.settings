@@ -74,6 +74,9 @@
     <Setting Name="DefaultExportScaleClassic" Type="System.Double" Scope="Application">
       <Value Profile="(Default)">1</Value>
     </Setting>
+    <Setting Name="DefaultExportClassicToPalette" Type="System.Boolean" Scope="Application">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
     <Setting Name="DefaultExportMultiInBounds" Type="System.Boolean" Scope="Application">
       <Value Profile="(Default)">True</Value>
     </Setting>
@@ -113,11 +116,35 @@
     <Setting Name="MinimumClampSize" Type="System.Drawing.Size" Scope="Application">
       <Value Profile="(Default)">30, 30</Value>
     </Setting>
-    <Setting Name="MapBackColor" Type="System.Drawing.Color" Scope="Application">
+    <Setting Name="FillColorBackground" Type="System.Drawing.Color" Scope="Application">
       <Value Profile="(Default)">32, 32, 32</Value>
     </Setting>
-    <Setting Name="MapGridColor" Type="System.Drawing.Color" Scope="Application">
+    <Setting Name="LineColorMapGrid" Type="System.Drawing.Color" Scope="Application">
       <Value Profile="(Default)">40, 0, 0, 255</Value>
+    </Setting>
+    <Setting Name="LineColorMap" Type="System.Drawing.Color" Scope="Application">
+      <Value Profile="(Default)">255, 0, 255, 255</Value>
+    </Setting>
+    <Setting Name="LineColorMapEdit" Type="System.Drawing.Color" Scope="Application">
+      <Value Profile="(Default)">255, 255, 0, 0</Value>
+    </Setting>
+    <Setting Name="LineColorBounds" Type="System.Drawing.Color" Scope="Application">
+      <Value Profile="(Default)">255, 0, 128, 0</Value>
+    </Setting>
+    <Setting Name="LineColorCells" Type="System.Drawing.Color" Scope="Application">
+      <Value Profile="(Default)">255, 255, 0, 0</Value>
+    </Setting>
+    <Setting Name="LineColorPlace" Type="System.Drawing.Color" Scope="Application">
+        <Value Profile="(Default)">255, 0, 0, 255</Value>
+    </Setting>
+    <Setting Name="LineColorConflict" Type="System.Drawing.Color" Scope="Application">
+        <Value Profile="(Default)">255, 255, 0, 0</Value>
+    </Setting>
+    <Setting Name="HashAlpha" Type="System.Single" Scope="Application">
+      <Value Profile="(Default)">0.5</Value>
+    </Setting>
+    <Setting Name="HashAlphaPreview" Type="System.Single" Scope="Application">
+      <Value Profile="(Default)">0.25</Value>
     </Setting>
     <Setting Name="HashColorLandClear" Type="System.Drawing.Color" Scope="Application">
       <Value Profile="(Default)">0, 255, 255, 255</Value>
@@ -146,6 +173,9 @@
     <Setting Name="HashColorTechnoFull" Type="System.Drawing.Color" Scope="Application">
       <Value Profile="(Default)">0, 170, 0</Value>
     </Setting>
+    <Setting Name="OutlineAlpha" Type="System.Single" Scope="Application">
+      <Value Profile="(Default)">0.7</Value>
+    </Setting>
     <Setting Name="OutlineColorCrateWood" Type="System.Drawing.Color" Scope="Application">
       <Value Profile="(Default)">255, 192, 64</Value>
     </Setting>
@@ -163,6 +193,12 @@
     </Setting>
     <Setting Name="IgnoreShadowOverlap" Type="System.Boolean" Scope="Application">
       <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="RangeAlpha" Type="System.Single" Scope="Application">
+      <Value Profile="(Default)">0.8</Value>
+    </Setting>
+    <Setting Name="RangeEditAlpha" Type="System.Single" Scope="Application">
+      <Value Profile="(Default)">1.0</Value>
     </Setting>
     <Setting Name="PreviewAlpha" Type="System.Single" Scope="Application">
       <Value Profile="(Default)">0.5</Value>
@@ -231,6 +267,15 @@
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="FixConcretePavement" Type="System.Boolean" Scope="Application">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="FixOctagonRange" Type="System.Boolean" Scope="Application">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="TdWideBridges" Type="System.Boolean" Scope="Application">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
+    <Setting Name="UpgradeTdBaseNodes" Type="System.Boolean" Scope="Application">
       <Value Profile="(Default)">False</Value>
     </Setting>
     <Setting Name="DrawSoleTeleports" Type="System.Boolean" Scope="Application">

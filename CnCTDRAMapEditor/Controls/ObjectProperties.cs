@@ -22,7 +22,6 @@ using System.Data;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
-using System.Reflection;
 using System.Windows.Forms;
 
 namespace MobiusEditor.Controls
@@ -36,7 +35,7 @@ namespace MobiusEditor.Controls
         private Bitmap captureDisabledImage;
         private Image captureUnknownImage;
         private string captureToolTip;
-        private Control tooltipShownOn;
+        private QuickToolTipTool tooltipTool = new QuickToolTipTool();
         private bool isMockObject;
         private HouseType originalHouse;
         private string originalTrigger;
@@ -178,7 +177,7 @@ namespace MobiusEditor.Controls
         public void CleanUp()
         {
             Object = null;
-            HideToolTip(this, new EventArgs());
+            tooltipTool.HideToolTip(toolTip1, this, true);
             lblTriggerTypesInfo.Image = null;
             lblCapturable.Image = null;
             if (triggerInfoImage != null)
@@ -289,18 +288,14 @@ namespace MobiusEditor.Controls
             Trigger trig = this.Plugin.Map.Triggers.FirstOrDefault(t => String.Equals(t.Name, selected, StringComparison.OrdinalIgnoreCase));
             triggerInfoToolTip = Map.MakeAllowedTriggersToolTip(filteredEvents, filteredActions, trig);
             triggerToolTip = Plugin.TriggerSummary(trig, true, false);
-            Point lblPos = lblTriggerTypesInfo.PointToScreen(Point.Empty);
-            Point cmbPos = triggerComboBox.PointToScreen(Point.Empty);
-            Rectangle lblRect = new Rectangle(lblPos, lblTriggerTypesInfo.Size);
-            Rectangle cmbTrigRect = new Rectangle(cmbPos, triggerComboBox.Size);
-            if (lblRect.Contains(pt))
+            if (QuickToolTipTool.MouseOnControl(lblTriggerTypesInfo))
             {
-                this.toolTip1.Hide(lblTriggerTypesInfo);
+                tooltipTool.HideToolTip(toolTip1, lblTriggerTypesInfo, true);
                 LblTriggerTypesInfo_MouseEnter(lblTriggerTypesInfo, e);
             }
-            else if (cmbTrigRect.Contains(pt))
+            else if (QuickToolTipTool.MouseOnControl(triggerComboBox))
             {
-                this.toolTip1.Hide(triggerComboBox);
+                tooltipTool.HideToolTip(toolTip1, triggerComboBox, true);
                 TriggerComboBox_MouseEnter(triggerComboBox, e);
             }
         }
@@ -356,7 +351,7 @@ namespace MobiusEditor.Controls
                     break;
                 case Building building:
                     {
-                        houseComboBox.Enabled = building.IsPrebuilt;
+                        houseComboBox.Enabled = building.IsPrebuilt || Plugin.GameInfo.AllowSelectBaseNodeHouse;
                         bool directionVisible = (building.Type != null) && building.Type.HasTurret;
                         directionComboBox.ValueMember = "Value";
                         directionComboBox.DisplayMember = "Label";
@@ -465,46 +460,54 @@ namespace MobiusEditor.Controls
 
         private void AdjustToStructurePrebuiltStatus(Building building, PropertiesComboBox houseComboBox)
         {
+            bool allowSelectBaseHouse = Plugin.GameInfo.AllowSelectBaseNodeHouse;
             if (building.BasePriority >= 0 && !building.IsPrebuilt)
             {
                 HouseType house = Plugin.Map.GetBaseHouse(Plugin.GameInfo);
-                if (house.ID >= 0)
-                {
-                    building.House = house;
-                }
-                else
+                if (Plugin.Map.HouseNone != null)
                 {
                     // Fix for changing the combobox to one only contain "None".
                     houseComboBox.DataBindings.Clear();
                     houseComboBox.ValueMember = "Value";
                     houseComboBox.DisplayMember = "Label";
-                    houseComboBox.DataSource = house.Yield().Select(t => ListItem.Create(t, t.Name)).ToArray();
-                    houseComboBox.SelectedIndex = 0;
-                    building.House = house;
+                    ListItem<HouseType>[] houses = Plugin.Map.HouseNone.Yield().Concat(
+                        Plugin.Map.Houses).Select(t => ListItem.Create(t.Type, t.Type.Name)).ToArray();
+                    houseComboBox.DataSource = houses;
+                    if (!allowSelectBaseHouse || building.House.Equals(Plugin.Map.BasicSection.Player))
+                    {
+                        building.House = house;
+                    }
                     houseComboBox.DataBindings.Add("SelectedValue", obj, "House", false, DataSourceUpdateMode.OnPropertyChanged);
+                }
+                else
+                {
+                    building.House = house;
                 }
             }
             else
             {
                 // Fix for restoring "None" to a normal House. Only needed for TD.
                 HouseType selected = houseComboBox.SelectedValue as HouseType;
-                if (selected != null && selected.IsBaseHouse && selected.IsSpecial)
+                if (Plugin.Map.HouseNone != null)
                 {
                     houseComboBox.DataBindings.Clear();
                     houseComboBox.ValueMember = "Value";
                     houseComboBox.DisplayMember = "Label";
                     ListItem<HouseType>[] houses = Plugin.Map.Houses.Select(t => ListItem.Create(t.Type, t.Type.Name)).ToArray();
                     houseComboBox.DataSource = houses;
-                    string opposing = Plugin.GameInfo.GetClassicOpposingPlayer(Plugin.Map.BasicSection.Player);
-                    HouseType restoredHouse = Plugin.Map.Houses.Where(h => h.Type.Equals(opposing)).FirstOrDefault()?.Type ?? houses.First().Value;
-                    building.House = restoredHouse;
+                    if (selected.IsSpecial)
+                    {
+                        string opposing = Plugin.GameInfo.GetClassicOpposingPlayer(Plugin.Map.BasicSection.Player);
+                        HouseType restoredHouse = Plugin.Map.Houses.FirstOrDefault(h => h.Type.Equals(opposing))?.Type ?? houses.First().Value;
+                        building.House = restoredHouse;
+                    }
                     houseComboBox.DataBindings.Add("SelectedValue", obj, "House", false, DataSourceUpdateMode.OnPropertyChanged);
                 }
             }
             if (!building.IsPrebuilt)
             {
                 building.Strength = 256;
-                building.Direction = Plugin.Map.BuildingDirectionTypes.Where(d => d.Equals(FacingType.North)).First();
+                building.Direction = Plugin.Map.BuildingDirectionTypes.First(d => d.Equals(FacingType.North));
                 building.Trigger = Trigger.None;
                 building.Sellable = false;
                 building.Rebuild = false;
@@ -513,7 +516,7 @@ namespace MobiusEditor.Controls
             {
                 directionComboBox.Enabled = building.IsPrebuilt;
             }
-            houseComboBox.Enabled = building.IsPrebuilt;
+            houseComboBox.Enabled = building.IsPrebuilt || allowSelectBaseHouse;
             strengthNud.Enabled = building.IsPrebuilt;
             triggerComboBox.Enabled = building.IsPrebuilt;
             if (sellableCheckBox.Visible)
@@ -579,12 +582,19 @@ namespace MobiusEditor.Controls
         private void TriggerComboBox_MouseEnter(object sender, EventArgs e)
         {
             Control target = sender as Control;
-            ShowToolTip(target, triggerToolTip);
+            if (String.IsNullOrEmpty(triggerToolTip))
+            {
+                tooltipTool.HideToolTip(toolTip1, tooltipTool.TooltipShownOn, true);
+            }
+            else
+            {
+                tooltipTool.ShowToolTip(toolTip1, target, triggerToolTip);
+            }
         }
 
         private void TriggerComboBox_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 TriggerComboBox_MouseEnter(sender, e);
             }
@@ -606,12 +616,12 @@ namespace MobiusEditor.Controls
                 tooltip = triggerInfoToolTip;
             }
             Control target = sender as Control;
-            ShowToolTip(target, tooltip);
+            tooltipTool.ShowToolTip(toolTip1, target, tooltip, true);
         }
 
         private void LblTriggerTypesInfo_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 LblTriggerTypesInfo_MouseEnter(sender, e);
             }
@@ -622,47 +632,21 @@ namespace MobiusEditor.Controls
             Control target = sender as Control;
             if (Object is Building)
             {
-                ShowToolTip(target, captureToolTip);
+                tooltipTool.ShowToolTip(toolTip1, target, captureToolTip);
             }
         }
 
         private void LblCapturable_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (tooltipTool.TooltipShownOn != sender)
             {
                 LblCapturable_MouseEnter(sender, e);
             }
         }
 
-        private void ShowToolTip(Control target, string message)
+        private void HideToolTip(object sender, EventArgs e)
         {
-            if (target == null || message == null || !target.Enabled)
-            {
-                this.HideToolTip(target, null);
-                return;
-            }
-            Point resPoint = target.PointToScreen(new Point(0, target.Height));
-            MethodInfo m = toolTip1.GetType().GetMethod("SetTool",
-                       BindingFlags.Instance | BindingFlags.NonPublic);
-            m.Invoke(toolTip1, new object[] { target, message, 2, resPoint });
-            this.tooltipShownOn = target;
-        }
-
-        public void HideToolTip(object sender, EventArgs e)
-        {
-            try
-            {
-                if (this.tooltipShownOn != null)
-                {
-                    this.toolTip1.Hide(this.tooltipShownOn);
-                }
-                if (sender is Control target)
-                {
-                    this.toolTip1.Hide(target);
-                }
-            }
-            catch { /* ignore */ }
-            tooltipShownOn = null;
+            tooltipTool.HideToolTip(toolTip1, sender as Control, true);
         }
 
         /// <summary>

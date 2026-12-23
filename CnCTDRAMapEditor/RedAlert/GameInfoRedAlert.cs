@@ -87,6 +87,8 @@ namespace MobiusEditor.RedAlert
         public override int HitPointsGreenMinimum => 128;
         public override int HitPointsYellowMinimum => 64;
         public override bool LandedHelis => Globals.LandedHelisRa;
+        public override bool AllowSelectBaseHouse => true;
+        public override bool AllowSelectBaseNodeHouse => false;
         public override Size ViewportSizeSmall => new Size(240, 192);
         public override Size ViewportSidebarSmall => new Size(80,192);
         public override Point ViewportOffsetSmall => new Point(-108, -84);
@@ -97,6 +99,7 @@ namespace MobiusEditor.RedAlert
         public override Bitmap WorkshopPreviewGeneric => Properties.Resources.UI_CustomMissionPreviewDefault;
         public override Bitmap WorkshopPreviewGenericGame => Properties.Resources.RA_Head;
 
+        public override string GetName(FileType fileType) => Name;
         public override FileType IdentifyMap(INI iniContents, byte[] binContents, bool contentWasSwapped, bool acceptBin, out bool isMegaMap, out string theater)
         {
             isMegaMap = true;

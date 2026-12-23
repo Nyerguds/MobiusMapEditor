@@ -53,6 +53,7 @@ namespace MobiusEditor.Model
     {
         public int ID { get; private set; }
         public string Name { get; private set; }
+        public string TypeName => "Structure";
         public bool Ownable => true;
         public string DisplayName { get; private set; }
         public string NameOverride { get; set; }
@@ -350,9 +351,9 @@ namespace MobiusEditor.Model
 
         public void Reset()
         {
-            ExistsInTheater = false;
             Bitmap oldImage = Thumbnail;
             Thumbnail = null;
+            ExistsInTheater = false;
             if (oldImage != null)
             {
                 try { oldImage.Dispose(); }

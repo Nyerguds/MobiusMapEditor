@@ -26,6 +26,7 @@ namespace MobiusEditor
     {
         static Globals()
         {
+            ResearchMode = false;
             // General options
             SetEnabledGames(Properties.Settings.Default.EnabledGames);
             //LazyInitSteam: used directly, since it's only used once on startup.
@@ -50,6 +51,7 @@ namespace MobiusEditor
             CratesOnTop = Properties.Settings.Default.DefaultCratesOnTop;
             //ExportTileScale / ExportTileScaleClassic: auto-selected in ExportTileScale property.
             ExportMultiMapsInBounds = Properties.Settings.Default.DefaultExportMultiInBounds;
+            ExportClassicToPalette = Properties.Settings.Default.DefaultExportClassicToPalette;
             OutlineAllCrates = Properties.Settings.Default.DefaultOutlineAllCrates;
 
             // Fine tuning
@@ -63,9 +65,17 @@ namespace MobiusEditor
             MinimumClampSize = Properties.Settings.Default.MinimumClampSize;
 
             // Colors, hashing, outlines and transparency
-            MapBackColor = Color.FromArgb(255, Properties.Settings.Default.MapBackColor);
-            MapGridColor = Properties.Settings.Default.MapGridColor;
+            FillColorBackground = Color.FromArgb(255, Properties.Settings.Default.FillColorBackground);
+            LineColorMapGrid = Properties.Settings.Default.LineColorMapGrid;
+            LineColorMap = Properties.Settings.Default.LineColorMap;
+            LineColorMapEdit = Properties.Settings.Default.LineColorMapEdit;
+            LineColorBounds = Properties.Settings.Default.LineColorBounds;
+            LineColorCells = Properties.Settings.Default.LineColorCells;
+            LineColorPlace = Properties.Settings.Default.LineColorPlace;
+            LineColorConflict = Properties.Settings.Default.LineColorConflict;
 
+            HashAlpha = Properties.Settings.Default.HashAlpha;
+            HashAlphaPreview = Properties.Settings.Default.HashAlphaPreview;
             HashColorLandClear = Properties.Settings.Default.HashColorLandClear;
             HashColorLandBeach = Properties.Settings.Default.HashColorLandBeach;
             HashColorLandRock = Properties.Settings.Default.HashColorLandRock;
@@ -85,8 +95,11 @@ namespace MobiusEditor
 
             IgnoreShadowOverlap = Properties.Settings.Default.IgnoreShadowOverlap;
 
-            PreviewAlphaFloat = Properties.Settings.Default.PreviewAlpha;
-            UnbuiltAlphaFloat = Properties.Settings.Default.UnbuiltAlpha;
+            OutlineAlpha = Properties.Settings.Default.OutlineAlpha;
+            RangeAlpha = Properties.Settings.Default.RangeAlpha;
+            RangeEditAlpha = Properties.Settings.Default.RangeEditAlpha;
+            PreviewAlpha = Properties.Settings.Default.PreviewAlpha;
+            UnbuiltAlpha = Properties.Settings.Default.UnbuiltAlpha;
 
             // Behavior tweaks
             ReportMissionDetection = Properties.Settings.Default.ReportMissionDetection;
@@ -117,7 +130,30 @@ namespace MobiusEditor
             LandedHelisTd = Properties.Settings.Default.TdHelisSpawnOnGround;
             LandedHelisRa = Properties.Settings.Default.RaHelisSpawnOnGround;
             FixConcretePavement = Properties.Settings.Default.FixConcretePavement;
+            FixOctagonRange = Properties.Settings.Default.FixOctagonRange;
+            TdWideBridges = Properties.Settings.Default.TdWideBridges;
+            UpgradeTdBaseNodes = Properties.Settings.Default.UpgradeTdBaseNodes;
             AdjustSoleTeleports = Properties.Settings.Default.DrawSoleTeleports;
+        }
+
+        public static void EnableResearchMode()
+        {
+            // Special research mode, should allow quickly opening maps and looking what's on them.
+            ResearchMode = true;
+            UseClassicFiles = true;
+            ReportMissionDetection = false;
+            ZoomToBoundsOnLoad = false;
+            EnforceObjectMaximums = false;
+            EnforceTriggerTypes = false;
+            ExportClassicToPalette = true;
+            BlockingBibs = false;
+            DisableAirUnits = false;
+            ConvertCraters = false;
+            DisableSquishMark = false;
+            // This can give ugly bibs in Interior. Disable.
+            //FilterTheaterObjects = false;
+            AllowWallBuildings = true;
+            NoOwnedObjectsInSole = false;
         }
 
         private static void SetEnabledGames(string eg)
@@ -161,7 +197,12 @@ namespace MobiusEditor
         public static int ZOrderOverlay = 1;
         public static int ZOrderFloor = 0;
 
+        // Special reseach mode setting
+
+        public static bool ResearchMode { get; private set; }
+
         // Global settings
+
         public static HashSet<string> EnabledGames { get; set; }
         public static Dictionary<string, int> EnabledGamesOrder { get; set; }
         public static string EditorLanguage { get; set; }
@@ -183,6 +224,7 @@ namespace MobiusEditor
         public static double ExportTileScale => Math.Max(MinScale, Math.Abs(ExportTileScaleRaw));
         public static bool ExportSmoothScale => ExportTileScaleRaw < 0;
         public static bool ExportMultiMapsInBounds { get; set; }
+        public static bool ExportClassicToPalette { get; set; }
         public static bool OutlineAllCrates { get; set; }
 
         public static bool ZoomToBoundsOnLoad { get; private set; }
@@ -207,9 +249,17 @@ namespace MobiusEditor
         public static int UndoRedoStackSize { get; private set; }
         public static Size MinimumClampSize { get; private set; }
 
-        public static Color MapBackColor { get; private set; }
-        public static Color MapGridColor { get; private set; }
+        public static Color FillColorBackground { get; private set; }
+        public static Color LineColorMapGrid { get; private set; }
+        public static Color LineColorMap { get; private set; }
+        public static Color LineColorMapEdit { get; private set; }
+        public static Color LineColorBounds { get; private set; }
+        public static Color LineColorCells { get; private set; }
+        public static Color LineColorPlace { get; private set; }
+        public static Color LineColorConflict { get; private set; }
 
+        public static float HashAlpha { get; private set; }
+        public static float HashAlphaPreview { get; private set; }
         public static Color HashColorLandClear { get; private set; }
         public static Color HashColorLandBeach { get; private set; }
         public static Color HashColorLandRock { get; private set; }
@@ -229,10 +279,11 @@ namespace MobiusEditor
 
         public static bool IgnoreShadowOverlap { get; private set; }
 
-        public static float PreviewAlphaFloat { get; private set; }
-        public static int PreviewAlphaInt => ((int)(PreviewAlphaFloat * 256)).Restrict(0, 255);
-        public static float UnbuiltAlphaFloat { get; private set; }
-        public static int UnbuiltAlphaInt => ((int)(UnbuiltAlphaFloat * 256)).Restrict(0, 255);
+        public static float OutlineAlpha { get; private set; }
+        public static float RangeAlpha { get; private set; }
+        public static float RangeEditAlpha { get; private set; }
+        public static float PreviewAlpha { get; private set; }
+        public static float UnbuiltAlpha { get; private set; }
 
         public static bool ReportMissionDetection { get; private set; }
         public static bool EnforceObjectMaximums { get; private set; }
@@ -261,6 +312,9 @@ namespace MobiusEditor
         public static bool FixClassicEinstein { get; private set; }
         public static bool AllowImageModsInMaps { get; private set; }
         public static bool FixConcretePavement { get; private set; }
+        public static bool FixOctagonRange { get; private set; }
+        public static bool UpgradeTdBaseNodes { get; private set; }
+        public static bool TdWideBridges { get; private set; }
         public static bool LandedHelisTd { get; private set; }
         public static bool LandedHelisRa { get; private set; }
         public static bool AdjustSoleTeleports { get; private set; }

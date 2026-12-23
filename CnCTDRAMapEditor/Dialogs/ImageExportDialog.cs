@@ -30,6 +30,7 @@ namespace MobiusEditor.Dialogs
         private SimpleMultiThreading multiThreader;
 
         IGamePlugin gamePlugin;
+        bool isMulti;
 
         private MapLayerFlag renderLayers;
         public MapLayerFlag RenderLayers
@@ -54,6 +55,7 @@ namespace MobiusEditor.Dialogs
 
         private string inputFilename;
         private string lastOpenedFolder;
+        private MapLayerFlag editorLayers;
 
         public ImageExportDialog(IGamePlugin gamePlugin, MapLayerFlag layers, string filename, string lastOpenedFolder)
         {
@@ -64,8 +66,13 @@ namespace MobiusEditor.Dialogs
             txtScale.Text = Globals.ExportTileScale.ToString(CultureInfo.InvariantCulture);
             chkSmooth.Checked = Globals.ExportSmoothScale;
             chkOrigPalette.Enabled = Globals.UseClassicFiles;
+            editorLayers = layers;
+            if (Globals.ExportClassicToPalette && Globals.UseClassicFiles)
+            {
+                chkOrigPalette.Checked = true;
+            }
             // For multiplayer maps, default to only exporting the bounds.
-            bool isMulti = !gamePlugin.Map.BasicSection.SoloMission;
+            isMulti = !gamePlugin.Map.BasicSection.SoloMission;
             if (Globals.ExportMultiMapsInBounds && isMulti)
             {
                 chkBoundsOnly.Checked = true;
@@ -375,13 +382,15 @@ namespace MobiusEditor.Dialogs
             }
         }
 
-        private void EnableControls(bool enabled, string processingLabel)
+        private void EnableControls(bool enabled, string processingLabel, SimpleMultiThreading currentMultiThreader)
         {
             txtScale.Enabled = enabled;
             btnSetDimensions.Enabled = enabled;
+            btnSetCellSize.Enabled = enabled;
             chkSmooth.Enabled = enabled;
             chkBoundsOnly.Enabled = enabled;
-            chkHighlightFlags.Enabled = enabled && !gamePlugin.Map.BasicSection.SoloMission;
+            chkOrigPalette.Enabled = Globals.UseClassicFiles && enabled;
+            chkHighlightFlags.Enabled = isMulti && enabled; 
             layersListBox.Enabled = enabled;
             layersListBox.Enabled = enabled;
             indicatorsListBox.Enabled = enabled;
@@ -394,7 +403,7 @@ namespace MobiusEditor.Dialogs
             }
             else
             {
-                this.multiThreader.CreateBusyLabel(this, processingLabel);
+                currentMultiThreader.CreateBusyLabel(this, processingLabel);
             }
         }
 
@@ -423,6 +432,53 @@ namespace MobiusEditor.Dialogs
                     break;
                 }
             }
+        }
+
+        private void BtnSelectShowcase_Click(object sender, EventArgs e)
+        {
+            // Only disable waypoints for singleplayer maps; on multiplay showcases, flags should remain.
+            MapLayerFlag layersToDeselect = MapLayerFlag.None;
+            if (gamePlugin.Map.BasicSection.SoloMission)
+            {
+                layersToDeselect |= MapLayerFlag.Waypoints;
+            }
+            for (int i = 0; i < layersListBox.Items.Count; i++)
+            {
+                ListItem<MapLayerFlag> mli = (ListItem<MapLayerFlag>)layersListBox.Items[i];
+                layersListBox.SetSelected(i, !layersToDeselect.HasFlag(mli.Value));
+            }
+            // Most indicators are deselected, so invert the logic here.
+            MapLayerFlag indicToSelect = MapLayerFlag.CrateOutlines | MapLayerFlag.OverlapOutlines;
+            if (!chkBoundsOnly.Checked)
+            {
+                indicToSelect |= MapLayerFlag.Boundaries;
+            }
+            // Disable all scripting indicators.
+            for (int i = 0; i < indicatorsListBox.Items.Count; i++)
+            {
+                ListItem<MapLayerFlag> mli = (ListItem<MapLayerFlag>)indicatorsListBox.Items[i];
+                indicatorsListBox.SetSelected(i, indicToSelect.HasFlag(mli.Value));
+            }
+        }
+
+        private void btnSelectEditor_Click(object sender, EventArgs e)
+        {
+            MapLayerFlag layersToSelect = editorLayers;
+            if (chkBoundsOnly.Checked)
+            {
+                layersToSelect &= ~MapLayerFlag.Boundaries;
+            }
+            for (int i = 0; i < layersListBox.Items.Count; i++)
+            {
+                ListItem<MapLayerFlag> mli = (ListItem<MapLayerFlag>)layersListBox.Items[i];
+                layersListBox.SetSelected(i, layersToSelect.HasFlag(mli.Value));
+            }
+            for (int i = 0; i < indicatorsListBox.Items.Count; i++)
+            {
+                ListItem<MapLayerFlag> mli = (ListItem<MapLayerFlag>)indicatorsListBox.Items[i];
+                indicatorsListBox.SetSelected(i, layersToSelect.HasFlag(mli.Value));
+            }
+
         }
     }
 }

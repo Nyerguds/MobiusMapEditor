@@ -123,7 +123,7 @@ namespace MobiusEditor.Dialogs
             {
                 settingsTreeView.Nodes.Add(nameof(TreeNodes.Briefing), "Briefing");
             }
-            playersNode = settingsTreeView.Nodes.Add(nameof(TreeNodes.Players), "Players");
+            playersNode = settingsTreeView.Nodes.Add(nameof(TreeNodes.Players), "Houses");
             foreach (var player in this.plugin.Map.Houses)
             {
                 var playerNode = playersNode.Nodes.Add(player.Type.Name, player.Type.Name);
@@ -192,7 +192,7 @@ namespace MobiusEditor.Dialogs
                 case null:
                     break;
                 default:
-                    var player = plugin.Map.Houses.Where(h => h.Type.Name == selected).FirstOrDefault();
+                    var player = plugin.Map.Houses.FirstOrDefault(h => h.Type.Name == selected);
                     if (player != null)
                     {
                         PlayerSettings playerPanel = new PlayerSettings(plugin, houseSettingsTrackers[player]);
@@ -258,7 +258,7 @@ namespace MobiusEditor.Dialogs
 
         private void settingsTreeView_AfterCheck(object sender, TreeViewEventArgs e)
         {
-            var player = plugin.Map.Houses.Where(h => h.Type.Name == e.Node.Name).FirstOrDefault();
+            var player = plugin.Map.Houses.FirstOrDefault(h => h.Type.Name == e.Node.Name);
             if (player != null)
             {
                 // I don't think I like "dynamic". With "TrySetMember" you at least SEE that the variable is looked up by string.

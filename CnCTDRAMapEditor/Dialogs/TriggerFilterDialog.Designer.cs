@@ -41,6 +41,7 @@ namespace MobiusEditor.Dialogs
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.triggersTableLayoutPanel = new System.Windows.Forms.TableLayoutPanel();
             this.cmbWaypoint = new MobiusEditor.Controls.ComboBoxSmartWidth();
             this.chkWaypoint = new System.Windows.Forms.CheckBox();
@@ -63,6 +64,7 @@ namespace MobiusEditor.Dialogs
             this.btnReset = new System.Windows.Forms.Button();
             this.chkTrigger = new System.Windows.Forms.CheckBox();
             this.cmbTrigger = new MobiusEditor.Controls.ComboBoxSmartWidth();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.triggersTableLayoutPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudGlobal)).BeginInit();
             this.SuspendLayout();
@@ -220,6 +222,10 @@ namespace MobiusEditor.Dialogs
             this.cmbTeamType.Name = "cmbTeamType";
             this.cmbTeamType.Size = new System.Drawing.Size(155, 21);
             this.cmbTeamType.TabIndex = 11;
+            this.cmbTeamType.SelectedIndexChanged += new System.EventHandler(this.CmbTeamType_SelectedIndexChanged);
+            this.cmbTeamType.MouseEnter += new System.EventHandler(this.CmbTeamType_MouseEnter);
+            this.cmbTeamType.MouseLeave += new System.EventHandler(this.HideToolTip);
+            this.cmbTeamType.MouseMove += new System.Windows.Forms.MouseEventHandler(this.CmbTeamType_MouseMove);
             // 
             // cmbHouse
             // 
@@ -364,6 +370,10 @@ namespace MobiusEditor.Dialogs
             this.cmbTrigger.Name = "cmbTrigger";
             this.cmbTrigger.Size = new System.Drawing.Size(155, 21);
             this.cmbTrigger.TabIndex = 13;
+            this.cmbTrigger.SelectedIndexChanged += new System.EventHandler(this.CmbTrigger_SelectedIndexChanged);
+            this.cmbTrigger.MouseEnter += new System.EventHandler(this.CmbTrigger_MouseEnter);
+            this.cmbTrigger.MouseLeave += new System.EventHandler(this.HideToolTip);
+            this.cmbTrigger.MouseMove += new System.Windows.Forms.MouseEventHandler(this.CmbTrigger_MouseMove);
             // 
             // TriggerFilterDialog
             // 
@@ -415,5 +425,6 @@ namespace MobiusEditor.Dialogs
         private System.Windows.Forms.CheckBox chkEventType;
         private Controls.ComboBoxSmartWidth cmbTrigger;
         private System.Windows.Forms.CheckBox chkTrigger;
+        private System.Windows.Forms.ToolTip toolTip1;
     }
 }

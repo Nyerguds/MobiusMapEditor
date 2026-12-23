@@ -200,25 +200,19 @@ namespace MobiusEditor.Model
 
         private int updateCount = 0;
         private bool updating = false;
-        private IDictionary<MapLayerFlag, ISet<Point>> invalidateLayers = new Dictionary<MapLayerFlag, ISet<Point>>();
+        private readonly IDictionary<MapLayerFlag, ISet<Point>> invalidateLayers = new Dictionary<MapLayerFlag, ISet<Point>>();
         private bool invalidateOverlappers;
 
         public event EventHandler<MapRefreshEventArgs> RulesChanged;
         public void NotifyRulesChanges(ISet<Point> refreshPoints)
         {
-            if (RulesChanged != null)
-            {
-                RulesChanged(this, new MapRefreshEventArgs(refreshPoints));
-            }
+            RulesChanged?.Invoke(this, new MapRefreshEventArgs(refreshPoints));
         }
 
         public event EventHandler<MapRefreshEventArgs> MapContentsChanged;
         public void NotifyMapContentsChanged(ISet<Point> refreshPoints)
         {
-            if (MapContentsChanged != null)
-            {
-                MapContentsChanged(this, new MapRefreshEventArgs(refreshPoints));
-            }
+            MapContentsChanged?.Invoke(this, new MapRefreshEventArgs(refreshPoints));
         }
 
         public bool ConcreteOverlaysAvailable { get; private set; }
@@ -299,12 +293,14 @@ namespace MobiusEditor.Model
         public readonly HashSet<string> UnitEventTypes;
         public readonly HashSet<string> BuildingEventTypes;
         public readonly HashSet<string> TerrainEventTypes;
+        public readonly HashSet<string> HouseEventTypes;
 
         public readonly string[] ActionTypes;
         public readonly HashSet<string> CellActionTypes;
         public readonly HashSet<string> UnitActionTypes;
         public readonly HashSet<string> BuildingActionTypes;
         public readonly HashSet<string> TerrainActionTypes;
+        public readonly HashSet<string> HouseActionTypes;
 
         public readonly string[] MissionTypes;
         public readonly string[] MissionTypesBad;
@@ -350,7 +346,21 @@ namespace MobiusEditor.Model
             }
         }
 
-        public readonly List<BuildingType> BuildingTypes;
+        public readonly List<BuildingType> AllBuildingTypes;
+        public List<BuildingType> BuildingTypesNoWalls
+        {
+            get
+            {
+                return AllBuildingTypes.Where(bl => !bl.IsWall).ToList();
+            }
+        }
+
+        public List<BuildingType> BuildingTypes {
+            get
+            {
+                return !Globals.AllowWallBuildings ? BuildingTypesNoWalls : AllBuildingTypes.ToList();
+            }
+        }
 
         public readonly List<ITechnoType> AllTeamTechnoTypes;
         public List<ITechnoType> TeamTechnoTypes
@@ -366,29 +376,20 @@ namespace MobiusEditor.Model
         }
 
         public readonly TeamMission[] TeamMissionTypes;
-
+        public readonly TeamMission TeamMissionDefault;
         public readonly CellMetrics Metrics;
-
         public readonly CellGrid<Template> Templates;
-
         public readonly CellGrid<Overlay> Overlay;
-
         public readonly CellGrid<Smudge> Smudge;
-
         public readonly OccupierSet<ICellOccupier> Technos;
-
         public readonly OccupierSet<ICellOccupier> Buildings;
-
         public readonly OverlapperSet<ICellOverlapper> Overlappers;
-
         public readonly Waypoint[] Waypoints;
-
         public event EventHandler<EventArgs> WaypointsUpdated;
 
         public void NotifyWaypointsUpdate()
         {
-            if (WaypointsUpdated != null)
-                WaypointsUpdated(this, new EventArgs());
+            WaypointsUpdated?.Invoke(this, new EventArgs());
         }
 
         public int DropZoneRadius { get; set; }
@@ -403,8 +404,7 @@ namespace MobiusEditor.Model
 
         public void NotifyTriggersUpdate()
         {
-            if (TriggersUpdated != null)
-                TriggersUpdated(this, new EventArgs());
+            TriggersUpdated?.Invoke(this, new EventArgs());
         }
 
         private List<Trigger> triggers;
@@ -482,6 +482,7 @@ namespace MobiusEditor.Model
         /// <param name="unitTypes">The list of all unit types.</param>
         /// <param name="buildingTypes">The list of all building types.</param>
         /// <param name="teamMissionTypes">The list of all mission types (orders) usable by teams.</param>
+        /// <param name="teamMissionDefault">The default mission type for teams.</param>
         /// <param name="teamTechnoTypes">The list of all techno types usable in teams.</param>
         /// <param name="waypoints">The list of waypoints.</param>
         /// <param name="dropZoneRadius">The radius that is revealed around a dropzone waypoint.</param>
@@ -496,12 +497,14 @@ namespace MobiusEditor.Model
         public Map(BasicSection basicSection, TheaterType theater, Size cellSize, Type houseType, IEnumerable<HouseType> houseTypes,
             ITeamColor[] flagColors, IEnumerable<TheaterType> theaterTypes, IEnumerable<TemplateType> templateTypes,
             IEnumerable<TerrainType> terrainTypes, IEnumerable<OverlayType> overlayTypes, IEnumerable<SmudgeType> smudgeTypes,
-            IEnumerable<string> eventTypes, IEnumerable<string> cellEventTypes, IEnumerable<string> unitEventTypes, IEnumerable<string> buildingEventTypes, IEnumerable<string> terrainEventTypes,
-            IEnumerable<string> actionTypes, IEnumerable<string> cellActionTypes, IEnumerable<string> unitActionTypes, IEnumerable<string> buildingActionTypes, IEnumerable<string> terrainActionTypes,
+            IEnumerable<string> eventTypes, IEnumerable<string> cellEventTypes, IEnumerable<string> unitEventTypes,
+            IEnumerable<string> buildingEventTypes, IEnumerable<string> terrainEventTypes, IEnumerable<string> houseEventTypes,
+            IEnumerable<string> actionTypes, IEnumerable<string> cellActionTypes, IEnumerable<string> unitActionTypes,
+            IEnumerable<string> buildingActionTypes, IEnumerable<string> terrainActionTypes, IEnumerable<string> houseActionTypes,
             IEnumerable<string> missionTypes, IEnumerable<string> missionTypesBad, string armedMission, string unarmedMission, string harvestMission, string aircraftMission,
             IEnumerable<DirectionType> unitDirectionTypes, IEnumerable<DirectionType> buildingDirectionTypes,
             IEnumerable<InfantryType> infantryTypes, IEnumerable<UnitType> unitTypes, IEnumerable<BuildingType> buildingTypes,
-            IEnumerable<TeamMission> teamMissionTypes, IEnumerable<ITechnoType> teamTechnoTypes, IEnumerable<Waypoint> waypoints,
+            IEnumerable<TeamMission> teamMissionTypes, TeamMission teamMissionDefault, IEnumerable<ITechnoType> teamTechnoTypes, IEnumerable<Waypoint> waypoints,
             IEnumerable<string> movieTypes, string emptyMovie, IEnumerable<string> themeTypes, string emptyTheme,
             int dropZoneRadius, int gapRadius, int jamRadius, int tiberiumOrGoldValue, int gemValue)
         {
@@ -511,7 +514,7 @@ namespace MobiusEditor.Model
             HouseType[] allHouseTypes = houseTypes.ToArray();
             HouseTypesIncludingSpecials = houseTypes.ToArray();
             HouseTypes = allHouseTypes.Where(h => !h.IsSpecial).ToArray();
-            FlagColors = flagColors == null ? new ITeamColor[8] : flagColors;
+            FlagColors = flagColors ?? new ITeamColor[8];
             TheaterTypes = new List<TheaterType>(theaterTypes);
             TemplateTypes = new List<TemplateType>(templateTypes);
             TerrainTypes = new List<TerrainType>(terrainTypes);
@@ -522,33 +525,36 @@ namespace MobiusEditor.Model
             UnitEventTypes = unitEventTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
             BuildingEventTypes = buildingEventTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
             TerrainEventTypes = terrainEventTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            HouseEventTypes = houseEventTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
             CellActionTypes = cellActionTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
             UnitActionTypes = unitActionTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
             BuildingActionTypes = buildingActionTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
             TerrainActionTypes = terrainActionTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            HouseActionTypes = houseActionTypes.ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             ActionTypes = actionTypes.ToArray();
             MissionTypes = missionTypes.ToArray();
             MissionTypesBad = missionTypesBad.ToArray();
-            string defMission = MissionTypes.Where(m => m.Equals(defaultMission, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? MissionTypes.First();
+            string defMission = MissionTypes.FirstOrDefault(m => m.Equals(defaultMission, StringComparison.OrdinalIgnoreCase)) ?? MissionTypes.First();
             // Unfiltered originals, to ensure this remains correct when cloning.
             inputMissionArmed = armedMission;
             inputMissionUnarmed = unarmedMission;
             inputMissionAircraft = harvestMission;
             inputMissionHarvest = aircraftMission;
 
-            DefaultMissionArmed = MissionTypes.Where(m => m.Equals(armedMission, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? defMission;
-            DefaultMissionUnarmed = MissionTypes.Where(m => m.Equals(unarmedMission, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? defMission;
+            DefaultMissionArmed = MissionTypes.FirstOrDefault(m => m.Equals(armedMission, StringComparison.OrdinalIgnoreCase)) ?? defMission;
+            DefaultMissionUnarmed = MissionTypes.FirstOrDefault(m => m.Equals(unarmedMission, StringComparison.OrdinalIgnoreCase)) ?? defMission;
             // Reverts to "Stop" if there are no resources (RA indoor)
-            DefaultMissionHarvest = OverlayTypes.Any(ov => ov.IsResource) ? MissionTypes.Where(m => m.Equals(harvestMission, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? DefaultMissionUnarmed : DefaultMissionUnarmed;
+            DefaultMissionHarvest = OverlayTypes.Any(ov => ov.IsResource) ? MissionTypes.FirstOrDefault(m => m.Equals(harvestMission, StringComparison.OrdinalIgnoreCase)) ?? DefaultMissionUnarmed : DefaultMissionUnarmed;
             // Only "Unload" will make them stay on the spot as expected.
-            DefaultMissionAircraft = MissionTypes.Where(m => m.Equals(aircraftMission, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() ?? defMission;
+            DefaultMissionAircraft = MissionTypes.FirstOrDefault(m => m.Equals(aircraftMission, StringComparison.OrdinalIgnoreCase)) ?? defMission;
             UnitDirectionTypes = new List<DirectionType>(unitDirectionTypes);
             BuildingDirectionTypes = new List<DirectionType>(buildingDirectionTypes);
             AllInfantryTypes = new List<InfantryType>(infantryTypes);
             AllUnitTypes = new List<UnitType>(unitTypes);
-            BuildingTypes = new List<BuildingType>(buildingTypes);
+            AllBuildingTypes = new List<BuildingType>(buildingTypes);
             TeamMissionTypes = teamMissionTypes.ToArray();
+            TeamMissionDefault = teamMissionDefault;
             AllTeamTechnoTypes = new List<ITechnoType>(teamTechnoTypes);
             MovieEmpty = emptyMovie;
             MovieTypes = new List<string>(movieTypes);
@@ -574,7 +580,7 @@ namespace MobiusEditor.Model
             List<House> housesAllyNormal = housesAlly.Where(h => !h.Type.IsSpecial).OrderBy(h => h.Type.ID).ToList();
             // put special types at the start.
             HousesForAlliances = housesAllySpecial.Concat(housesAllyNormal).ToArray();
-            HouseNone = allHouses.Where(h => h.Type.IsSpecial && h.Type.IsBaseHouse).FirstOrDefault();
+            HouseNone = allHouses.FirstOrDefault(h => h.Type.IsSpecial && h.Type.IsBaseHouse);
             Waypoint[] wp = waypoints.ToArray();
             Waypoints = new Waypoint[wp.Length];
             for (int i = 0; i < wp.Length; ++i)
@@ -591,10 +597,10 @@ namespace MobiusEditor.Model
             ConcreteOverlaysAvailable = OverlayTypes.Any(ovl => ovl.IsConcrete);
             CrateOverlaysAvailable = OverlayTypes.Any(ovl => ovl.IsCrate);
             FlareWaypointAvailable = Waypoints.Any(wpt => wpt.Flags.HasFlag(WaypointFlag.Flare));
-            ExpansionUnitsAvailable = BuildingTypes.Any(tt => tt.IsExpansionOnly)
-                || AllInfantryTypes.Any(tt => tt.IsExpansionOnly)
-                || TerrainTypes.Any(tt => tt.IsExpansionOnly)
-                || AllUnitTypes.Any(tt => tt.IsExpansionOnly);
+            ExpansionUnitsAvailable = BuildingTypesNoWalls.Any(tt => tt.IsExpansionOnly)
+                                    || AllInfantryTypes.Any(tt => tt.IsExpansionOnly)
+                                    || TerrainTypes.Any(tt => tt.IsExpansionOnly)
+                                    || AllUnitTypes.Any(tt => tt.IsExpansionOnly);
 
             MapSection.SetDefault();
             BriefingSection.SetDefault();
@@ -658,26 +664,26 @@ namespace MobiusEditor.Model
                     terrainType.Init();
                 }
                 // Ignore expansion status for these; they can still be enabled later.
-                DirectionType infDir = UnitDirectionTypes.Where(d => d.Facing == FacingType.South).First();
+                DirectionType infDir = UnitDirectionTypes.First(d => d.Facing == FacingType.South);
                 foreach (InfantryType infantryType in AllInfantryTypes)
                 {
-                    infantryType.Init(HouseTypesIncludingSpecials.Where(h => h.Equals(infantryType.OwnerHouse)).FirstOrDefault(), infDir);
+                    infantryType.Init(HouseTypesIncludingSpecials.FirstOrDefault(h => h.Equals(infantryType.OwnerHouse)), infDir);
                 }
-                DirectionType unitDir = UnitDirectionTypes.Where(d => d.Facing == FacingType.SouthWest).First();
+                DirectionType unitDir = UnitDirectionTypes.First(d => d.Facing == FacingType.SouthWest);
                 foreach (UnitType unitType in AllUnitTypes)
                 {
-                    unitType.Init(gameInfo, HouseTypesIncludingSpecials.Where(h => h.Equals(unitType.OwnerHouse)).FirstOrDefault(), unitDir);
+                    unitType.Init(gameInfo, HouseTypesIncludingSpecials.FirstOrDefault(h => h.Equals(unitType.OwnerHouse)), unitDir);
                 }
                 // Required for initialising air unit names for teamtypes if DisableAirUnits is true.
                 foreach (ITechnoType techno in AllTeamTechnoTypes)
                 {
                     techno.InitDisplayName();
                 }
-                DirectionType bldDir = UnitDirectionTypes.Where(d => d.Facing == FacingType.North).First();
+                DirectionType bldDir = UnitDirectionTypes.First(d => d.Facing == FacingType.North);
                 // No restriction. All get attempted and dummies are all filled in.
-                foreach (BuildingType buildingType in BuildingTypes)
+                foreach (BuildingType buildingType in AllBuildingTypes)
                 {
-                    buildingType.Init(gameInfo, HouseTypesIncludingSpecials.Where(h => h.Equals(buildingType.OwnerHouse)).FirstOrDefault(), bldDir);
+                    buildingType.Init(gameInfo, HouseTypesIncludingSpecials.FirstOrDefault(h => h.Equals(buildingType.OwnerHouse)), bldDir);
                 }
             }
             catch (Exception ex)
@@ -745,8 +751,7 @@ namespace MobiusEditor.Model
             int totalResources = 0;
             foreach ((int cell, Overlay value) in Overlay)
             {
-                Point point;
-                if (!value.Type.IsResource || !Metrics.GetLocation(cell, out point))
+                if (!value.Type.IsResource || !Metrics.GetLocation(cell, out Point point))
                 {
                     continue;
                 }
@@ -849,16 +854,9 @@ namespace MobiusEditor.Model
             }
         }
 
-        public static bool IsIgnorableOverlay(Overlay overlay)
+        public static bool IsIgnorableConcrete(Overlay overlay)
         {
-            if (overlay == null)
-                return true;
-            if (overlay.Type.IsConcrete && !GetConcState(overlay).HasFlag(ConcFill.Center))
-            {
-                // Filler cell. Ignore.
-                return true;
-            }
-            return false;
+            return overlay != null && overlay.Type.IsConcrete && !GetConcState(overlay).HasFlag(ConcFill.Center);
         }
 
         public void UpdateConcreteOverlays(ISet<Point> locations)
@@ -869,203 +867,59 @@ namespace MobiusEditor.Model
             }
             if (Globals.FixConcretePavement)
             {
-                UpdateConcreteOverlaysCorrect(locations, false);
+                foreach (Point loc in locations)
+                {
+                    if (Metrics.GetCell(loc, out int c))
+                    {
+                        UpdateConcreteOverlayCell(c);
+                    }
+                }
             }
             else
             {
-                UpdateConcreteOverlaysGame(locations);
+                UpdateConcreteOverlaysRetail(locations);
             }
         }
 
-        private void UpdateConcreteOverlaysCorrect(ISet<Point> locations, bool forExtraCells)
+        private void UpdateConcreteOverlayCell(int cell)
         {
-            // Add the points around extra cells
-            HashSet<Point> updateLocations = new HashSet<Point>(locations);
-            HashSet<Point> newExtraCellsToAdd = new HashSet<Point>();
-            foreach ((Point pt, Overlay overlay) in Overlay.IntersectsWithPoints(locations).Where(o => o.Value.Type.IsConcrete))
+            // This is the new logic also implemented in the game itself. It is vastly simplified compared to the old fixed logic,
+            // and always tries to fill in full isometric squares.
+            OverlayType conc = OverlayTypes.FirstOrDefault(o => o.IsConcrete);
+            if (conc == null)
             {
-                if (IsIgnorableOverlay(overlay))
-                {
-                    newExtraCellsToAdd.Add(pt);
-                }
+                return;
             }
-            HashSet<Point> allExtraCells = new HashSet<Point>();
-            // Add all locations that are adjacent to extra cells in a way that can affect them.
-            while (newExtraCellsToAdd.Count > 0)
+            int mw = Metrics.Width;
+
+            Overlay overlay = Overlay[cell];
+            // Cannot override non-conc overlay, and cannot do anything on the top line.
+            if ((overlay != null && overlay.Type != conc) || cell < Metrics.Width)
+                return;
+
+            bool isodd = cell % 2 == 1;
+            // Cells to check around the current cell. In order: top, top-aside, aside, bottom-aside, bottom.
+            ConcFill fillState = BuildConcFillState(cell, isodd ? ConcreteCheckOdd : ConcreteCheckEven);
+            if (overlay == null && fillState == ConcFill.None)
+                return;
+            // Set current cell's fill
+            if (fillState != ConcFill.None)
             {
-                HashSet<Point> loopList = new HashSet<Point>(newExtraCellsToAdd);
-                newExtraCellsToAdd.Clear();
-                foreach ((Point pt, Overlay overlay) in Overlay.IntersectsWithPoints(loopList).Where(o => o.Value.Type.IsConcrete))
+                if (overlay == null)
                 {
-                    if (!IsIgnorableOverlay(overlay))
-                    {
-                        continue;
-                    }
-                    FacingType[] adjCells = pt.X % 2 == 1 ? ConcreteCheckOdd : ConcreteCheckEven;
-                    for (int i = 0; i < adjCells.Length; ++i)
-                    {
-                        if (!Metrics.Adjacent(pt, adjCells[i], out Point adjacent))
-                        {
-                            continue;
-                        }
-                        Overlay adj = Overlay[adjacent];
-                        if (adj != null && adj.Type.IsConcrete)
-                        {
-                            updateLocations.Add(adjacent);
-                            if (IsIgnorableOverlay(overlay) && !allExtraCells.Contains(pt))
-                            {
-                                newExtraCellsToAdd.Add(pt);
-                                allExtraCells.Add(pt);
-                            }
-                        }
-                    }
+                    overlay = new Overlay { Type = conc };
+                    Overlay[cell] = overlay;
                 }
+                overlay.Icon = GetConcIcon(fillState, isodd);
             }
-            Dictionary<int, ConcFill> addedCells = new Dictionary<int, ConcFill>();
-            Dictionary<int, OverlayType> ovlTypes = new Dictionary<int, OverlayType>();
-            HashSet<int> toRemove = new HashSet<int>();
-            foreach ((int cell, Overlay overlay) in Overlay.IntersectsWithCells(updateLocations).Where(o => o.Value.Type.IsConcrete))
+            else if (overlay != null)
             {
-                if (IsIgnorableOverlay(overlay))
-                {
-                    if (!forExtraCells)
-                    {
-                        toRemove.Add(cell);
-                    }
-                    continue;
-                }
-                // Cells to check around the current cell. In order: top, top-aside, aside, bottom-aside, bottom
-                bool isodd = cell % 2 == 1;
-                FacingType[] adjCells = isodd ? ConcreteCheckOdd : ConcreteCheckEven;
-                ConcAdj mask = ConcAdj.None;
-                int[] cells = new int[adjCells.Length];
-                for (int i = 0; i < adjCells.Length; ++i)
-                {
-                    Overlay neighbor = Overlay.Adjacent(cell, adjCells[i]);
-                    cells[i] = -1;
-                    if (Metrics.Adjacent(cell, adjCells[i], out int adjacent))
-                        cells[i] = adjacent;
-                    if (neighbor?.Type == overlay.Type)
-                    {
-                        if (GetConcState(neighbor).HasFlag(ConcFill.Center))
-                        {
-                            mask |= (ConcAdj)(1 << i);
-                        }
-                    }
-                }
-                // Unified logic so the operation becomes identical for the even and odd cells.
-                bool top = mask.HasFlag(ConcAdj.Top);
-                bool topSide = mask.HasFlag(ConcAdj.TopSide);
-                bool side = mask.HasFlag(ConcAdj.Side);
-                bool bottomSide = mask.HasFlag(ConcAdj.BottomSide);
-                bool bottom = mask.HasFlag(ConcAdj.Bottom);
-                // Logic to fill the main cell. Standard for a placed cell is to fill the center.
-                ConcFill fillState = ConcFill.Center;
-                // NEW LOGIC: Fills triangle between two vertical cells
-                // If cell at top, connect. If not, still connect if the two in front are filled.
-                if (top || (topSide && side))
-                {
-                    fillState |= ConcFill.Top;
-                }
-                // If cell at bottom, connect. If not, still connect if the two in front are filled.
-                if (bottom || (bottomSide && side))
-                {
-                    fillState |= ConcFill.Bottom;
-                }
-                // Logic to fill in edge cells. See what the currently evaluated cell will add to it.
-                int cellTop = cells[0];
-                int cellSide = cells[2];
-                int cellBottom = cells[4];
-                ConcFill fillStateTop = ConcFill.None;
-                if (!top && (fillState & ConcFill.Top) != 0)
-                {
-                    fillStateTop |= ConcFill.Bottom;
-                }
-                ConcFill fillStateBottom = ConcFill.None;
-                if (!bottom && (fillState & ConcFill.Bottom) != 0)
-                {
-                    fillStateBottom |= ConcFill.Top;
-                }
-                ConcFill fillStateSide = ConcFill.None;
-                if (!side)
-                {
-                    if (topSide && top)
-                        fillStateSide |= ConcFill.Top;
-                    if (bottomSide && bottom)
-                        fillStateSide |= ConcFill.Bottom;
-                }
-                // Only update if this is not for side cells.
-                if (!forExtraCells)
-                {
-                    overlay.Icon = GetConcIcon(fillState, isodd);
-                }
-                // add concrete to fill up corners, completely fixing the way it should look.
-                if (fillStateTop != ConcFill.None && cellTop != -1)
-                {
-                    ConcFill current = addedCells.ContainsKey(cellTop) ? addedCells[cellTop] : ConcFill.None;
-                    addedCells[cellTop] = current | fillStateTop;
-                    ovlTypes[cellTop] = overlay.Type;
-                }
-                if (fillStateBottom != ConcFill.None && cellBottom != -1)
-                {
-                    ConcFill current = addedCells.ContainsKey(cellBottom) ? addedCells[cellBottom] : ConcFill.None;
-                    addedCells[cellBottom] = current | fillStateBottom;
-                    ovlTypes[cellBottom] = overlay.Type;
-                }
-                if (fillStateSide != ConcFill.None && cellSide != -1)
-                {
-                    ConcFill current = addedCells.ContainsKey(cellSide) ? addedCells[cellSide] : ConcFill.None;
-                    addedCells[cellSide] = current | fillStateSide;
-                    ovlTypes[cellSide] = overlay.Type;
-                }
-            }
-            List<int> addCells = addedCells.Keys.ToList();
-            addCells.Sort();
-            HashSet<Point> addedPoints = new HashSet<Point>();
-            foreach (int cell in addCells)
-            {
-                Point? pt = Metrics.GetLocation(cell);
-                toRemove.Remove(cell);
-                // Only allow updating the actual given points.
-                if (forExtraCells && pt != null && !locations.Contains(pt.Value))
-                    continue;
-                OverlayType toMake = ovlTypes[cell];
-                ConcFill addState = addedCells[cell];
-                Overlay ovl = Overlay[cell];
-                bool isNew = ovl == null;
-                if (isNew)
-                {
-                    ovl = new Overlay();
-                    ovl.Type = toMake;
-                }
-                else
-                {
-                    if (ovl.Type != toMake || !IsIgnorableOverlay(ovl))
-                    {
-                        continue;
-                    }
-                }
-                ovl.Icon = GetConcIcon(addState, cell % 2 == 1);
-                if (isNew)
-                {
-                    Overlay[cell] = ovl;
-                }
-                if (!forExtraCells && pt.HasValue)
-                {
-                    addedPoints.Add(pt.Value);
-                }
-            }
-            foreach (int cell in toRemove)
-            {
+                // Clear ignorable overlay.
                 Overlay[cell] = null;
             }
-            if (!forExtraCells && addedPoints.Count > 0)
-            {
-                UpdateConcreteOverlaysCorrect(addedPoints, true);
-            }
         }
 
-        private void UpdateConcreteOverlaysGame(ISet<Point> locations)
+        private void UpdateConcreteOverlaysRetail(ISet<Point> locations)
         {
             foreach ((int cell, Overlay overlay) in Overlay.IntersectsWithCells(locations).Where(o => o.Value.Type.IsConcrete))
             {
@@ -1076,7 +930,7 @@ namespace MobiusEditor.Model
                 for (int i = 0; i < adjCells.Length; ++i)
                 {
                     Overlay neighbor = Overlay.Adjacent(cell, adjCells[i]);
-                    if (neighbor != null && neighbor.Type.IsConcrete && !IsIgnorableOverlay(overlay))
+                    if (neighbor != null && neighbor.Type.IsConcrete && !IsIgnorableConcrete(overlay))
                     {
                         mask |= (ConcAdj)(1 << i);
                     }
@@ -1154,6 +1008,101 @@ namespace MobiusEditor.Model
             }
         }
 
+        private ConcFill BuildConcFillState(int cell, FacingType[] checkCells)
+        {
+            Overlay ovl = Overlay[cell];
+            ConcAdj mask = ConcAdj.None;
+            for (int i = 0; i < checkCells.Length; ++i)
+            {
+                FacingType facing = checkCells[i];
+                if (!AdjacentCellIsValid(cell, facing, true))
+                {
+                    continue;
+                }
+                Metrics.Adjacent(cell, facing, out int neighborcell);
+                Overlay neighbor = Overlay[neighborcell];
+                if (neighbor != null && neighbor.Type.IsConcrete)
+                {
+                    if (GetConcState(neighbor).HasFlag(ConcFill.Center))
+                    {
+                        mask |= (ConcAdj)(1 << i);
+                    }
+                }
+            }
+            // Unified logic so the operation becomes identical for the even and odd cells.
+            bool top = mask.HasFlag(ConcAdj.Top);
+            bool topSide = mask.HasFlag(ConcAdj.TopSide);
+            bool side = mask.HasFlag(ConcAdj.Side);
+            bool bottomSide = mask.HasFlag(ConcAdj.BottomSide);
+            bool bottom = mask.HasFlag(ConcAdj.Bottom);
+            // Logic to fill the main cell. Standard for a placed cell is to fill the center.
+            bool isFilled = ovl != null && ovl.Type.IsConcrete && !IsIgnorableConcrete(ovl);
+            ConcFill fillState = isFilled ? ConcFill.Center : ConcFill.None;
+
+            if (isFilled)
+            {
+                if (top || side || topSide)
+                {
+                    fillState |= ConcFill.Top;
+                }
+                if (bottom || side || bottomSide)
+                {
+                    fillState |= ConcFill.Bottom;
+                }
+            }
+            else
+            {
+                if ((topSide && side) || (topSide && top) || (top && side))
+                {
+                    fillState |= ConcFill.Top;
+                }
+                if ((bottomSide && side) || (bottomSide && bottom) || (bottom && side))
+                {
+                    fillState |= ConcFill.Bottom;
+                }
+            }
+            return fillState;
+        }
+
+        private bool AdjacentCellIsValid(int cell, FacingType face, bool foroverlay)
+        {
+            int mapw = Metrics.Width;
+            int maph = Metrics.Height;
+
+            // A bit of unnecessary calculation, but I'm not gonna copy and refine this for each block...
+            int northend = mapw;
+            if (foroverlay) northend *= 2;
+            int southend = mapw * (maph - (foroverlay ? 2 : 1));
+            bool allowEdgeN = (cell >= northend);
+            bool allowEdgeS = (cell < southend);
+            bool allowEdgeW = (cell % mapw != 0);
+            bool allowEdgeE = ((cell + 1) % mapw != 0);
+
+            switch (face)
+            {
+                case FacingType.None:
+                    if (!foroverlay) return cell >= 0 && cell < mapw * maph;
+                    return cell > mapw && cell < mapw * (maph - 1);
+                case FacingType.North:
+                    return allowEdgeN;
+                case FacingType.NorthEast:
+                    return allowEdgeN && allowEdgeE;
+                case FacingType.East:
+                    return allowEdgeE;
+                case FacingType.SouthEast:
+                    return allowEdgeS && allowEdgeE;
+                case FacingType.South:
+                    return allowEdgeS;
+                case FacingType.SouthWest:
+                    return allowEdgeS && allowEdgeW;
+                case FacingType.West:
+                    return allowEdgeW;
+                case FacingType.NorthWest:
+                    return allowEdgeN && allowEdgeW;
+            }
+            return false;
+        }
+
         private static ConcFill GetConcState(Overlay conc)
         {
             if (!conc.Type.IsConcrete)
@@ -1183,9 +1132,7 @@ namespace MobiusEditor.Model
             int maxX = Math.Min(Metrics.Width, width);
             Dictionary<int, TemplateType> replaceTypes = new Dictionary<int, TemplateType>();
             Dictionary<int, int> replaceIcons = new Dictionary<int, int>();
-            int fillIcon;
-            TemplateType fillTile;
-            SplitTileInfo(fillType, out fillTile, out fillIcon, "fillType", false);
+            SplitTileInfo(fillType, out TemplateType fillTile, out int fillIcon, "fillType", false);
             if (fillTile != null)
             {
                 Point? fillPoint = fillTile.GetIconPoint(fillIcon);
@@ -1197,16 +1144,14 @@ namespace MobiusEditor.Model
             foreach (KeyValuePair<int, string> kvp in types)
             {
                 string tileType = kvp.Value;
-                int tileIcon;
-                TemplateType tile;
-                SplitTileInfo(tileType, out tile, out tileIcon, "types", false);
+                SplitTileInfo(tileType, out TemplateType tile, out int tileIcon, "types", false);
                 replaceTypes[kvp.Key] = tile;
                 if (tile != null)
                 {
                     if (tile.Flags.HasFlag(TemplateTypeFlag.Group))
                     {
                         tile = tileIcon >= tile.GroupTiles.Length ?
-                            null : TemplateTypes.Where(t => t.Name == tile.GroupTiles[tileIcon]).FirstOrDefault();
+                            null : TemplateTypes.FirstOrDefault(t => t.Name == tile.GroupTiles[tileIcon]);
                         replaceTypes[kvp.Key] = tile;
                         tileIcon = 0;
                     }
@@ -1231,8 +1176,7 @@ namespace MobiusEditor.Model
                 {
                     // ARGB = [BB GG RR AA]
                     int col = 0xFF << 24 | data[offset + 2] << 16 | data[offset + 1] << 8 | data[offset];
-                    TemplateType curr;
-                    if (replaceTypes.TryGetValue(col, out curr))
+                    if (replaceTypes.TryGetValue(col, out TemplateType curr))
                     {
                         // If clear terrain, don't bother doing anything; this started with a map clear.
                         if (curr != null)
@@ -1265,7 +1209,7 @@ namespace MobiusEditor.Model
                 tileType = m.Groups[1].Value;
                 tileIcon = Int32.Parse(m.Groups[2].Value);
             }
-            tile = TemplateTypes.Where(t => String.Equals(tileType, t.Name, StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+            tile = TemplateTypes.FirstOrDefault(t => String.Equals(tileType, t.Name, StringComparison.OrdinalIgnoreCase));
             string th = Theater.Name;
             if (tile == null)
             {
@@ -1319,9 +1263,9 @@ namespace MobiusEditor.Model
                 else
                 {
                     sb.AppendFormat(", Overlay = {0}", overlayType.DisplayName);
-                    if (IsIgnorableOverlay(overlay))
+                    if (IsIgnorableConcrete(overlay))
                     {
-                        sb.Append(" (corner filler)");
+                        sb.Append(" (edge filler)");
                     }
                 }
             }
@@ -1357,15 +1301,12 @@ namespace MobiusEditor.Model
 
         public HouseType GetBaseHouse(GameInfo gameInfo)
         {
+            List<HouseType> houses = new List<HouseType>(HouseTypes);
             if (HouseNone != null)
-            {
-                return HouseNone.Type;
-            }
-            string oppos = gameInfo.GetClassicOpposingPlayer(BasicSection.Player);
-            return HouseTypes.Where(h => h.Equals(BasicSection.BasePlayer)).FirstOrDefault()
-                ?? HouseTypes.Where(h => h.Equals(oppos)).FirstOrDefault()
-                ?? HouseTypes.First();
-
+                houses.Insert(0, HouseNone.Type);
+            string toSearch = gameInfo.AllowSelectBaseHouse ? BasicSection.BasePlayer : HouseNone?.Type?.Name ?? gameInfo.GetClassicOpposingPlayer(BasicSection.Player);
+            HouseType ht = houses.FirstOrDefault(h => h.Equals(toSearch));
+            return  ht ?? houses.First();
         }
 
         private void RemoveBibs(Building building)
@@ -1517,11 +1458,11 @@ namespace MobiusEditor.Model
             // These shallow copies are used for map preview during editing, where dummy objects can be added without any issue.
             Map map = new Map(BasicSection, Theater, Metrics.Size, HouseType, HouseTypesIncludingSpecials,
                 FlagColors, TheaterTypes, TemplateTypes, TerrainTypes, OverlayTypes, SmudgeTypes,
-                EventTypes, CellEventTypes, UnitEventTypes, BuildingEventTypes, TerrainEventTypes,
-                ActionTypes, CellActionTypes, UnitActionTypes, BuildingActionTypes, TerrainActionTypes,
+                EventTypes, CellEventTypes, UnitEventTypes, BuildingEventTypes, TerrainEventTypes, HouseEventTypes,
+                ActionTypes, CellActionTypes, UnitActionTypes, BuildingActionTypes, TerrainActionTypes, HouseActionTypes,
                 MissionTypes, MissionTypesBad, inputMissionArmed, inputMissionUnarmed, inputMissionHarvest, inputMissionAircraft,
-                UnitDirectionTypes, BuildingDirectionTypes, AllInfantryTypes, AllUnitTypes, BuildingTypes, TeamMissionTypes,
-                AllTeamTechnoTypes, wpPreview, MovieTypes, MovieEmpty, ThemeTypes, ThemeEmpty,
+                UnitDirectionTypes, BuildingDirectionTypes, AllInfantryTypes, AllUnitTypes, AllBuildingTypes,
+                TeamMissionTypes, TeamMissionDefault, AllTeamTechnoTypes, wpPreview, MovieTypes, MovieEmpty, ThemeTypes, ThemeEmpty,
                 DropZoneRadius, GapRadius, RadarJamRadius, TiberiumOrGoldValue, GemValue)
             {
                 UsedLandTypes = UsedLandTypes,
@@ -1727,7 +1668,13 @@ namespace MobiusEditor.Model
 
         public IEnumerable<ITechno> GetAllTechnos()
         {
-            foreach ((Point location, ICellOccupier occupier) in Technos)
+            foreach(ITechno techno in GetAllTechnos(Technos)) yield return techno;
+            foreach (ITechno techno in GetAllTechnos(Buildings)) yield return techno;
+        }
+
+        public IEnumerable<ITechno> GetAllTechnos(OccupierSet<ICellOccupier> list)
+        {
+            foreach ((Point location, ICellOccupier occupier) in list)
             {
                 if (occupier is InfantryGroup infantryGroup)
                 {
@@ -1746,6 +1693,83 @@ namespace MobiusEditor.Model
             }
         }
 
+        public HashSet<string> GetTriggersOnMapObjects()
+        {
+            return GetAllTechnos()
+                .Select(t => t.Trigger)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        public HashSet<string> GetTriggersOnUnits()
+        {
+            return GetAllTechnos(Technos)
+                .Where(t => t is Unit || t is Infantry)
+                .Select(t => t.Trigger)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        public HashSet<string> GetTriggersOnTerrain()
+        {
+            return GetAllTechnos(Technos)
+                .Where(t => t is Terrain)
+                .Select(t => t.Trigger)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        public HashSet<string> GetTriggersOnBuildings()
+        {
+            return GetAllTechnos(Buildings)
+                .Select(t => t.Trigger)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        public HashSet<string> GetTriggersOnCells()
+        {
+            return CellTriggers
+                .Select(t => t.Value.Trigger)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        public bool TriggerEventLacksLink(string trigName, string trigHouse, string eventType,
+            HashSet<string> unitTriggers, HashSet<string> terrainTriggers, HashSet<string> buildingTriggers, HashSet<string> cellTriggers)
+        {
+            return TriggerEventOrActionLacksLink(trigName, trigHouse, eventType, false, unitTriggers, terrainTriggers, buildingTriggers, cellTriggers);
+        }
+
+        public bool TriggerActionLacksLink(string trigName, string trigHouse, string actionType,
+            HashSet<string> unitTriggers, HashSet<string> terrainTriggers, HashSet<string> buildingTriggers, HashSet<string> cellTriggers)
+        {
+            return TriggerEventOrActionLacksLink(trigName, trigHouse, actionType, true,
+                unitTriggers, terrainTriggers, buildingTriggers, cellTriggers);
+        }
+
+        private bool TriggerEventOrActionLacksLink(string trigName, string trigHouse, string eventOrAction, bool forAction,
+            HashSet<string> unitTriggers, HashSet<string> terrainTriggers, HashSet<string> buildingTriggers, HashSet<string> cellTriggers)
+        {
+            if ((forAction && TriggerAction.IsEmpty(eventOrAction)) || (!forAction && TriggerEvent.IsEmpty(eventOrAction)))
+            {
+                return false;
+            }
+            bool canLinkToHouse = (forAction ? HouseActionTypes : HouseEventTypes).Contains(eventOrAction);
+            bool canLinkToCell = (forAction ? CellActionTypes : CellEventTypes).Contains(eventOrAction);
+            bool canLinkToUnit = (forAction ? UnitActionTypes : UnitEventTypes).Contains(eventOrAction);
+            bool canLinkToBuilding = (forAction ? BuildingActionTypes : BuildingEventTypes).Contains(eventOrAction);
+            bool canLinkToTerrain = (forAction ? TerrainActionTypes : TerrainEventTypes).Contains(eventOrAction);
+            // House link is not checked here, but it does exclude it from having a missing link.
+            if (!canLinkToCell && !canLinkToUnit && !canLinkToBuilding && !canLinkToTerrain)
+            {
+                return false;
+            }
+            if (canLinkToHouse && !House.IsEmpty(trigHouse)) return false;
+            if (canLinkToCell && cellTriggers.Contains(trigName)) return false;
+            if (canLinkToBuilding && buildingTriggers.Contains(trigName)) return false;
+            if (canLinkToUnit && unitTriggers.Contains(trigName)) return false;
+            if (canLinkToTerrain && terrainTriggers.Contains(trigName)) return false;
+
+            // needed a link, and found at least one.
+            return true;
+        }
+
         public string GetDefaultMission(ITechnoType techno)
         {
             return GetDefaultMission(techno, DefaultMissionArmed);
@@ -1757,7 +1781,7 @@ namespace MobiusEditor.Model
             {
                 return DefaultMissionHarvest;
             }
-            if (techno.IsAircraft && !techno.IsFixedWing)
+            if (techno is UnitType unit && unit.IsAircraft && !unit.IsFixedWing)
             {
                 // Ground-landable aircraft. Default order should be 'Unload' to make it land on the spot it spawned on.
                 return DefaultMissionAircraft;
@@ -1875,25 +1899,16 @@ namespace MobiusEditor.Model
             return null;
         }
 
-        public void CheckBuildingBlockingCell(int cell, BuildingType buildingType, List<string> errors, ref bool modified)
-        {
-            CheckBuildingBlockingCell(cell, buildingType, errors, ref modified, null);
-        }
-
-        public void CheckBuildingBlockingCell(int cell, BuildingType buildingType, List<string> errors, ref bool modified, string rebuildIndex)
+        public void CheckBuildingBlockingCell(string curType, string entry, BuildingType buildingType, int cell, List<string> errors, ref bool modified)
         {
             ICellOccupier techno = FindBlockingObject(cell, buildingType, true, out int blockingCell, out int placementcell, out bool isbib);
-            string reportString;
-            if (rebuildIndex != null)
-            {
-                string bibRemark = isbib ? "Bib area of b" : "B";
-                reportString = String.Format("{0}ase rebuild entry '{1}', structure '{2}' on cell '{3}'", bibRemark, rebuildIndex, buildingType.Name, cell);
-            }
-            else
-            {
-                string bibRemark = isbib ? "Bib area of s" : "S";
-                reportString = String.Format("{0}tructure '{1}' placed on cell {2}", bibRemark, buildingType.Name, cell);
-            }
+            string prefix = !isbib ? 
+                curType : 
+                ("Bib area of " + (String.IsNullOrEmpty(curType) ?
+                                    String.Empty :
+                                    (" " + curType.Substring(0, 1).ToLowerInvariant() + curType.Substring(1))));
+            string reportString = String.Format("{0} '{1}': {2} on cell {3}",
+                    prefix, entry, buildingType.Name.ToUpperInvariant(), cell);
             string reportCell = blockingCell == -1 ? "<unknown>" : blockingCell.ToString();
             if (techno is Building building)
             {
@@ -2495,17 +2510,31 @@ namespace MobiusEditor.Model
             }
         }
 
+        private class PowerInfo
+        {
+            public int PowerUsage { get; set; }
+            public int ProdCurr { get; set; }
+            public int ProdFull { get; set; }
+
+            public PowerInfo(int usage, int curr, int full)
+            {
+                PowerUsage = usage;
+                ProdCurr = curr;
+                ProdFull = full;
+            }
+        }
+
         public IEnumerable<string> AssessPower(HashSet<string> housesWithProd)
         {
-            Dictionary<string, int[]> powerWithUnbuilt = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
-            Dictionary<string, int[]> powerWithoutUnbuilt = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, PowerInfo> powerWithUnbuilt = new Dictionary<string, PowerInfo>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, PowerInfo> powerWithoutUnbuilt = new Dictionary<string, PowerInfo>(StringComparer.OrdinalIgnoreCase);
             foreach (HouseType house in HouseTypes)
             {
                 if (housesWithProd.Contains(house.Name))
                 {
-                    powerWithUnbuilt[house.Name] = new int[3];
+                    powerWithUnbuilt[house.Name] = new PowerInfo(0,0,0);
                 }
-                powerWithoutUnbuilt[house.Name] = new int[3];
+                powerWithoutUnbuilt[house.Name] = new PowerInfo(0, 0, 0);
             }
             HashSet<string> hasDamagedPowerPlants = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             HashSet<string> hasUnbuiltStructures = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -2519,39 +2548,39 @@ namespace MobiusEditor.Model
                 {
                     if (bld.Strength < 256 && bldProdCur > 0)
                     {
-                        hasDamagedPowerPlants.Add(bld.House.Name);
+                        hasDamagedPowerPlants.Add(bldHouse);
                     }
                     bldProdCur = bldProdCur * bld.Strength / 256;
                 }
-                int[] housePwr;
+                PowerInfo housePwr;
                 // These should all belong to the "rebuild house" due to internal property change listeners; no need to explicitly check.
                 if (!bld.IsPrebuilt)
                 {
                     foreach (string house in housesWithProd)
                     {
-                        if ((HouseNone != null || bld.House.Name == house) && powerWithUnbuilt.TryGetValue(house, out housePwr))
+                        if ((HouseNone != null || bldHouse == house) && powerWithUnbuilt.TryGetValue(house, out housePwr))
                         {
                             if (!hasUnbuiltStructures.Contains(house))
                             {
                                 hasUnbuiltStructures.Add(house);
                             }
-                            housePwr[0] += bldUsage;
-                            housePwr[1] += bldProdHealthy;
-                            housePwr[2] += bldProdHealthy;
+                            housePwr.PowerUsage += bldUsage;
+                            housePwr.ProdCurr += bldProdHealthy;
+                            housePwr.ProdFull += bldProdHealthy;
                         }
                     }
                 }
-                else if (powerWithUnbuilt.TryGetValue(bld.House.Name, out housePwr))
+                else if (powerWithUnbuilt.TryGetValue(bldHouse, out housePwr))
                 {
-                    housePwr[0] += bldUsage;
-                    housePwr[1] += bldProdCur;
-                    housePwr[2] += bldProdHealthy;
+                    housePwr.PowerUsage += bldUsage;
+                    housePwr.ProdCurr += bldProdCur;
+                    housePwr.ProdFull += bldProdHealthy;
                 }
-                if (bld.IsPrebuilt && powerWithoutUnbuilt.TryGetValue(bld.House.Name, out housePwr))
+                if (bld.IsPrebuilt && powerWithoutUnbuilt.TryGetValue(bldHouse, out housePwr))
                 {
-                    housePwr[0] += bldUsage;
-                    housePwr[1] += bldProdCur;
-                    housePwr[2] += bldProdHealthy;
+                    housePwr.PowerUsage += bldUsage;
+                    housePwr.ProdCurr += bldProdCur;
+                    housePwr.ProdFull += bldProdHealthy;
                 }
             }
             List<string> info = new List<string>();
@@ -2566,25 +2595,23 @@ namespace MobiusEditor.Model
             info.Add("Production-capable Houses: " + (prodHouses.Count == 0 ? "None" : String.Join(", ", prodHouses.ToArray())));
             foreach (HouseType house in HouseTypes)
             {
-                int[] housePwrAll;
-                int[] housePwrBuilt;
                 bool hasDamaged = hasDamagedPowerPlants.Contains(house.Name);
-                if (powerWithoutUnbuilt.TryGetValue(house.Name, out housePwrBuilt))
+                if (powerWithoutUnbuilt.TryGetValue(house.Name, out PowerInfo housePwrBuilt))
                 {
                     StringBuilder houseInfo = new StringBuilder();
-                    int houseUsageBuilt = housePwrBuilt[0]; // PowerUsage;
-                    int houseProdBuilt = housePwrBuilt[1]; // PowerProduction at actual strength;
-                    int houseProdBuiltHealthy = housePwrBuilt[2]; // PowerProduction when healthy;
+                    int houseUsageBuilt = housePwrBuilt.PowerUsage; // PowerUsage;
+                    int houseProdBuilt = housePwrBuilt.ProdCurr; // PowerProduction at actual strength;
+                    int houseProdBuiltHealthy = housePwrBuilt.ProdFull; // PowerProduction when healthy;
                     houseInfo.Append(house.Name).Append(": ");
-                    bool canRebuild = powerWithUnbuilt.TryGetValue(house.Name, out housePwrAll);
+                    bool canRebuild = powerWithUnbuilt.TryGetValue(house.Name, out PowerInfo housePwrAll);
                     bool hasUnbuilt = hasUnbuiltStructures.Contains(house.Name);
                     bool listUnbuilt = canRebuild && hasUnbuilt;
                     if (listUnbuilt)
                     {
                         houseInfo.Append("With unbuilt: ");
-                        int houseUsage = housePwrAll[0]; // PowerUsage;
-                        int houseProd = housePwrAll[1]; // PowerProduction;
-                        int houseProdHealthy = housePwrAll[2]; // PowerProduction when healthy;
+                        int houseUsage = housePwrAll.PowerUsage; // PowerUsage;
+                        int houseProd = housePwrAll.ProdCurr; // PowerProduction;
+                        int houseProdHealthy = housePwrAll.ProdFull; // PowerProduction when healthy;
                         houseInfo.Append(houseProd < houseUsage ? "[NOT OK]" : "OK").Append(" - ");
                         if (hasDamaged) houseInfo.Append("Has damaged power plants. ");
                         houseInfo.Append("Produces ").Append(houseProd);
@@ -2628,6 +2655,7 @@ namespace MobiusEditor.Model
             }
             foreach ((_, Building bld) in Buildings.OfType<Building>())
             {
+                string bldHouse = bld.House.Name;
                 int bldStorage = bld.Type.Storage;
                 if (!bld.IsPrebuilt)
                 {
@@ -2639,13 +2667,13 @@ namespace MobiusEditor.Model
                         }
                     }
                 }
-                else if (storageWithUnbuilt.ContainsKey(bld.House.Name))
+                else if (storageWithUnbuilt.ContainsKey(bldHouse))
                 {
-                    storageWithUnbuilt[bld.House.Name] += bldStorage;
+                    storageWithUnbuilt[bldHouse] += bldStorage;
                 }
-                if (bld.IsPrebuilt && storageWithoutUnbuilt.ContainsKey(bld.House.Name))
+                if (bld.IsPrebuilt && storageWithoutUnbuilt.ContainsKey(bldHouse))
                 {
-                    storageWithoutUnbuilt[bld.House.Name] += bldStorage;
+                    storageWithoutUnbuilt[bldHouse] += bldStorage;
                 }
             }
             List<string> info = new List<string>();
@@ -2698,7 +2726,7 @@ namespace MobiusEditor.Model
             {
                 infantryType.Reset();
             }
-            foreach (BuildingType buildingType in BuildingTypes)
+            foreach (BuildingType buildingType in AllBuildingTypes)
             {
                 buildingType.Reset();
             }
@@ -2780,7 +2808,7 @@ namespace MobiusEditor.Model
             List<Point> points = null;
             if (focusPlayerUnits)
             {
-                HouseType player = HouseTypes.Where(t => t.Equals(BasicSection.Player)).FirstOrDefault() ?? HouseTypes.First();
+                HouseType player = HouseTypes.FirstOrDefault(t => t.Equals(BasicSection.Player)) ?? HouseTypes.First();
                 points = Technos
                     .Where(t => viewportRectScan.Contains(t.Location)
                     && ((t.Occupier as Unit)?.House == player || ((t.Occupier as InfantryGroup)?.Infantry.Any(i => i != null && i.House == player) ?? false)))

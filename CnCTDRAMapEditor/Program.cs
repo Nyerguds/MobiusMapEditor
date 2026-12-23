@@ -59,6 +59,7 @@ namespace MobiusEditor
         public const string ClassicInstructions = "To skip this dialog and always start with the classic graphics, edit {0}.config in a text editor and set the \"{1}\" setting to True.";
         public const string ClassicSetting = "UseClassicFiles";
 
+        public static readonly string ApplicationName = Path.GetFileName(Assembly.GetExecutingAssembly().Location);
         public static readonly string ApplicationPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         public static readonly string ApplicationCompany;
         public static readonly string AssemblyName = Assembly.GetExecutingAssembly().GetName().Name;
@@ -79,9 +80,15 @@ namespace MobiusEditor
         [STAThread]
         static void Main(string[] args)
         {
+            // Accessing Globals here immediately initialises all settings.
             if (Globals.EnableDpiAwareness)
             {
                 TryEnableDPIAware();
+            }
+            int resarg = args.ToList().FindIndex(a => "-RESEARCH".Equals(a, StringComparison.OrdinalIgnoreCase));
+            if (resarg != -1)
+            {
+                Globals.EnableResearchMode();
             }
             // Change current culture to en-US
             if (Thread.CurrentThread.CurrentCulture.Name != "en-US")
@@ -128,19 +135,12 @@ namespace MobiusEditor
                 else
                 {
                     // Fallback: use embedded resources to initialise romfis.
-                    INI iniMain = new INI();
-                    iniMain.Parse(Properties.Resources.mixcontent);
-                    INI iniTd = new INI();
-                    iniTd.Parse(Properties.Resources.mixcontent_td);
-                    INI iniRa = new INI();
-                    iniRa.Parse(Properties.Resources.mixcontent_ra1);
-                    INI iniSole = new INI();
-                    iniSole.Parse(Properties.Resources.mixcontent_sole);
+                    INI iniMain = new INI(Properties.Resources.mixcontent);
                     Dictionary<string, INI> sideInis = new Dictionary<string, INI>(StringComparer.OrdinalIgnoreCase)
                     {
-                        { "mixcontent_td.ini", iniTd },
-                        { "mixcontent_ra1.ini", iniRa },
-                        { "mixcontent_sole.ini", iniSole },
+                        { "mixcontent_td.ini", new INI(Properties.Resources.mixcontent_td) },
+                        { "mixcontent_ra1.ini", new INI(Properties.Resources.mixcontent_ra1)},
+                        { "mixcontent_sole.ini", new INI(Properties.Resources.mixcontent_sole) },
                     };
                     romfis = new MixFileNameGenerator(iniMain, sideInis);
                 }
@@ -149,7 +149,7 @@ namespace MobiusEditor
             {
                 MessageBox.Show(String.Format("Error parsing mix file identification data: {0}\n\nNo mix contents will be identified.", ex.Message),"Error");
             }
-            if (romfis.ProcessErrors.Count > 0)
+            if (romfis != null && romfis.ProcessErrors != null && romfis.ProcessErrors.Count > 0)
             {
                 // todo: log this somehow.
             }
@@ -202,14 +202,24 @@ namespace MobiusEditor
                 }
             }
             string arg = null;
-            try
+            for (int i = 0; i < args.Length; ++i)
             {
-                if (args.Length > 0 && File.Exists(args[0]))
-                    arg = args[0];
-            }
-            catch
-            {
-                arg = null;
+                if (i == resarg)
+                {
+                    continue;
+                }
+                try
+                {
+                    if (File.Exists(args[i]))
+                    {
+                        arg = args[i];
+                        break;
+                    }
+                }
+                catch
+                {
+                    // ignore
+                }
             }
             using (MainForm mainForm = new MainForm(arg, romfis))
             {

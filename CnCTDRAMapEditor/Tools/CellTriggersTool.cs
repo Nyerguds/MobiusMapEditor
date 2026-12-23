@@ -167,7 +167,7 @@ namespace MobiusEditor.Tools
             }
             if (updateItem != null)
             {
-                if (items.Where(t => t.Equals(updateItem, StringComparison.OrdinalIgnoreCase)).Count() == 0)
+                if (items.Count(t => t.Equals(updateItem, StringComparison.OrdinalIgnoreCase)) == 0)
                 {
                     // Item to update was not found; abort.
                     return;

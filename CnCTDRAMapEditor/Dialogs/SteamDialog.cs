@@ -322,14 +322,18 @@ namespace MobiusEditor.Dialogs
             string extension = plugin.Map.BasicSection.SoloMission ? gameInfo.SteamFileExtensionSolo : gameInfo.SteamFileExtensionMulti;
             var mapPath = Path.Combine(PublishTempDirectory, fileName + extension);
             statusUpdateTimer.Start();
-            multiThreader.ExecuteThreaded(() => SaveMap(PublishTempDirectory, mapPath), (err) => SaveDone(PublishTempDirectory, err), true, EnableControls, "Saving map");
+            multiThreader.ExecuteThreaded(
+                () => SaveMap(PublishTempDirectory, mapPath),
+                (err) => SaveDone(PublishTempDirectory, err), true,
+                (en, lb, mt) => EnableControls(en, lb),
+                "Saving map");
         }
 
         private string SaveMap(string tempPath, string savePath)
         {
             try
             {
-                string errors = plugin.Validate(gameInfo.SteamFileType, true, false);
+                string errors = plugin.Validate(gameInfo.SteamFileType, plugin.LoadedFileType, true, false);
                 if (!String.IsNullOrWhiteSpace(errors))
                 {
                     return errors.Split('\n')[0];
@@ -564,7 +568,11 @@ namespace MobiusEditor.Dialogs
         {
             if (!multiThreader.IsExecuting)
             {
-                multiThreader.ExecuteThreaded(() => GeneratePreviews(plugin), HandleGeneratedPreview, true, EnableControls, "Generating map previews");
+                multiThreader.ExecuteThreaded(
+                    () => GeneratePreviews(plugin),
+                    HandleGeneratedPreview, true,
+                    (en, lb, mt) => EnableControls(en, lb),
+                    "Generating map previews");
             }
         }
 
@@ -778,7 +786,7 @@ namespace MobiusEditor.Dialogs
             }
         }
 
-        private void LinkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void linkLabelAgreement_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             Process.Start("https://steamcommunity.com/workshop/workshoplegalagreement/");
         }

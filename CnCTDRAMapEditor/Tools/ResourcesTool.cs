@@ -210,8 +210,8 @@ namespace MobiusEditor.Tools
         private void AddResource(Point location)
         {
             OverlayType resourceType = gemsCheckBox.Checked ?
-                map.OverlayTypes.Where(t => t.IsGem).FirstOrDefault() :
-                map.OverlayTypes.Where(t => t.IsTiberiumOrGold).FirstOrDefault();
+                map.OverlayTypes.FirstOrDefault(t => t.IsGem) :
+                map.OverlayTypes.FirstOrDefault(t => t.IsTiberiumOrGold);
             if (resourceType == null)
             {
                 return;
@@ -228,7 +228,7 @@ namespace MobiusEditor.Tools
                 if (map.Metrics.GetCell(subLocation, out int cell))
                 {
                     Overlay cur = map.Overlay[cell];
-                    if (cur == null || Map.IsIgnorableOverlay(cur))
+                    if (cur == null || Map.IsIgnorableConcrete(cur))
                     {
                         if (!undoOverlays.ContainsKey(cell))
                         {

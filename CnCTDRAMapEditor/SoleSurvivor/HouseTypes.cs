@@ -20,6 +20,9 @@ namespace MobiusEditor.SoleSurvivor
 {
     public static class HouseTypes
     {
+        /// <summary>Special House added for buildings without owner; those in the rebuild list that are not on the map.</summary>
+        public static readonly HouseType None = new HouseType(-1, House.None, null, HouseTypeFlag.BaseHouse | HouseTypeFlag.Special, "NONE");
+
         // Legacy
         public static readonly HouseType Good      /**/ = new HouseType(0, "GoodGuy", "TEXT_GLOBAL_DEFENSE_INITIATIVE", HouseTypeFlag.ForAlliances, "BAD_STRUCTURE");
         public static readonly HouseType Bad       /**/ = new HouseType(1, "BadGuy", "TEXT_BROTHERHOOD_OF_NOD", HouseTypeFlag.ForAlliances, "BAD_STRUCTURE");

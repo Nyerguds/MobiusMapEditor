@@ -53,8 +53,8 @@ namespace MobiusEditor.Tools
             {
                 if (value is OverlayType ovt)
                 {
-                    OverlayType ot = wallTypeListBox.Types.Where(o => o is OverlayType ovlt && ovlt.ID == ovt.ID
-                        && String.Equals(ovlt.Name, ovt.Name, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() as OverlayType;
+                    OverlayType ot = wallTypeListBox.Types.FirstOrDefault(o => o is OverlayType ovlt && ovlt.ID == ovt.ID
+                        && String.Equals(ovlt.Name, ovt.Name, StringComparison.OrdinalIgnoreCase)) as OverlayType;
                     if (ot != null)
                     {
                         SelectedWallType = ot;

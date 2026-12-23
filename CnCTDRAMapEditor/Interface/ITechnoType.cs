@@ -21,16 +21,14 @@ namespace MobiusEditor.Interface
         int ID { get; }
         /// <summary>Object ini name</summary>
         string Name { get; }
+        /// <summary>Name for the TechnoType</summary>
+        string TypeName { get; }
         /// <summary>Image override.</summary>
         string ImageOverride { get; }
         /// <summary>True if the object can have a House that owns it.</summary>
         bool Ownable { get; }
         /// <summary>True if this object has a weapon. This affects the default orders for placing it on the map.</summary>
         bool IsArmed { get; }
-        /// <summary>True if this object is an aircraft, and is normally not placeable on the map.</summary>
-        bool IsAircraft { get; }
-        /// <summary>True if this object is a fixed-wing aircraft. This treats it as 16-frame rotation, and affects the default orders for placing it on the map.</summary>
-        bool IsFixedWing { get; }
         /// <summary>True if this object can harvest resources. This affects the default orders for placing it on the map.</summary>
         bool IsHarvester { get; }
         /// <summary>True if this TechnoType is only available when enabling the game's expansion pack.</summary>

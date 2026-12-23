@@ -56,7 +56,7 @@ namespace MobiusEditor.Model
         public TheaterType ConvertFrom(MapContext context, string value)
         {
             var map = context.Map;
-            return map.TheaterTypes.Where(t => t.Equals(value)).FirstOrDefault() ?? map.TheaterTypes.First();
+            return map.TheaterTypes.FirstOrDefault(t => t.Equals(value)) ?? map.TheaterTypes.First();
         }
     }
 

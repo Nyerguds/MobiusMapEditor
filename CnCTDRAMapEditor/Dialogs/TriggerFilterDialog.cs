@@ -29,6 +29,10 @@ namespace MobiusEditor.Dialogs
         private string[] currentTrigs;
         private IGamePlugin plugin;
         private bool isRA;
+        private QuickToolTipTool tooltipTool = new QuickToolTipTool();
+        private string triggerToolTip;
+        private string teamtypeToolTip;
+
         private TriggerFilter filter;
         public TriggerFilter Filter
         {
@@ -223,6 +227,32 @@ namespace MobiusEditor.Dialogs
             }
         }
 
+        private void CmbTeamType_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            string selected = ListItem.GetValueFromComboBox<String>(cmbTeamType);
+            TeamType teamtype = plugin.Map.TeamTypes.FirstOrDefault(t => String.Equals(t.Name, selected, StringComparison.OrdinalIgnoreCase));
+            teamtypeToolTip = teamtype?.GetSummaryLabel(true);
+            if (QuickToolTipTool.MouseOnControl(cmbTeamType))
+            {
+                tooltipTool.HideToolTip(toolTip1, cmbTeamType, true);
+                CmbTeamType_MouseEnter(cmbTeamType, e);
+            }
+        }
+
+        private void CmbTeamType_MouseEnter(object sender, EventArgs e)
+        {
+            Control target = sender as Control;
+            tooltipTool.ShowToolTip(toolTip1, target, teamtypeToolTip);
+        }
+
+        private void CmbTeamType_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (tooltipTool.TooltipShownOn != sender)
+            {
+                CmbTeamType_MouseEnter(sender, e);
+            }
+        }
+
         private void ChkTrigger_CheckedChanged(object sender, EventArgs e)
         {
             cmbTrigger.DataSource = null;
@@ -234,6 +264,32 @@ namespace MobiusEditor.Dialogs
                 cmbTrigger.ValueMember= "Value";
                 cmbTrigger.DisplayMember = "Label";
                 cmbTrigger.DataSource = ListItem.Create(Trigger.None).Yield().Concat(this.currentTrigs.Select(tr => ListItem.Create(tr))).ToArray();
+            }
+        }
+
+        private void CmbTrigger_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            string selected = ListItem.GetValueFromComboBox<String>(cmbTrigger);
+            Trigger trig = plugin.Map.Triggers.FirstOrDefault(t => String.Equals(t.Name, selected, StringComparison.OrdinalIgnoreCase));
+            triggerToolTip = plugin.TriggerSummary(trig, true, false);
+            if (QuickToolTipTool.MouseOnControl(cmbTrigger))
+            {
+                tooltipTool.HideToolTip(toolTip1, cmbTrigger, true);
+                CmbTrigger_MouseEnter(cmbTrigger, e);
+            }
+        }
+
+        private void CmbTrigger_MouseEnter(object sender, EventArgs e)
+        {
+            Control target = sender as Control;
+            tooltipTool.ShowToolTip(toolTip1, target, triggerToolTip);
+        }
+
+        private void CmbTrigger_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (tooltipTool.TooltipShownOn != sender)
+            {
+                CmbTrigger_MouseEnter(sender, e);
             }
         }
 
@@ -262,6 +318,11 @@ namespace MobiusEditor.Dialogs
                 nudGlobal.Enabled = chkGlobal.Checked;
                 nudGlobal.Value = chkGlobal.Checked ? filter.Global : 0;
             }
+        }
+
+        private void HideToolTip(object sender, EventArgs e)
+        {
+            tooltipTool.HideToolTip(toolTip1, sender as Control, true);
         }
 
         private void btnOk_Click(object sender, EventArgs e)

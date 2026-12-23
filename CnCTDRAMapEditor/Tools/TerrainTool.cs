@@ -52,8 +52,8 @@ namespace MobiusEditor.Tools
             {
                 if (value is Terrain ter)
                 {
-                    TerrainType tt = terrainTypeListBox.Types.Where(t => t is TerrainType trt && trt.ID == ter.Type.ID
-                        && String.Equals(trt.Name, ter.Type.Name, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() as TerrainType;
+                    TerrainType tt = terrainTypeListBox.Types.FirstOrDefault(t => t is TerrainType trt && trt.ID == ter.Type.ID
+                        && String.Equals(trt.Name, ter.Type.Name, StringComparison.OrdinalIgnoreCase)) as TerrainType;
                     if (tt != null)
                     {
                         SelectedTerrainType = tt;
@@ -169,6 +169,8 @@ namespace MobiusEditor.Tools
                         };
                         terrain.PropertyChanged += SelectedTerrain_PropertyChanged;
                         selectedTerrainProperties.Show(mapPanel, mapPanel.PointToClient(Control.MousePosition));
+                        // Makes tooltips work more reliably.
+                        selectedTerrainProperties.Focus();
                     }
                     UpdateStatus();
                 }
@@ -643,7 +645,7 @@ namespace MobiusEditor.Tools
             boundRenderCells.Intersect(map.Metrics.Bounds);
             Point location = navigationWidget.MouseCell;
             // Render green outline for any terrain object already placed on the real map.
-            MapRenderer.RenderAllOccupierBoundsGreen(graphics, boundRenderCells, Globals.MapTileSize, map.Technos.OfType<Terrain>());
+            MapRenderer.RenderAllOccupierBoundBoxes(graphics, boundRenderCells, Globals.MapTileSize, map.Technos.OfType<Terrain>());
             IEnumerable<Point> highlightPoints = null;
             IEnumerable<(Point, Terrain)> place = null;
             TerrainType selectedType = SelectedTerrainType;
@@ -664,10 +666,10 @@ namespace MobiusEditor.Tools
             // Render green outline of current terrain object.
             if (place != null)
             {
-                MapRenderer.RenderAllOccupierBoundsGreen(graphics, boundRenderCells, Globals.MapTileSize, place);
+                MapRenderer.RenderAllOccupierBoundBoxes(graphics, boundRenderCells, Globals.MapTileSize, place);
             }
             // Render thin red obstructed cells of all other terrain objects.
-            MapRenderer.RenderAllOccupierCellsRed(graphics, boundRenderCells, Globals.MapTileSize, map.Technos.OfType<Terrain>());
+            MapRenderer.RenderAllOccupierCells(graphics, boundRenderCells, Globals.MapTileSize, map.Technos.OfType<Terrain>());
             // Render thin blue obstructed cells of preview terrain object.
             if (place != null)
             {

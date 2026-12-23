@@ -21,16 +21,27 @@ namespace MobiusEditor.Utility
     public class ToolTipFixer: IDisposable
     {
         private ToolTip tooltip;
+        private bool horizontal;
         private Dictionary<Type, int> extraWidths;
         private int showDuration;
         private List<Control> attachedControls;
 
-        public ToolTipFixer(Form form, ToolTip tooltip, int showDuration, Dictionary<Type, int> extraWidths)
+        /// <summary>
+        /// Allows instant tooltips, with a type-based filter to add extra widths to specific control types.
+        /// Note that this class is typically meant for static tooltips that do not change and are defined in the UI editor.
+        /// </summary>
+        /// <param name="form">Form this tooltip fixer is active on.</param>
+        /// <param name="tooltip">Tooltip to use.</param>
+        /// <param name="showDuration">The duration to show the tooltip. Set to 0 to never hide unless explicitly called.</param>
+        /// <param name="horizontal">True if the tooltip is shown to the right of the control, rather than below it.</param>
+        /// <param name="extraWidths">Extra width to add to the tooltip's X-coordinate in horizontal mode, per control.</param>
+        public ToolTipFixer(Form form, ToolTip tooltip, int showDuration, bool horizontal, Dictionary<Type, int> extraWidths = null)
         {
             this.tooltip = tooltip;
+            this.horizontal = horizontal;
             this.showDuration = showDuration;
             this.extraWidths = extraWidths;
-            this.FixToolTips(form, null);
+            FixToolTips(form, null);
         }
 
         private void FixToolTips(Control control, List<Control> tooltipOwners)
@@ -39,9 +50,10 @@ namespace MobiusEditor.Utility
             bool mainCall = tooltipOwners == null;
             if (mainCall)
                 tooltipOwners = new List<Control>();
+            // Recursively fill list with all controls that have a tooltip to show.
             foreach (Control c in control.Controls)
             {
-                string s = this.tooltip.GetToolTip(c);
+                string s = tooltip.GetToolTip(c);
                 if (!String.IsNullOrEmpty(s))
                     tooltipOwners.Add(c);
                 if (c.Controls.Count > 0)
@@ -63,7 +75,7 @@ namespace MobiusEditor.Utility
                     ctrl.MouseHover += ShowToolTip;
                     ctrl.MouseLeave += HideToolTip;
                 }
-                this.attachedControls = tooltipOwners;
+                attachedControls = tooltipOwners;
             }
         }
 
@@ -73,24 +85,31 @@ namespace MobiusEditor.Utility
             string tooltipText;
             if (target == null || (tooltipText = target.Tag as string) == null)
                 return;
-            int offset = target.Width;
-            // Add width of the next column.
-            int extraWidth;
-            if (extraWidths.TryGetValue(sender.GetType(), out extraWidth))
-                offset += extraWidth;
-            this.tooltip.Show(tooltipText, target, offset, 0, showDuration);
+            int offsetY = horizontal ? 0 : target.Height;
+            int offsetX = horizontal ? target.Width : 0;
+            // If in column mode, add width of the next column.
+            if (horizontal && extraWidths != null && extraWidths.TryGetValue(sender.GetType(), out int extraWidth))
+                offsetX += extraWidth;
+            if (showDuration <= 0)
+            {
+                tooltip.Show(tooltipText, target, offsetX, offsetY);
+            }
+            else
+            {
+                tooltip.Show(tooltipText, target, offsetX, offsetY, showDuration);
+            }
         }
 
         private void HideToolTip(object sender, EventArgs e)
         {
             Control target = sender as Control;
             if (target != null)
-                this.tooltip.Hide(target);
+                tooltip.Hide(target);
         }
 
         public void Dispose()
         {
-            if (this.attachedControls != null)
+            if (attachedControls != null)
             {
                 foreach (Control control in attachedControls)
                 {
@@ -108,7 +127,7 @@ namespace MobiusEditor.Utility
                 }
             }
             attachedControls.Clear();
-            this.tooltip = null;
+            tooltip = null;
         }
 
         /// <summary>
@@ -143,6 +162,72 @@ namespace MobiusEditor.Utility
                 tooltip.Active = true;
                 tooltip.Tag = hoveredItem;
             }
+        }
+    }
+
+    /// <summary>
+    /// Allows instantly showing tooltips with variable content when hovering over the tooltip.
+    /// </summary>
+    public class QuickToolTipTool
+    {
+        public Control TooltipShownOn { get; private set; }
+        public String TooltipShown { get; private set; }
+
+        /// <summary>Checks if the mouse is currently hovering over this control.</summary>
+        /// <param name="target">Control to check for mouseover.</param>
+        /// <returns>True if the mouse is currently hovering over this control.</returns>
+        public static bool MouseOnControl(Control target)
+        {
+            return target.ClientRectangle.Contains(target.PointToClient(Cursor.Position));
+        }
+
+        /// <summary>
+        /// Show the tooltip below a specified control.
+        /// </summary>
+        /// <param name="toolTip">Tooltip to show</param>
+        /// <param name="target">Control to show the tooltip on.</param>
+        /// <param name="message">Message to show on the tooltip.</param>
+        /// <param name="right">Show tooltip to the right of the control, rather than below.</param>
+        /// <returns></returns>
+        public bool ShowToolTip(ToolTip toolTip, Control target, string message, bool right = false)
+        {
+            if (target == null || message == null || !MouseOnControl(target))
+            {
+                HideToolTip(toolTip, target, true);
+                return false;
+            }
+            if (!message.Equals(TooltipShown))
+            {
+                HideToolTip(toolTip, target, true);
+            }
+            toolTip.Show(message, target, right ? target.Width : 0, right ? 0 : target.Height);
+            TooltipShownOn = target;
+            TooltipShown = message;
+            return true;
+        }
+
+        /// <summary>
+        /// Hides the tooltip.
+        /// </summary>
+        /// <param name="toolTip">Tooltip to hide.</param>
+        /// <param name="target">Target causing this action.</param>
+        /// <param name="hideIfNotcurrent">True to also hide the tooltip if the current control the tooltip is shown on is not <paramref name="target"/>.</param>
+        public void HideToolTip(ToolTip toolTip, Control target, bool hideIfNotcurrent)
+        {
+            try
+            {
+                if (hideIfNotcurrent && TooltipShownOn != target && TooltipShownOn != null)
+                {
+                    toolTip.Hide(TooltipShownOn);
+                }
+                if (target != null)
+                {
+                    toolTip.Hide(target);
+                }
+            }
+            catch { /* ignore */ }
+            TooltipShownOn = null;
+            TooltipShown = null;
         }
     }
 }

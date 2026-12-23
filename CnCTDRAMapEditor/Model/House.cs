@@ -107,7 +107,7 @@ namespace MobiusEditor.Model
             List<string> allies = new List<string>(map.HousesForAlliances.Length);
             foreach (var id in alliesMask)
             {
-                if (map.HousesForAlliances.Where(h => h.Type.Equals((sbyte)id)).FirstOrDefault() is House house)
+                if (map.HousesForAlliances.FirstOrDefault(h => h.Type.Equals((sbyte)id)) is House house)
                 {
                     allies.Add(house.Type.Name);
                 }
@@ -126,7 +126,7 @@ namespace MobiusEditor.Model
             string[] allies = (value as string).Split(',');
             foreach (var ally in allies)
             {
-                if (map.HousesForAlliances.Where(h => h.Type.Equals(ally)).FirstOrDefault() is House house)
+                if (map.HousesForAlliances.FirstOrDefault(h => h.Type.Equals(ally)) is House house)
                 {
                     alliesMask.Set(house.Type.ID);
                 }

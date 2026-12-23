@@ -32,7 +32,6 @@ namespace MobiusEditor.Dialogs
     {
         private string initialTeam;
         private Bitmap infoImage;
-        private Control tooltipShownOn;
         private string triggerInfoToolTip;
         private string triggerToolTip;
         private string[] filteredEvents;
@@ -59,11 +58,11 @@ namespace MobiusEditor.Dialogs
         private TeamItemInfo teamItemInfo;
         private MissionItemInfo missionItemInfo;
 
-        private readonly IEnumerable<TeamMission> teamMissionTypes;
         private readonly ListItem<int>[] wayPoints;
         private readonly ITechnoType defaultTeam;
         private readonly TeamMission defaultMission;
         private readonly ToolTipFixer ttf;
+        private readonly QuickToolTipTool ttt;
 
         public static void ShowTeamTypesEditor(IWin32Window owner, IGamePlugin plugin, UndoRedoList<UndoRedoEventArgs, ToolType> url, string teamtypeName)
         {
@@ -138,11 +137,12 @@ namespace MobiusEditor.Dialogs
             lblTooLong.Text = "Team Type name length exceeds " + maxNameLength + " characters!";
             int extraWidthDropdowns = nudRecruitPriority.Width + nudRecruitPriority.Margin.Left + nudRecruitPriority.Margin.Right;
             int extraWidthCheckboxes = nudRecruitPriority.Width - chbAutocreate.Width;
-            ttf = new ToolTipFixer(this, toolTip1, 10000, new Dictionary<Type, int>
+            ttf = new ToolTipFixer(this, toolTip1, 0, true, new Dictionary<Type, int>
             {
                 { typeof(Label), extraWidthDropdowns },
                 { typeof(CheckBox), extraWidthCheckboxes }
             });
+            ttt = new QuickToolTipTool();
             switch (plugin.GameInfo.GameType)
             {
                 case GameType.TiberianDawn:
@@ -195,10 +195,7 @@ namespace MobiusEditor.Dialogs
             cmbTrigger.DisplayMember = "Label";
             cmbTrigger.DataSource = items.Select(tr => ListItem.Create(tr)).ToArray();
             defaultTeam = technoTypes.FirstOrDefault();
-            // Fix for case sensitivity issue in teamtype missions
-            TeamMission[] missions = plugin.Map.TeamMissionTypes;
-            teamMissionTypes = missions.ToArray();
-            defaultMission = missions.FirstOrDefault();
+            defaultMission = plugin.Map.TeamMissionDefault;
 
             // Initialize Classes and Missions lists to full length. Since the control
             // now recycles old items, and hides excess ones without removing them, this
@@ -209,9 +206,9 @@ namespace MobiusEditor.Dialogs
                 Enumerable.Range(0, maxClasses).Select(i => dummyClass.Clone()), technoTypes);
             tilTeams.Populate(dummyClasses, this);
             tilTeams.Reset(false);
-            TeamTypeMission dummyMission = new TeamTypeMission() { Mission = defaultMission, Argument = -1 };
+            TeamTypeMission dummyMission = new TeamTypeMission() { Mission = defaultMission, Argument = 0 };
             MissionItemInfo dummyMissions = new MissionItemInfo(null,
-                Enumerable.Range(0, maxMissions).Select(i => dummyMission.Clone()), teamMissionTypes, wayPoints, plugin.Map.Metrics.Length, toolTip1);
+                Enumerable.Range(0, maxMissions).Select(i => dummyMission.Clone()), plugin, toolTip1);
             milMissions.Populate(dummyMissions, this);
             milMissions.Reset(false);
 
@@ -261,12 +258,12 @@ namespace MobiusEditor.Dialogs
         private void CmbTrigger_MouseEnter(object sender, EventArgs e)
         {
             Control target = sender as Control;
-            ShowToolTip(target, triggerToolTip);
+            ttt.ShowToolTip(toolTip1, target, triggerToolTip);
         }
 
         private void CmbTrigger_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (ttt.TooltipShownOn != sender)
             {
                 CmbTrigger_MouseEnter(sender, e);
             }
@@ -275,46 +272,20 @@ namespace MobiusEditor.Dialogs
         private void LblTriggerInfo_MouseEnter(object sender, EventArgs e)
         {
             Control target = sender as Control;
-            ShowToolTip(target, triggerInfoToolTip);
+            ttt.ShowToolTip(toolTip1, target, triggerInfoToolTip);
         }
 
         private void LblTriggerInfo_MouseMove(object sender, MouseEventArgs e)
         {
-            if (tooltipShownOn != sender)
+            if (ttt.TooltipShownOn != sender)
             {
                 LblTriggerInfo_MouseEnter(sender, e);
             }
         }
 
-        private void ShowToolTip(Control target, string message)
-        {
-            if (target == null || message == null)
-            {
-                HideToolTip(target, null);
-                return;
-            }
-            Point resPoint = target.PointToScreen(new Point(0, target.Height));
-            MethodInfo m = toolTip1.GetType().GetMethod("SetTool",
-                       BindingFlags.Instance | BindingFlags.NonPublic);
-            m.Invoke(toolTip1, new object[] { target, message, 2, resPoint });
-            tooltipShownOn = target;
-        }
-
         private void HideToolTip(object sender, EventArgs e)
         {
-            try
-            {
-                if (tooltipShownOn != null)
-                {
-                    toolTip1.Hide(tooltipShownOn);
-                }
-                if (sender is Control target)
-                {
-                    toolTip1.Hide(target);
-                }
-            }
-            catch { /* ignore */ }
-            tooltipShownOn = null;
+            ttt.HideToolTip(toolTip1, sender as Control, true);
         }
 
         private void TeamTypesListView_SelectedIndexChanged(object sender, EventArgs e)
@@ -367,7 +338,7 @@ namespace MobiusEditor.Dialogs
                 teamItemInfo = new TeamItemInfo(null, selected.Classes, technoTypes);
                 tilTeams.Populate(teamItemInfo, this);
                 tilTeams.TabStop = selected.Classes.Count > 0;
-                missionItemInfo = new MissionItemInfo(null, selected.Missions, teamMissionTypes, wayPoints, plugin.Map.Metrics.Length, toolTip1);
+                missionItemInfo = new MissionItemInfo(null, selected.Missions, plugin, toolTip1);
                 milMissions.Populate(missionItemInfo, this);
                 milMissions.TabStop = selected.Missions.Count > 0;
                 btnAddTeam.Enabled = selected.Classes.Count < maxClasses;
@@ -394,7 +365,7 @@ namespace MobiusEditor.Dialogs
         {
             if (e.Button == MouseButtons.Right)
             {
-                var hitTest = teamTypesListView.HitTest(e.Location);
+                ListViewHitTestInfo hitTest = teamTypesListView.HitTest(e.Location);
                 bool itemExists = hitTest.Item != null;
                 tsmiAddTeamType.Visible = true;
                 tsmiAddTeamType.Enabled = teamTypesListView.Items.Count < maxTeams;
@@ -667,7 +638,7 @@ namespace MobiusEditor.Dialogs
                 e.CancelEdit = true;
                 MessageBox.Show(this, String.Format("Team Type name '{0}' contains illegal characters. This format only supports simple ASCII, and cannot contain '=', '[' or ']'.", curName.ToUpperInvariant()), "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            else if (teamTypes.Where(t => (t != SelectedTeamType) && t.Name.Equals(curName, StringComparison.OrdinalIgnoreCase)).Any())
+            else if (teamTypes.Any(t => (t != SelectedTeamType) && t.Name.Equals(curName, StringComparison.OrdinalIgnoreCase)))
             {
                 e.CancelEdit = true;
                 MessageBox.Show(this, String.Format("Team Type with name '{0}' already exists.", curName.ToUpperInvariant()), "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -737,7 +708,7 @@ namespace MobiusEditor.Dialogs
                     break;
                 case 'A': // Add at current item's location
                     // Still the same object reference, so this should be found.
-                    TeamTypeMission newTeam = new TeamTypeMission() { Mission = defaultMission, Argument = -1 };
+                    TeamTypeMission newTeam = new TeamTypeMission() { Mission = defaultMission, Argument = 0 };
                     missionsList.Insert(index, newTeam);
                     scrollIndex = Math.Max(0, index);
                     break;
@@ -769,7 +740,7 @@ namespace MobiusEditor.Dialogs
                     return 0;
             }
             // Reset list controller with new list
-            missionItemInfo = new MissionItemInfo(null, missionsList, teamMissionTypes, wayPoints, plugin.Map.Metrics.Length, toolTip1);
+            missionItemInfo = new MissionItemInfo(null, missionsList, plugin, toolTip1);
             milMissions.Populate(missionItemInfo, this);
             btnAddMission.Enabled = missionsList.Count < maxMissions;
             bool hasMissions = missionsList.Count > 0;
@@ -809,9 +780,9 @@ namespace MobiusEditor.Dialogs
             {
                 if (SelectedTeamType.Missions.Count <= maxMissions)
                 {
-                    TeamTypeMission newItem = new TeamTypeMission() { Mission = defaultMission, Argument = -1 };
+                    TeamTypeMission newItem = new TeamTypeMission() { Mission = defaultMission, Argument = 0 };
                     SelectedTeamType.Missions.Add(newItem);
-                    missionItemInfo = new MissionItemInfo(null, SelectedTeamType.Missions, teamMissionTypes, wayPoints, plugin.Map.Metrics.Length, toolTip1);
+                    missionItemInfo = new MissionItemInfo(null, SelectedTeamType.Missions, plugin, toolTip1);
                     milMissions.Populate(missionItemInfo, this);
                     MissionItemControl newCtrl = missionItemInfo.GetControlByProperty(newItem, milMissions.Contents);
                     pnlMissionsScroll.ScrollControlIntoView(newCtrl);

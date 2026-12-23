@@ -56,8 +56,8 @@ namespace MobiusEditor.Tools
             {
                 if (value is Smudge sm)
                 {
-                    SmudgeType st = smudgeTypeListBox.Types.Where(s => s is SmudgeType smt && smt.ID == sm.Type.ID
-                        && String.Equals(smt.Name, sm.Type.Name, StringComparison.OrdinalIgnoreCase)).FirstOrDefault() as SmudgeType;
+                    SmudgeType st = smudgeTypeListBox.Types.FirstOrDefault(s => s is SmudgeType smt && smt.ID == sm.Type.ID
+                        && String.Equals(smt.Name, sm.Type.Name, StringComparison.OrdinalIgnoreCase)) as SmudgeType;
                     if (st != null)
                     {
                         SelectedSmudgeType = st;
@@ -160,6 +160,8 @@ namespace MobiusEditor.Tools
                     };
                     smudge.PropertyChanged += SelectedSmudge_PropertyChanged;
                     selectedSmudgeProperties.Show(mapPanel, mapPanel.PointToClient(Control.MousePosition));
+                    // Makes tooltips work more reliably.
+                    selectedSmudgeProperties.Focus();
                     UpdateStatus();
                 }
             }

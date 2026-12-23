@@ -675,7 +675,7 @@ Released on 22 Sep 2024 at 15:00 UTC
 
 ### v1.6.1.0:
 
-Released on 22 Nov 2025 at 21:00 UTC
+Released on 23 Nov 2025 at 21:00 UTC
 
 * Changed the executable name to "MobiusMapEditor.exe".
 * Overhauled Steam Publish UI; it always shows the preview image, and has a list of optional tags (for multiplayer).
@@ -754,3 +754,29 @@ Released on 22 Nov 2025 at 21:00 UTC
 * The Teamtypes and Trigger windows now automatically select the first item when opening.
 * Added indices on the Teamtypes "Orders" list, so "jump to index" orders can be filled in more easily.
 * Classic mode can now fall back on the Remaster's classic files if no included classic files were found.
+
+### v1.6.1.1:
+
+Released on 23 Dec 2026 at 10:50 UTC
+
+* Fixed passability indicators on Tiberian Dawn tiles SH34, SH35, SH54 and SH55.
+* Terrain objects that are technically saved on the same cell will now be able to be saved in the ini file correctly.
+* Fixed bug where the dialog asking to locate the Remaster path would show a bad filename for the .config file to edit to permanently enable Classic mode.
+* Unified all map load feedback messages so they look and act the same way for all types, for all games.
+* When a fatal parse error occurs on an item, minor warnings about the same item are omitted.
+* Overhauled the logic of FixConcretePavement to properly connect cells, and to place the CONC pavement per block of 2 cells. This matches the logic the game was supposed to have.
+* Saving the full ROAD pavement will now no longer make technically-corrupted ini files with duplicate keys.
+* The image export dialog's "Export in original palette" checkbox can now be enabled by default, using the setting "DefaultExportClassicToPalette".
+* Starting the editor with -RESEARCH will set it to Research mode, where pretty much all warnings and load remarks are suppressed, and a bunch of special config options are switched on.
+* Fixed issue where the "modified" status caused by a dirty load (illegal items getting wiped on map load) would be undone by making an edit and then using the Undo function.
+* Renamed "Players" in the Map settings dialog to "Houses" since the editor refers to them as "Houses" everywhere else.
+* The default order for unarmed units is no longer "Stop"; it prevents civilians from wandering around.
+* The image export now has a quick set button for exporting images of maps without scripting elements.
+* The file-specific info for missions and maps in the mix file viewer is now put in the "Description" column. This column is also made wider.
+* Upgraded the mix content description system (used to read mixcontent.ini) to allow more advanced descriptions on files. This is used for the Red Alert Chrono Vortex files.
+* Added tooltips to the Trigger and Teamtype fields in the Trigger Filter dialog, and fixed various small issues related to tooltips.
+* Fixed a bug where the theater load could fail on Red Alert maps due to not resetting the tileset sizes between loads.
+* Fixed a bug where GapRadius=0 would cause errors in the editor.
+* Corrected the octagonal range indicator on the Mobile Radar Jammer to match the in-game octagonal algorithm, which isn't regular on the diagonals. If this quirk would be corrected on the game client, this can be switched to a regular octagon with the FixOctagonRange option.
+* Unit effect range indictors are now drawn under trigger name labels, to keep the triggers legible. They are now also drawn at 80% transparency unless selected.
+* Many of the colors and alpha factors used in the editor are now editable in the config.

@@ -63,7 +63,7 @@ namespace MobiusEditor.Dialogs
             this.publishAsNewToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.label1 = new System.Windows.Forms.Label();
             this.lblStatus = new System.Windows.Forms.Label();
-            this.linkLabel1 = new System.Windows.Forms.LinkLabel();
+            this.linkLabelAgreement = new System.Windows.Forms.LinkLabel();
             this.lblLegal = new System.Windows.Forms.Label();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.tableLayoutPanel1.SuspendLayout();
@@ -81,7 +81,7 @@ namespace MobiusEditor.Dialogs
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
             this.tableLayoutPanel1.Controls.Add(this.tableLayoutPanel2, 0, 0);
             this.tableLayoutPanel1.Controls.Add(this.panel2, 0, 1);
-            this.tableLayoutPanel1.Controls.Add(this.linkLabel1, 0, 3);
+            this.tableLayoutPanel1.Controls.Add(this.linkLabelAgreement, 0, 3);
             this.tableLayoutPanel1.Controls.Add(this.lblLegal, 0, 2);
             this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
@@ -503,17 +503,17 @@ namespace MobiusEditor.Dialogs
             // 
             // linkLabel1
             // 
-            this.linkLabel1.AutoSize = true;
-            this.linkLabel1.LinkArea = new System.Windows.Forms.LinkArea(48, 74);
-            this.linkLabel1.Location = new System.Drawing.Point(3, 464);
-            this.linkLabel1.Name = "linkLabel1";
-            this.linkLabel1.Size = new System.Drawing.Size(406, 17);
-            this.linkLabel1.TabIndex = 71;
-            this.linkLabel1.TabStop = true;
-            this.linkLabel1.Text = "To upload workshop items, you must agree to the Steam Subscriber Agreement.";
-            this.linkLabel1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.linkLabel1.UseCompatibleTextRendering = true;
-            this.linkLabel1.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.LinkLabel1_LinkClicked);
+            this.linkLabelAgreement.AutoSize = true;
+            this.linkLabelAgreement.LinkArea = new System.Windows.Forms.LinkArea(48, 74);
+            this.linkLabelAgreement.Location = new System.Drawing.Point(3, 464);
+            this.linkLabelAgreement.Name = "linkLabelAgreement";
+            this.linkLabelAgreement.Size = new System.Drawing.Size(406, 17);
+            this.linkLabelAgreement.TabIndex = 71;
+            this.linkLabelAgreement.TabStop = true;
+            this.linkLabelAgreement.Text = "To upload workshop items, you must agree to the Steam Subscriber Agreement.";
+            this.linkLabelAgreement.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.linkLabelAgreement.UseCompatibleTextRendering = true;
+            this.linkLabelAgreement.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelAgreement_LinkClicked);
             // 
             // lblLegal
             // 
@@ -590,7 +590,7 @@ namespace MobiusEditor.Dialogs
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.ListBox lbExtraTags;
         private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.LinkLabel linkLabel1;
+        private System.Windows.Forms.LinkLabel linkLabelAgreement;
         private MobiusEditor.Controls.MenuButton btnPreview;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel3;
         private System.Windows.Forms.Panel pnlImage;

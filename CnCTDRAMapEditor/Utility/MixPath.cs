@@ -37,12 +37,12 @@ namespace MobiusEditor.Utility
                 return String.Empty;
             if (!mixFile.IsEmbedded)
                 return mixFile.FilePath;
-            return mixFile.FileName ?? ('*' + mixFile.FileId.ToString("X4") + '*');
+            return mixFile.FileName ?? ('*' + mixFile.FileId.ToString("X8") + '*');
         }
 
         public static string GetMixEntryName(MixEntry file)
         {
-            return file == null ? String.Empty : file.Name ?? ('*' + file.Id.ToString("X4") + '*');
+            return file == null ? String.Empty : file.Name ?? ('*' + file.Id.ToString("X8") + '*');
         }
 
         /// <summary>

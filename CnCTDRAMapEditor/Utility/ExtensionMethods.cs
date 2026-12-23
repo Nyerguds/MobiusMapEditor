@@ -192,11 +192,11 @@ namespace MobiusEditor.Utility
         }
 
         /// <summary>
-        /// Returns the dimensions of the two-dimensional array, as Size. The first dimension is seen as the Y-value.
+        /// Returns the dimensions of the two-dimensional array, as Size. The first dimension is seen as the height value, and the second as width value.
         /// </summary>
         /// <typeparam name="T">Type of the array.</typeparam>
         /// <param name="twoDimArr">The two-dimensional array to evaluate.</param>
-        /// <returns>the dimensions of the two-dimensional array, as Size, with the first dimension as Y-value.</returns>
+        /// <returns>the dimensions of the two-dimensional array, as Size, with the first dimension as height value, and the second as width value.</returns>
         public static Size GetDimensions<T>(this T[,] twoDimArr)
         {
             return twoDimArr == null ? Size.Empty : new Size(twoDimArr.GetLength(1), twoDimArr.GetLength(0));
