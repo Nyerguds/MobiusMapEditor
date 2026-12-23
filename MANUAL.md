@@ -209,15 +209,25 @@ These are the default states for several options that can be changed in the edit
 
 ### Colors and transparency
 
+Colors can be given as "R,G,B" or "A,R,G,B". Setting the alpha component to 0 will make the lines not show at all.
+
 #### General
 
-* **MapBackColor**: Background color for the map screen, as "R,G,B". This defaults to dark grey, so users can see the actual map outline on Red Alert Interior maps.
-* **MapGridColor**: Color for drawing the map grid, as "A,R,G,B". This includes the alpha value, because the grid is semitransparent by default. Defaults to a 15% visible blue.
+* **FillColorBackground**: Background color for the map screen. This defaults to dark grey, so users can see the actual map outline on Red Alert Interior maps. If alpha is added to this, it is ignored.
+* **LineColorMapGrid**: Color for drawing the map grid. Defaults to a 15% visible blue.
+* **LineColorMap**: Color for drawing the map border outline. Defaults to opaque cyan.
+* **LineColorMapEdit**: Color for drawing the map border outline in editing mode. Defaults to opaque red.
+* **LineColorBounds**: Color for drawing the bounds around placed objects. Defaults to opaque green.
+* **LineColorCells**: Color for drawing the occupied cells of placed multi-cell objects. Defaults to opaque red.
+* **LineColorPlace**: Color for drawing the bounds and occupied cells in placement mode. Defaults to opaque blue.
+* **LineColorConflict**: Color for highlighting conflicting cells in placement mode. Defaults to opaque red.
 
 #### For the option "Extra indicators" → "Map land types hashing"
 
-If the alpha transparency factor in these is set to 0, hashing on that type will be suppressed when showing the full map land types, but the color information will be used to show which cells have this land type on the placement previews.
+The alpha transparency on these colors is ignored, however, if an alpha factor of 0 is added, hashing on that type will be suppressed when drawing the full map land types. The color information will still be used to show which cells have this land type on the placement previews.
 
+* **HashAlpha**: The alpha factor used for drawing cell hashing. Defaults to 0.5 (50%).
+* **HashAlphaPreview**: The alpha factor used for drawing cell hashing in tile preview mode. If hashing is enabled, the preview uses the main HashAlpha. Defaults to 0.25 (25%).
 * **HashColorLandClear**: The color for cells of the 'Clear' land type. Defaults to transparent white.
 * **HashColorLandBeach**: The color for cells of the 'Beach' land type. Defaults to yellow.
 * **HashColorLandRock**: The color for cells of the 'Rock' land type. Defaults to dark red.
@@ -231,26 +241,26 @@ If the alpha transparency factor in these is set to 0, hashing on that type will
 * **HashColorTechnoPart**: The color for cells partially filled with map objects. This is only used for infantry.
 * **HashColorTechnoFull**: The color for cells fully filled with map objects; either cells of buildings, terrain or units, or cells fully filled with five infantry units.
 
-#### Outline colors for unowned objects
+#### Outline generation options
 
 An outline will be shown around objects that are partially or fully behind other objects. For owned objects, these outlines are given the color of their owners, but for unowned objects, they are editable here. An outline type can be disabled by adding an alpha factor of 0 in front of the R,G,B color values.
 
 Note that crates are always outlined if the "Outlines on crates" option is enabled, regardless of any overlap options or rules.
 
+* **OutlineAlpha**: The alpha factor used for drawing outlines of objects. Defaults to 0.7 (70%).
 * **OutlineColorCrateWood**: The outline color for wooden crates. Defaults to brown.
 * **OutlineColorCrateSteel**: The outline color for steel crates. Defaults to silver.
 * **OutlineColorTerrain**: The outline color for Terrain objects (trees and rocks). Defaults to green.
 * **OutlineColorSolidOverlay**: The outline color for impassable overlay. Pavement-type overlay is never outlined. Defaults to gray.
 * **OutlineColorWall**: The outline color for walls. Defaults to purple. Note that this one is disabled by default (by setting its alpha to 0) because they are very common to have overlaps on, and it is rarely useful to show them.
-
-#### Extra options related to outlines
-
 * **IgnoreShadowOverlap**: Don't show overlap outlines on objects that are only overlapped by shadows. This is enabled by default, but can be disabled if you want to increase the visibility of e.g. infantry under trees.
 
 #### Alpha transparency factors used
 
-* **PreviewAlpha**: The alpha factor used when previewing an object to place down on the map. Defaults to 0.5 (50%)
-* **UnbuiltAlpha**: The alpha factor used for buildings that are placed on the map, but configured to only be built later by an AI. Defaults to 0.6 (60%)
+* **RangeAlpha**: The alpha factor used for special range indicators such as the gap generator and radar jammer. Defaults to 0.8 (80%).
+* **RangeEditAlpha**: The alpha factor used for special range indicators such as the gap generator and radar jammer while editing/moving the object. Defaults to 1.0 (100% opaque).
+* **PreviewAlpha**: The alpha factor used when previewing an object to place down on the map. Defaults to 0.5 (50%).
+* **UnbuiltAlpha**: The alpha factor used for buildings that are placed on the map, but configured to only be built later by an AI. Defaults to 0.6 (60%).
 
 These two factors will be multiplied for the placement preview of an unbuilt building, meaning, by default, the result will be 30% visible.
 
@@ -288,6 +298,7 @@ These don't affect any real behavior, but change some graphics to look more corr
 * **TdHelisSpawnOnGround** / **RaHelisSpawnOnGround**: If aircraft are enabled (see **DisableAirUnits** above), these options will make the helicopter / VTOL type aircraft for the mentioned game appear as landed on the ground. In the Remasters, they normally spawn in the air, but in case this is fixed, this can make the editor reflect that change. This is disabled by default.
 * **AllowImageModsInMaps**: Allow "Image=" ini rule tweaks in Red Alert maps to load custom graphics. This is enabled by default, but can be disabled to better emulate the classic game behavior.
 * **FixConcretePavement**: The connection logic of the "CONC" pavement in Tiberian Dawn is seriously bugged in-game. The editor contains a fixed logic, showing the concrete how it was intended to be, filling in side gaps with filler cells. However, be advised that this new logic does not match the actual game. For this reason, it is disabled by default.
+* **FixOctagonRange**: Ranges in the game are calculated as octagonal, but the octagon is not regular because the calculation is simplified. This option fixes range indicators to become truly regularly octagonal, in case the game has this corrected.
 * **DrawSoleTeleports**: On Sole Survivor maps, draw a black area with a blue border over the loaded ROAD graphics to emulate the look of the in-game teleporters.
 
 ## Classic files listing

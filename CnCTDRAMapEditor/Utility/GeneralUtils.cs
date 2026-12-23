@@ -692,7 +692,7 @@ namespace MobiusEditor.Utility
             int stride;
             byte[] data = ImageUtils.GetImageData(image, out stride, ref centerRect, PixelFormat.Format32bppArgb, true);
             int centerOpaquePixels = 0;
-            bool centerMatch = EvalAreaAlpha(data, stride, minAlpha, 0, centerHeight, 0, centerWidth, centerPixelsThreshold, ref centerOpaquePixels, ignoreBlack);
+            bool centerMatch = IsAreaOpaque(data, stride, minAlpha, 0, centerHeight, 0, centerWidth, centerPixelsThreshold, ref centerOpaquePixels, ignoreBlack);
             if (centerMatch)
             {
                 return true;
@@ -703,25 +703,25 @@ namespace MobiusEditor.Utility
             data = ImageUtils.GetImageData(image, out stride, ref subCellRect, PixelFormat.Format32bppArgb, true);
             int borderOpaquePixels = 0;
             int topPartMaxY = borderHeight;
-            bool edgeTopMatch = EvalAreaAlpha(data, stride, minAlpha, 0, topPartMaxY, 0, subCellWidth, borderPixelsThreshold, ref borderOpaquePixels, ignoreBlack);
+            bool edgeTopMatch = IsAreaOpaque(data, stride, minAlpha, 0, topPartMaxY, 0, subCellWidth, borderPixelsThreshold, ref borderOpaquePixels, ignoreBlack);
             if (edgeTopMatch)
             {
                 return true;
             }
             int bottomPartStartY = centerHeight + borderHeight;
-            bool edgeBottomMatch = EvalAreaAlpha(data, stride, minAlpha, bottomPartStartY, subCellHeight, 0, subCellWidth, borderPixelsThreshold, ref borderOpaquePixels, ignoreBlack);
+            bool edgeBottomMatch = IsAreaOpaque(data, stride, minAlpha, bottomPartStartY, subCellHeight, 0, subCellWidth, borderPixelsThreshold, ref borderOpaquePixels, ignoreBlack);
             if (edgeBottomMatch)
             {
                 return true;
             }
             int leftPartEndX = borderWidth;
-            bool edgeLeftMatch = EvalAreaAlpha(data, stride, minAlpha, topPartMaxY, bottomPartStartY, 0, leftPartEndX, borderPixelsThreshold, ref borderOpaquePixels, ignoreBlack);
+            bool edgeLeftMatch = IsAreaOpaque(data, stride, minAlpha, topPartMaxY, bottomPartStartY, 0, leftPartEndX, borderPixelsThreshold, ref borderOpaquePixels, ignoreBlack);
             if (edgeLeftMatch)
             {
                 return true;
             }
             int rightPartStartX = centerWidth + borderWidth;
-            bool edgeRightMatch = EvalAreaAlpha(data, stride, minAlpha, topPartMaxY, bottomPartStartY, rightPartStartX, subCellWidth, borderPixelsThreshold, ref borderOpaquePixels, ignoreBlack);
+            bool edgeRightMatch = IsAreaOpaque(data, stride, minAlpha, topPartMaxY, bottomPartStartY, rightPartStartX, subCellWidth, borderPixelsThreshold, ref borderOpaquePixels, ignoreBlack);
             if (edgeRightMatch)
             {
                 return true;
@@ -729,7 +729,7 @@ namespace MobiusEditor.Utility
             return false;
         }
 
-        private static bool EvalAreaAlpha(byte[] imgData, int stride, int minAlpha, int yStart, int yEnd, int xStart, int xEnd, int threshold, ref int curAmount, bool ignoreBlack)
+        private static bool IsAreaOpaque(byte[] imgData, int stride, int minAlpha, int yStart, int yEnd, int xStart, int xEnd, int threshold, ref int curAmount, bool ignoreBlack)
         {
             int lineAddr = yStart * stride;
             for (int cellY = yStart; cellY < yEnd; ++cellY)

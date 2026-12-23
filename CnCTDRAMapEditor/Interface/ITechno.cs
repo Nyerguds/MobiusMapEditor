@@ -16,7 +16,8 @@ using MobiusEditor.Model;
 namespace MobiusEditor.Interface
 {
     /// <summary>
-    /// Techno objects.
+    /// Techno objects. Technically this does not match the game, since trees are included
+    /// in this, but making a separate class just for adding House is rather pointless.
     /// </summary>
     public interface ITechno
     {

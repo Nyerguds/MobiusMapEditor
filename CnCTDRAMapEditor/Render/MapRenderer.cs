@@ -1619,7 +1619,7 @@ namespace MobiusEditor.Render
             // To show an outline, something needs to be overlapped, and the total overlapped sub-cells must be at least half of the visible content.
             // The "at least 3/4th of the graphics-occupied cells" check isn't useful on Overlay since they're 1-cell objects.
             overlay.IsOverlapped = overlappedSubPositions > 0
-                && (overlappedSubPositions / MinOvlContent) > occupiedSubPositions;
+                && overlappedSubPositions >= (occupiedSubPositions * MinOvlContent);
         }
 
         public static void CheckInfantryOverlap(Map map, InfantryGroup group, Point location)
@@ -1684,11 +1684,11 @@ namespace MobiusEditor.Render
                     overlappedCells++;
                 }
             }
-            // To show an outline, something needs to be overlapped, the total overlapped sub-cells must be more than half of the visible content,
+            // To show an outline, something needs to be overlapped, the total overlapped sub-cells must be at least half of the visible content,
             // and at least 3/4th of the graphics-occupied cells need to be at least partially overlapped.
             techno.IsOverlapped = overlappedSubPositions > 0
-                && (overlappedSubPositions / MinOvlContent) > occupiedSubPositions
-                && (overlappedCells / MinOvlCells) >= opaquePoints.Length;
+                && overlappedSubPositions >= (occupiedSubPositions * MinOvlContent)
+                && overlappedCells >= (opaquePoints.Length * MinOvlCells);
         }
 
         public static void RenderAllCrateOutlines(Graphics g, GameInfo gameInfo, Map map, Rectangle visibleCells, Size tileSize, double tileScale, bool onlyIfBehindObjects)
@@ -1713,6 +1713,8 @@ namespace MobiusEditor.Render
             Dictionary<Point, Overlay> includedPoints = new Dictionary<Point, Overlay>();
             List<int> includedCells = new List<int>();
             float outlineThickness = 0.05f;
+            // This is unrelated to rendering. This gives the alpha threshold for considering something transparent
+            // to generate the outline. This needs to be the midway point for classic, but much lower for remastered.
             byte alphaThreshold = (byte)(Globals.UseClassicFiles ? 0x80 : 0x40);
             // Get all included points in an initial sweep so they're all available in the second processing step.
             foreach ((int cell, Overlay overlay) in map.Overlay)
@@ -1738,7 +1740,7 @@ namespace MobiusEditor.Render
                 }
                 OverlayType ovlt = overlay.Type;
                 Size cellSize = new Size(1, 1);
-                Color outlineCol = Color.FromArgb(0xA0, outlineColor);
+                Color outlineCol = Color.FromArgb(Globals.OutlineAlpha.ToColorAlpha(), outlineColor);
                 Overlay tstOvl;
                 // If this is a wall, exclude edge cells on sides that are the same type of wall, so they connect properly.
                 bool includeAbove = !ovlt.IsWall || !includedPoints.TryGetValue(p.OffsetPoint(0, -1), out tstOvl) || tstOvl.Type.ID != ovlt.ID;
@@ -1804,6 +1806,8 @@ namespace MobiusEditor.Render
         public static void RenderAllInfantryOutlines(Graphics g, Map map, Rectangle visibleCells, Size tileSize, bool onlyIfBehindObjects)
         {
             float outlineThickness = 0.05f;
+            // This is unrelated to rendering. This gives the alpha threshold for considering something transparent
+            // to generate the outline. This needs to be the midway point for classic, but much lower for remastered.
             byte alphaThreshold = (byte)(Globals.UseClassicFiles ? 0x80 : 0x40);
             //double lumThreshold = 0.01d;
             visibleCells.Inflate(1, 1);
@@ -1826,7 +1830,7 @@ namespace MobiusEditor.Render
                         continue;
                     }
                     string color = GetOutlineColor(infantry.House, map);
-                    Color outlineCol = Color.FromArgb(0x80, Globals.TheTeamColorManager.GetBaseColor(color));
+                    Color outlineCol = Color.FromArgb(Globals.OutlineAlpha.ToColorAlpha(), Globals.TheTeamColorManager.GetBaseColor(color));
                     string infId = "outline_" + typeof(InfantryType).Name + "_" + infantry.Type.Name + '_' + ((int)ist) + '_' + infantry.Direction.ID + "_" + tileSize.Width + "x" + tileSize.Height;
                     RegionData paintAreaRel = Globals.TheShapeCacheManager.GetShape(infId);
                     if (paintAreaRel == null)
@@ -1913,8 +1917,8 @@ namespace MobiusEditor.Render
             where T: ITechno, ICellOverlapper, ICellOccupier, ICloneable
         {
             float outlineThickness = 0.05f;
-            // This is unrelated to rendering. This gives the alpha threshold for
-            // considering something transparent to generate the outline.
+            // This is unrelated to rendering. This gives the alpha threshold for considering something transparent
+            // to generate the outline. This needs to be the midway point for classic, but much lower for remastered.
             byte alphaThreshold = (byte)(Globals.UseClassicFiles ? 0x80 : 0x40);
             //double lumThreshold = 0.01d;
             visibleCells.Inflate(1, 1);
@@ -1935,10 +1939,10 @@ namespace MobiusEditor.Render
                 int maskX = opaqueMask == null ? 0 : opaqueMask.GetLength(1);
                 // If not in currently viewed area, ignore.
                 Size cellSize = new Size(maskX + 2, maskY + 2);
-                Color houseCol = fallbackColor;
+                Color houseCol = Color.FromArgb(Globals.OutlineAlpha.ToColorAlpha(), fallbackColor);
                 if (placedObj.House != null && colorPick != null)
                 {
-                    houseCol = Color.FromArgb(Globals.OutlineAlphaOwned.ToColorAlpha(), Globals.TheTeamColorManager.GetBaseColor(colorPick(placedObj.House)));
+                    houseCol = Color.FromArgb(Globals.OutlineAlpha.ToColorAlpha(), Globals.TheTeamColorManager.GetBaseColor(colorPick(placedObj.House)));
                 }
                 string id = "outline_" + placedObj.TechnoType.GetType().Name + "_" + placedObj.TechnoType.Name + "_fr" + placedObj.DrawFrameCache + "_" + tileSize.Width + "x" + tileSize.Height;
                 RegionData paintAreaRel = Globals.TheShapeCacheManager.GetShape(id);

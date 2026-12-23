@@ -538,6 +538,15 @@ namespace MobiusEditor.Properties {
         
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0.7")]
+        public float OutlineAlpha {
+            get {
+                return ((float)(this["OutlineAlpha"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("255, 192, 64")]
         public global::System.Drawing.Color OutlineColorCrateWood {
             get {
@@ -587,15 +596,6 @@ namespace MobiusEditor.Properties {
         public bool IgnoreShadowOverlap {
             get {
                 return ((bool)(this["IgnoreShadowOverlap"]));
-            }
-        }
-        
-        [global::System.Configuration.ApplicationScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("0.5")]
-        public float OutlineAlphaOwned {
-            get {
-                return ((float)(this["OutlineAlphaOwned"]));
             }
         }
         
@@ -1037,15 +1037,6 @@ namespace MobiusEditor.Properties {
             }
             set {
                 this["LastCheckVersion"] = value;
-            }
-        }
-        
-        [global::System.Configuration.ApplicationScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("1.0")]
-        public string RangeEditlpha {
-            get {
-                return ((string)(this["RangeEditlpha"]));
             }
         }
     }

@@ -95,7 +95,7 @@ namespace MobiusEditor
 
             IgnoreShadowOverlap = Properties.Settings.Default.IgnoreShadowOverlap;
 
-            OutlineAlphaOwned = Properties.Settings.Default.OutlineAlphaOwned;
+            OutlineAlpha = Properties.Settings.Default.OutlineAlpha;
             RangeAlpha = Properties.Settings.Default.RangeAlpha;
             RangeEditAlpha = Properties.Settings.Default.RangeEditAlpha;
             PreviewAlpha = Properties.Settings.Default.PreviewAlpha;
@@ -279,7 +279,7 @@ namespace MobiusEditor
 
         public static bool IgnoreShadowOverlap { get; private set; }
 
-        public static float OutlineAlphaOwned { get; private set; }
+        public static float OutlineAlpha { get; private set; }
         public static float RangeAlpha { get; private set; }
         public static float RangeEditAlpha { get; private set; }
         public static float PreviewAlpha { get; private set; }

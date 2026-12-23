@@ -772,7 +772,11 @@ Unreleased
 * Renamed "Players" in the Map settings dialog to "Houses" since the editor refers to them as "Houses" everywhere else.
 * The default order for unarmed units is no longer "Stop"; it prevents civilians from wandering around.
 * The image export now has a quick set button for exporting images of maps without scripting elements.
-* The info for missions and maps in the mix file viewer is now put in the "Description" column. This column is also made wider.
-* Upgraded mix content info system to allow more advanced info on files. This is used for the Red Alert Chrono Vortex files.
+* The file-specific info for missions and maps in the mix file viewer is now put in the "Description" column. This column is also made wider.
+* Upgraded the mix content description system (used to read mixcontent.ini) to allow more advanced descriptions on files. This is used for the Red Alert Chrono Vortex files.
 * Added tooltips to the Trigger and Teamtype fields in the Trigger Filter dialog, and fixed various small issues related to tooltips.
 * Fixed a bug where the theater load could fail on Red Alert maps due to not resetting the tileset sizes between loads.
+* Fixed a bug where GapRadius=0 would cause errors in the editor.
+* Corrected the octagonal range indicator on the Mobile Radar Jammer to match the in-game octagonal algorithm, which isn't regular on the diagonals. If this quirk would be corrected on the game client, this can be switched to a regular octagon with the FixOctagonRange option.
+* Unit effect range indictors are now drawn under trigger name labels, to keep the triggers legible. They are now also drawn at 80% transparency unless selected.
+* Many of the colors and alpha factors used in the editor are now editable in the config.

@@ -173,6 +173,9 @@
     <Setting Name="HashColorTechnoFull" Type="System.Drawing.Color" Scope="Application">
       <Value Profile="(Default)">0, 170, 0</Value>
     </Setting>
+    <Setting Name="OutlineAlpha" Type="System.Single" Scope="Application">
+      <Value Profile="(Default)">0.7</Value>
+    </Setting>
     <Setting Name="OutlineColorCrateWood" Type="System.Drawing.Color" Scope="Application">
       <Value Profile="(Default)">255, 192, 64</Value>
     </Setting>
@@ -190,9 +193,6 @@
     </Setting>
     <Setting Name="IgnoreShadowOverlap" Type="System.Boolean" Scope="Application">
       <Value Profile="(Default)">True</Value>
-    </Setting>
-    <Setting Name="OutlineAlphaOwned" Type="System.Single" Scope="Application">
-      <Value Profile="(Default)">0.5</Value>
     </Setting>
     <Setting Name="RangeAlpha" Type="System.Single" Scope="Application">
       <Value Profile="(Default)">0.8</Value>
