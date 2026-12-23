@@ -757,7 +757,7 @@ Released on 23 Nov 2025 at 21:00 UTC
 
 ### v1.6.1.1:
 
-Unreleased
+Released on 23 Dec 2026 at 10:50 UTC
 
 * Fixed passability indicators on Tiberian Dawn tiles SH34, SH35, SH54 and SH55.
 * Terrain objects that are technically saved on the same cell will now be able to be saved in the ini file correctly.
